@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { CompanySettingView } from '@/features/company-settings/ui/company-setting-view'
+import { CompanySettingView } from '@/features/company/settings/ui/company-setting-view'
 
 export const metadata: Metadata = { title: 'Configuración de la Empresa' }
 

@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { proformasService } from '@/features/proformas'
+import { proformasService } from '@/features/proformas/proformas'
 import { swalConfirm } from '@/shared/lib/swal'
 import { toast, toastError, toastSuccess, toastWarning } from '@/shared/lib/toast'
 import { SALE_PAYMENT_METHODS } from '@/features/sale-payments'

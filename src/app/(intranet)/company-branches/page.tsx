@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Button } from '@/shared/ui/button'
 import { Can } from '@/features/auth/ui/can'
 import { Building2 } from 'lucide-react'
-import { CompanyBranchesTable } from '@/features/company-branches/ui/list/company-branches-table'
+import { CompanyBranchesTable } from '@/features/company/branches/ui/list/company-branches-table'
 
 export const metadata: Metadata = { title: 'Sucursales' }
 

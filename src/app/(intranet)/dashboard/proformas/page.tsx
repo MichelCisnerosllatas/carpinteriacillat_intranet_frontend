@@ -1,19 +1,18 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { ProformasDashboard } from '@/features/dashboard/ui/proformas/proformas-dashboard'
+import { DashboardGroupRedirect } from '@/features/dashboard'
 
-export const metadata: Metadata = { title: 'Seguimiento de proformas' }
+export const metadata: Metadata = { title: 'Dashboard · Proformas' }
 
-export default function ProformasDashboardPage() {
+// Ruta V3 del grupo "Proformas" (antes una página larga). Ahora el grupo es un acordeón del sidebar:
+// esta ruta abre la PRIMERA página permitida del grupo conservando los filtros válidos de la URL,
+// o muestra "sin acceso" si el rol no tiene ninguna (contrato V4 §8.1).
+export default function ProformasGroupRedirectPage() {
   return (
     <>
-      <Header fixed title='Seguimiento de proformas' />
+      <Header fixed title='Proformas' />
       <main className='flex min-w-0 flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6'>
-        <div>
-          <h2 className='text-2xl font-bold tracking-tight'>Seguimiento de proformas</h2>
-          <p className='text-muted-foreground'>Cuánto se cotiza, cuánto se acepta y cuánto termina en venta</p>
-        </div>
-        <ProformasDashboard />
+        <DashboardGroupRedirect group='proformas' />
       </main>
     </>
   )

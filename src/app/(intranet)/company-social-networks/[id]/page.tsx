@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { CompanySocialNetworksBreadcrumb } from '@/features/company-social-networks/ui/company-social-networks-breadcrumb'
-import { CompanySocialNetworkDetail } from '@/features/company-social-networks/ui/detail/company-social-network-detail'
+import { CompanySocialNetworksBreadcrumb } from '@/features/company/social-networks/ui/company-social-networks-breadcrumb'
+import { CompanySocialNetworkDetail } from '@/features/company/social-networks/ui/detail/company-social-network-detail'
 
 export const metadata: Metadata = { title: 'Redes Sociales' }
 

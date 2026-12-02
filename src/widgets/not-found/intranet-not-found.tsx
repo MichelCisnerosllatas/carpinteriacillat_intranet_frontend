@@ -15,12 +15,14 @@ import { hasPermission, isSuperAdminSession } from '@/features/auth/hooks/usePer
 
 /** Módulos que se ofrecen como acceso rápido, en este orden (solo los que el usuario puede ver). */
 const PREFERRED_URLS = [
-  '/dashboard',
+  '/dashboard/commercial/sales',
+  '/dashboard/proformas/summary',
+  '/dashboard/customer-service/summary',
   '/proformas',
   '/sales',
   '/clients',
   '/products-services',
-  '/reports',
+  '/reports/ventas',
   '/web-works',
   '/roles',
   '/users',

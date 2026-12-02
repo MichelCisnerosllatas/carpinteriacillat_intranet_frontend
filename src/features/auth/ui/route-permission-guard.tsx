@@ -56,6 +56,10 @@ export function RoutePermissionGuard({ children }: { children: ReactNode }) {
   let allowed = true
   if (requirement.superadminOnly) allowed = isSuperAdmin
   else if (requirement.permission) allowed = hasPermission(session, requirement.permission)
+  // Hijo de un acordeón con permiso propio (ej. Reportes): también se exige el permiso del padre.
+  if (allowed && requirement.parentPermission && !requirement.superadminOnly) {
+    allowed = hasPermission(session, requirement.parentPermission)
+  }
 
   if (allowed) return <>{children}</>
 

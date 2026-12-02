@@ -1,127 +1,103 @@
 'use client'
 
-import { Info, Loader2, RefreshCw } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
-import { IconButton } from '@/shared/ui/icon-button'
-import { formatNumber, isValidRange, toNumber } from '@/shared/ui/dashboard'
-import { useCan } from '@/features/auth/hooks/usePermission'
-import { REPORTS } from '../data/reports.config'
-import { reportPermission } from '../lib/report-permission'
-import { buildReportParams, selectActiveReport, useReportStore } from '../stores/useReportStore'
+import { REPORTS, reportUsesFilter } from '../data/reports.config'
+import { buildReportParams } from '../lib/build-report-params'
+import { chartHasData } from '../lib/chart-has-data'
+import { buildReportUrlQuery } from '../lib/report-url'
+import type { ReportBlocks } from '../lib/use-report-blocks'
+import type { ReportKey } from '../model/report.dto'
+import { useReportStore } from '../stores/useReportStore'
 import { ReportCharts } from './report-charts'
-import { ReportExportButtons } from './report-export-buttons'
-import { ReportFilters } from './report-filters'
 import { ReportKpis } from './report-kpis'
 import { ReportMessage } from './report-message'
+import { ReportScope } from './report-scope'
 import { ReportSkeleton } from './report-skeleton'
 import { ReportTable } from './report-table'
-import { SellerScope } from './seller-scope'
+import { ReportUniverse } from './report-universe'
+import { ReportPagination } from './table/report-pagination'
+import { ReportTableSummary } from './table/report-table-summary'
 
-// Límite de filas que devuelve el backend (contrato §8). Si se llega, se avisa al usuario.
-const MAX_ROWS = 5000
+type Props = {
+  report: ReportKey
+  blocks: ReportBlocks
+  canFilterSeller: boolean
+}
 
-// Contenido de la pestaña activa: filtros, KPIs, gráficos y tabla.
-export function ReportPanel() {
-  const state = useReportStore()
-  const { filters, data, isFetching, isError, message, load } = state
-  const report = selectActiveReport(state)
+// Resultado del reporte: universo y avisos → alcance → KPIs → gráficos → tabla paginada.
+export function ReportPanel({ report, blocks, canFilterSeller }: Props) {
+  const storeData = useReportStore((s) => s.data)
+  const filters = useReportStore((s) => s.filters)
+  const pagination = useReportStore((s) => s.pagination)
+  const isFetching = useReportStore((s) => s.isFetching)
+  const isError = useReportStore((s) => s.isError)
+  const message = useReportStore((s) => s.message)
+  const setPage = useReportStore((s) => s.setPage)
+  const setPerPage = useReportStore((s) => s.setPerPage)
+
   const config = REPORTS[report]
-  const rangeOk = isValidRange(filters)
-  const canViewAll = useCan('sales.view_all')
+  // Solo se muestra un resultado del reporte de esta página (evita ver otro mientras carga).
+  const data = storeData?.report === report ? storeData : null
 
-  // Bloques del reporte según el rol: report_<slug>.kpis / charts / table (ver ROLES_Y_PERMISOS.md).
-  // El backend ya los manda vacíos sin permiso; aquí además no se pintan.
-  const canKpis = useCan(reportPermission(report, 'kpis'))
-  const canCharts = useCan(reportPermission(report, 'charts'))
-  const canTable = useCan(reportPermission(report, 'table'))
-  const canExport = useCan(reportPermission(report, 'export'))
-  const hasAnyBlock = canKpis || canCharts || canTable
+  if (!blocks.kpis && !blocks.charts && !blocks.table) {
+    return <ReportMessage text='Tu rol no tiene habilitados los indicadores, gráficos ni la tabla de este reporte.' />
+  }
+  if (isError && !isFetching) return <ReportMessage error text={message ?? 'No se pudo generar el reporte.'} />
+  if (!data) return <ReportSkeleton />
 
-  // Solo se muestra el resultado si corresponde al reporte activo (evita ver otro mientras carga).
-  const result = data?.report === report ? data : null
-  const currency = result?.filters.currency ?? filters.currency
-  const rows = canTable ? (result?.rows ?? []) : []
-
-  // "Todo vacío" = sin filas y sin gráficos con datos: se muestra un solo aviso compacto.
-  // Si el rol solo ve los KPIs, no se considera vacío (los KPIs se muestran aunque sean 0).
-  const hasChartData =
-    canCharts &&
-    (result?.charts ?? []).some((chart) =>
-      chart.data.some((row) => chart.series.some((s) => toNumber(row[s.key]) !== 0))
-    )
-  const isAllEmpty = result !== null && (canTable || canCharts) && rows.length === 0 && !hasChartData
-
-  // Nombre del vendedor filtrado, si el backend lo devuelve dentro de `filters`.
-  const sellerName = typeof result?.filters.seller_name === 'string' ? result.filters.seller_name : null
+  // Moneda de las cifras: la que APLICÓ el backend (mensajes no tiene moneda).
+  const currency = data.filters.currency ?? filters.period.currency
+  const rows = blocks.table ? data.rows : []
+  const meta = blocks.table ? data.table_meta : null
+  const totalRows = meta?.total_rows ?? rows.length
+  const hasChartData = blocks.charts && data.charts.some(chartHasData)
+  // "Todo vacío": sin filas y sin gráficos con datos. Si el rol solo ve KPIs no se considera vacío.
+  const isAllEmpty = (blocks.table || blocks.charts) && totalRows === 0 && !hasChartData
 
   return (
     <div className='flex min-w-0 flex-col gap-4'>
-      <div>
-        <h3 className='text-lg font-semibold'>{config.title}</h3>
-        <p className='text-muted-foreground text-sm'>{config.description}</p>
-      </div>
+      <ReportUniverse data={data} />
 
-      <ReportFilters
-        config={config}
-        actions={
-          <>
-            <IconButton
-              label='Actualizar'
-              onClick={() => load()}
-              disabled={isFetching || !rangeOk}
-              icon={isFetching ? <Loader2 className='animate-spin' /> : <RefreshCw />}
-            />
-            <ReportExportButtons disabled={!rangeOk} />
-          </>
-        }
-      />
-
-      {config.usesSeller && <SellerScope canViewAll={canViewAll} sellerId={state.sellerId} sellerName={sellerName} />}
-
-      {config.note && (
-        <p className='text-muted-foreground flex items-start gap-1.5 text-xs'>
-          <Info className='mt-0.5 h-3.5 w-3.5 shrink-0' /> {config.note}
-        </p>
-      )}
-      {!rangeOk && (
-        <p className='text-destructive text-xs'>Revisa el rango: la fecha “Desde” debe ser anterior o igual a “Hasta”.</p>
-      )}
-
-      {!hasAnyBlock ? (
-        // El rol puede abrir la pestaña pero no tiene ningún bloque visible.
-        <ReportMessage
-          text={
-            canExport
-              ? 'Tu rol no tiene habilitados los indicadores, gráficos ni la tabla de este reporte. Puedes descargarlo con los botones de exportar.'
-              : 'Tu rol no tiene habilitados los indicadores, gráficos ni la tabla de este reporte.'
-          }
+      {(reportUsesFilter(report, 'seller') || reportUsesFilter(report, 'branches')) && (
+        <ReportScope
+          applied={data.filters}
+          canViewAll={canFilterSeller}
+          showSeller={reportUsesFilter(report, 'seller')}
+          showBranches={reportUsesFilter(report, 'branches')}
         />
-      ) : isError && !isFetching ? (
-        <ReportMessage error text={message ?? 'No se pudo generar el reporte.'} />
-      ) : !result ? (
-        rangeOk && <ReportSkeleton />
-      ) : isAllEmpty ? (
+      )}
+
+      {isAllEmpty ? (
         <ReportMessage text='No hay registros para los filtros seleccionados.' />
       ) : (
         // Mientras se recarga se deja ver el resultado anterior, un poco atenuado.
         <div className={cn('flex min-w-0 flex-col gap-4 transition-opacity', isFetching && 'opacity-60')}>
-          {canKpis && <ReportKpis kpis={result.kpis} currency={currency} />}
-          {canCharts && <ReportCharts charts={result.charts} currency={currency} />}
+          {blocks.kpis && <ReportKpis kpis={data.kpis} currency={currency} />}
+          {blocks.charts && <ReportCharts report={report} charts={data.charts} currency={currency} />}
 
-          {rows.length > 0 && (
+          {meta && rows.length > 0 && (
             <>
-              <p className='text-muted-foreground text-sm'>
-                {formatNumber(rows.length)} registros
-                {rows.length >= MAX_ROWS && ' (se muestran los primeros 5,000: acota el rango o exporta por partes)'}
-              </p>
-              {/* key: al cambiar el resultado se cierran las filas abiertas y vuelve a la primera página. */}
+              <ReportTableSummary meta={meta} />
+              {/* key: al cambiar filtros o página se cierran las filas abiertas. */}
               <ReportTable
-                key={`${report}-${result.filters.date_from}-${result.filters.date_to}-${rows.length}`}
-                data={result}
+                key={buildReportUrlQuery(report, filters, pagination)}
+                data={data}
                 report={report}
-                params={buildReportParams(state)}
+                detailParams={buildReportParams(report, filters, null)}
                 currency={currency}
+                canDetail={blocks.detail}
+                nullCellLabels={config.nullCellLabels}
               />
+              {meta.paginated && (meta.last_page ?? 1) > 1 && (
+                <ReportPagination
+                  page={meta.page ?? pagination.page}
+                  lastPage={meta.last_page ?? 1}
+                  perPage={meta.per_page ?? pagination.perPage}
+                  disabled={isFetching}
+                  onPageChange={setPage}
+                  onPerPageChange={setPerPage}
+                />
+              )}
             </>
           )}
         </div>

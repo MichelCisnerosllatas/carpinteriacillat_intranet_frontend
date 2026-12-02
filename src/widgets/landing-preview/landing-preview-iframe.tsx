@@ -67,6 +67,18 @@ export function LandingPreviewIframe({ style }: Props) {
     )
   }, [webOrigin, iframeReady, lastHighlight])
 
+  // "Se guardó algo de Sitio Web" (canal aparte, ver preview-store.ts → refreshSeq): una vez por
+  // valor nuevo. Si el iframe está recargando (no listo), se marca como enviado igual — al montar,
+  // /preview ya pide el sitio actualizado por su cuenta (ver preview.bridge.ts del sitio web).
+  const refreshSeq = usePreviewStore((s) => s.refreshSeq)
+  const sentRefreshSeqRef = useRef(0)
+  useEffect(() => {
+    if (!webOrigin || refreshSeq === sentRefreshSeqRef.current) return
+    sentRefreshSeqRef.current = refreshSeq
+    if (!iframeReady) return
+    iframeRef.current?.contentWindow?.postMessage({ source: 'cillat-intranet-preview', type: 'refresh' }, webOrigin)
+  }, [webOrigin, iframeReady, refreshSeq])
+
   if (!webOrigin) {
     return (
       <div className="flex h-full items-center justify-center p-4 text-center text-sm text-muted-foreground">

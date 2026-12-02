@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { ChatbotVisitorsBreadcrumb } from '@/features/chatbot-visitors/ui/chatbot-visitors-breadcrumb'
-import { ChatbotVisitorDetail } from '@/features/chatbot-visitors/ui/detail/chatbot-visitor-detail'
+import { ChatbotVisitorsBreadcrumb } from '@/features/chatbot/visitors/ui/chatbot-visitors-breadcrumb'
+import { ChatbotVisitorDetail } from '@/features/chatbot/visitors/ui/detail/chatbot-visitor-detail'
 
 export const metadata: Metadata = { title: 'Visitante del ChatBot' }
 

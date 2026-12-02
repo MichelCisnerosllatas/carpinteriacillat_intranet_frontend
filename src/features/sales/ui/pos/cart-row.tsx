@@ -4,6 +4,7 @@
 import { Minus, Pencil, Plus, X } from 'lucide-react'
 import { IconButton } from '@/shared/ui/icon-button'
 import { Input } from '@/shared/ui/input'
+import { AutoTextarea } from '@/shared/ui/auto-textarea'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
 import { cn } from '@/shared/lib/utils'
 import { calculateLine, formatMoney, type CartLine, type TaxConfig } from '../../lib/sale-pos'
@@ -12,7 +13,7 @@ import { MobileLabel } from './mobile-label'
 
 /** Columnas del carrito en modo tabla (contenedor ≥ @xl). La cabecera usa las mismas. */
 export const CART_GRID_COLS =
-  '@xl:grid-cols-[minmax(0,1fr)_116px_96px_88px_96px_32px] @xl:items-center'
+  '@xl:grid-cols-[minmax(0,1fr)_116px_96px_88px_96px_32px] @xl:items-start'
 
 interface CartRowProps {
   line: CartLine
@@ -73,6 +74,15 @@ export function CartRow({
     }
   }
 
+  // En la descripción: Enter vuelve al buscador; Shift+Enter inserta un salto de línea.
+  const handleDescriptionKeys = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      onDone()
+    }
+  }
+
   const numberInputProps = {
     type: 'number' as const,
     step: '0.01',
@@ -93,8 +103,9 @@ export function CartRow({
       )}
     >
       {/* Descripción + unidad */}
-      <div className="flex min-w-0 items-center gap-1">
-        <Input
+      <div className="flex min-w-0 items-start gap-1">
+        <AutoTextarea
+          maxRows={4}
           value={line.description}
           data-line={line.key}
           data-field="description"
@@ -102,8 +113,9 @@ export function CartRow({
           // Solo el ítem libre entra en el recorrido con Tab (hay que escribirle descripción);
           // en los del catálogo Tab va directo a Cant. Igual se puede editar con el mouse.
           tabIndex={isFreeLine ? 0 : -1}
-          className="h-8"
+          className="min-h-8"
           aria-invalid={Boolean(errorFor(`${prefix}.description`)) || undefined}
+          onKeyDown={handleDescriptionKeys}
           onChange={(e) => onChange({ description: e.target.value })}
         />
         <Popover>
@@ -202,7 +214,7 @@ export function CartRow({
       </div>
 
       {/* Importe */}
-      <div className="col-span-2 flex items-center justify-between text-sm @xl:col-span-1 @xl:justify-end">
+      <div className="col-span-2 flex items-center justify-between text-sm @xl:col-span-1 @xl:min-h-8 @xl:justify-end">
         <MobileLabel>Importe</MobileLabel>
         <span className="font-semibold tabular-nums">{formatMoney(amounts.subtotal, currency)}</span>
       </div>

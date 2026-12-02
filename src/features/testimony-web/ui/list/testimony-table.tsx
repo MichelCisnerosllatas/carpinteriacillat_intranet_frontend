@@ -67,10 +67,18 @@ export function TestimonyTable({ idSection, canDelete: canDeleteProp = true }: T
   /** true solo mientras hay un fetch disparado por el usuario (filtro/búsqueda/paginación) — no en la carga automática al entrar al módulo. Controla la TableLoadingBar. */
   const [isUserFetching, setIsUserFetching]     = useState(false)
 
-  const pagination = useMemo<PaginationState>(() => ({
-    pageIndex: Math.max((filters.page ?? 1) - 1, 0),
-    pageSize: filters.per_page ?? 10,
-  }), [filters.page, filters.per_page])
+  const pagination = useMemo<PaginationState>(
+    () => {
+      const pageIndex = Math.max((filters.page ?? 1) - 1, 0);
+      const pageSize = filters.per_page ?? 10;
+
+      return {
+        pageIndex: pageIndex,
+        pageSize: pageSize
+      };
+    },
+    [filters.page, filters.per_page]
+  );
 
   const appliedSearch = useRef(search)
 
@@ -239,7 +247,7 @@ export function TestimonyTable({ idSection, canDelete: canDeleteProp = true }: T
               />
             </div>
           </div>
-          <div className="flex flex-col justify-end">
+          {/* <div className="flex flex-col justify-end">
             <Button
               variant={isPendingOnly ? 'default' : 'outline'}
               size="sm"
@@ -248,7 +256,7 @@ export function TestimonyTable({ idSection, canDelete: canDeleteProp = true }: T
             >
               <Clock className="mr-1.5 size-4" />Solo pendientes
             </Button>
-          </div>
+          </div> */}
           <div className="flex flex-col justify-end">
             <DataTableFilterActions
               onClear={resetFilters}

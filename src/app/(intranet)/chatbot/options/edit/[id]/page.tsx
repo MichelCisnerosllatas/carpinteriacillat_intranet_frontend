@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { ChatbotOptionsBreadcrumb } from '@/features/chatbot-options/ui/chatbot-options-breadcrumb'
-import { ChatbotOptionForm } from '@/features/chatbot-options/ui/form/chatbot-option-form'
+import { ChatbotOptionsBreadcrumb } from '@/features/chatbot/options/ui/chatbot-options-breadcrumb'
+import { ChatbotOptionForm } from '@/features/chatbot/options/ui/form/chatbot-option-form'
 
 export const metadata: Metadata = { title: 'Editar opción del ChatBot' }
 

@@ -27,6 +27,14 @@ export type PreviewEntity =
    * primary_color, header_title...). La web lo mezcla sobre sus settings y abre el panel.
    */
   | 'chatbot'
+  /**
+   * Singleton GLOBAL (la única fila de testimony_web_setting), sin id ni clave padre. `fields` =
+   * Partial de `SiteTestimonySettingsDto` del sitio público (show_photo, show_rating, show_city,
+   * show_email, show_delivered, show_verified). La web lo aplica a todas las secciones
+   * "testimonial_carousel" y baja hasta la primera. `testimony_limit` NO va: se refleja al guardar
+   * (mensaje "refresh"), porque la web no tiene los testimonios que quedan fuera del límite.
+   */
+  | 'testimony_settings'
 
 export type PreviewPayload = {
   entity: PreviewEntity
@@ -87,9 +95,16 @@ export type PreviewOutboundMessage =
    * contenedor de sección), busca en toda la página.
    */
   | { type: 'highlight'; element: string | null; sectionId?: number | null }
+  /**
+   * "Algo se guardó": la web vuelve a pedir GET /v1/public/site desde el navegador (sin caché) y
+   * reemplaza su store entero. Lo dispara solo el apiClient después de cada POST/PUT/PATCH/DELETE
+   * exitoso de un módulo de Sitio Web (ver shared/api/landing-preview-sync.ts). Canal aparte
+   * (`refreshSeq` en preview-store.ts), como el highlight: no pisa el último preview/focus.
+   */
+  | { type: 'refresh' }
 
-/** Los mensajes que se guardan como "último" en preview-store (`lastMessage`) — el highlight va aparte. */
-export type PreviewStateMessage = Exclude<PreviewOutboundMessage, { type: 'highlight' }>
+/** Los mensajes que se guardan como "último" en preview-store (`lastMessage`) — highlight y refresh van aparte. */
+export type PreviewStateMessage = Exclude<PreviewOutboundMessage, { type: 'highlight' } | { type: 'refresh' }>
 
 /** Lo que manda el sitio web de vuelta — copia de `PreviewOutboundMessage` en `preview.types.ts` del otro proyecto. */
 export type PreviewInboundAck =

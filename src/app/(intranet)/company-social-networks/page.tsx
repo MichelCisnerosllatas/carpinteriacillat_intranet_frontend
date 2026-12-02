@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Button } from '@/shared/ui/button'
 import { Can } from '@/features/auth/ui/can'
 import { Info, Share2 } from 'lucide-react'
-import { CompanySocialNetworksTable } from '@/features/company-social-networks/ui/list/company-social-networks-table'
+import { CompanySocialNetworksTable } from '@/features/company/social-networks/ui/list/company-social-networks-table'
 
 export const metadata: Metadata = { title: 'Redes Sociales' }
 

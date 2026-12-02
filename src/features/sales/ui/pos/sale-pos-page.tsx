@@ -76,7 +76,7 @@ export function SalePosPage({ mode, id, proformaId }: SalePosPageProps) {
     // La línea libre necesita descripción: se enfoca su campo apenas aparece.
     window.setTimeout(() => {
       document
-        .querySelector<HTMLInputElement>(`[data-line="${key}"][data-field="description"]`)
+        .querySelector<HTMLTextAreaElement>(`[data-line="${key}"][data-field="description"]`)
         ?.focus()
     }, 0)
   }

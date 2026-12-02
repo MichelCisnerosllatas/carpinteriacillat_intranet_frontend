@@ -3,7 +3,7 @@
 
 import { useEffect } from 'react'
 import { ModalSelect } from '@/shared/ui/modal-select'
-import { useAcceptedProformaSelectStore, type AcceptedProformaOption } from '@/features/proformas'
+import { useAcceptedProformaSelectStore, type AcceptedProformaOption } from '@/features/proformas/proformas'
 import { formatMoney } from '../../lib/sale-pos'
 
 interface ProformaImportModalProps {

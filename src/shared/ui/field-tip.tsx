@@ -7,7 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 /**
  * Etiqueta de campo + ícono de ayuda con tooltip. Pensado para usarse dentro de `FormLabel`/`Label`
  * cuando el nombre del campo no basta para que un usuario sin conocimiento técnico entienda qué hace
- * (ver `ColumnHeadTip` en `features/proformas` para el equivalente en encabezados de tabla).
+ * (ver `ColumnHeadTip` en `features/proformas/proformas` para el equivalente en encabezados de tabla).
  *
  * El ícono es un `<button>` (no un ícono suelto) para que la ayuda también se pueda abrir con el
  * teclado (Tab) y con un toque en celular. `type="button"` evita que envíe el formulario, y al

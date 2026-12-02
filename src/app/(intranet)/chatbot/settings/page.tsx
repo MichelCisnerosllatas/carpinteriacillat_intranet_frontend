@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
 import {
   ChatbotSettingsForm,
-} from '@/features/chatbot-settings/ui/chatbot-settings-form/chatbot-settings-form'
+} from '@/features/chatbot/settings/ui/chatbot-settings-form/chatbot-settings-form'
 
 export const metadata: Metadata = { title: 'Configuración del ChatBot' }
 

@@ -9,8 +9,14 @@ const PUBLIC_ROUTES = [
 ]
 
 const PROTECTED_PREFIXES = [
+  // /dashboard cubre las 13 páginas V4 (/dashboard/<grupo>/<página>), las rutas V3 de grupo
+  // (/dashboard/commercial, /proformas, /customer-service) y las legacy que redirigen.
+  // Aquí solo se exige el token: grupo.view + página.view lo revisa RoutePermissionGuard.
   '/dashboard',
+  // /reports cubre /reports/<slug> (una página por reporte) y la redirección de /reports?tab=...
   '/reports',
+  // Páginas administrativas sin módulo propio (ej. /administration/staff-access).
+  '/administration',
   '/users',
   '/roles',
   '/profile',

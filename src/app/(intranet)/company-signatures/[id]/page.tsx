@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { CompanySignaturesBreadcrumb } from '@/features/company-signatures/ui/company-signatures-breadcrumb'
-import { CompanySignatureDetail } from '@/features/company-signatures/ui/detail/company-signature-detail'
+import { CompanySignaturesBreadcrumb } from '@/features/company/signatures/ui/company-signatures-breadcrumb'
+import { CompanySignatureDetail } from '@/features/company/signatures/ui/detail/company-signature-detail'
 
 export const metadata: Metadata = { title: 'Firmas de la Empresa' }
 

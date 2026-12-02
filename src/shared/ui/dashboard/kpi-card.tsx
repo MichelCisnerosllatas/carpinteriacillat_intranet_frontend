@@ -16,13 +16,17 @@ type KpiCardProps = {
   /** Variación en % respecto a otro periodo. null = no hay base para comparar. */
   changePct?: number | null
   changeLabel?: string
+  /** Texto cuando changePct es null (ej. "Sin base comparable"). */
+  emptyChangeLabel?: string
   /** true cuando subir es MALO (ej. ventas anuladas): invierte los colores de la flecha. */
   invertChange?: boolean
   description?: ReactNode
   /** Si se envía, muestra una barra de progreso (ej. avance de meta). */
   progress?: number | null
-  /** Botón-ícono opcional junto al ícono (ej. ⚙ "Configurar metas"). */
+  /** Íconos pequeños junto al ícono principal (ej. ⓘ fórmula, ⚠ aviso). */
   action?: ReactNode
+  /** Enlaces de texto al pie de la tarjeta (ej. "Ver reporte ↗", "Ir a Metas →"). */
+  footer?: ReactNode
   isLoading?: boolean
   className?: string
 }
@@ -33,10 +37,12 @@ export function KpiCard({
   icon: Icon,
   changePct,
   changeLabel = 'vs periodo anterior',
+  emptyChangeLabel = 'Sin datos para comparar',
   invertChange = false,
   description,
   progress,
   action,
+  footer,
   isLoading = false,
   className,
 }: KpiCardProps) {
@@ -62,27 +68,41 @@ export function KpiCard({
         </div>
       </div>
 
-      <p className='truncate text-2xl font-bold tracking-tight tabular-nums' title={value}>
+      {/* Sin truncar (spec V4 §4.1): un monto grande baja de línea en vez de cortarse. */}
+      <p className='text-2xl font-bold tracking-tight break-words tabular-nums'>
         {value}
       </p>
 
       {changePct !== undefined && (
-        <ChangeIndicator value={changePct} label={changeLabel} invert={invertChange} />
+        <ChangeIndicator value={changePct} label={changeLabel} emptyLabel={emptyChangeLabel} invert={invertChange} />
       )}
 
       {progress !== undefined && <ProgressBar value={progress} className='mt-1' />}
 
       {description && <p className='text-muted-foreground text-xs'>{description}</p>}
+
+      {/* mt-auto: los enlaces quedan abajo aunque las tarjetas de la fila tengan alturas distintas. */}
+      {footer && <div className='mt-auto flex flex-wrap gap-x-3 gap-y-1 pt-1'>{footer}</div>}
     </Card>
   )
 }
 
 // La flecha + texto acompañan al color: así la variación se entiende aunque no se distinga el color.
-function ChangeIndicator({ value, label, invert }: { value: number | null; label: string; invert: boolean }) {
+function ChangeIndicator({
+  value,
+  label,
+  emptyLabel,
+  invert,
+}: {
+  value: number | null
+  label: string
+  emptyLabel: string
+  invert: boolean
+}) {
   if (value === null) {
     return (
       <p className='text-muted-foreground flex items-center gap-1 text-xs'>
-        <Minus className='h-3.5 w-3.5' /> Sin datos para comparar
+        <Minus className='h-3.5 w-3.5' /> {emptyLabel}
       </p>
     )
   }
