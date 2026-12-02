@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { ChatbotOptionsBreadcrumb } from '@/features/chatbot-options/ui/chatbot-options-breadcrumb'
-import { ChatbotOptionsReorderList } from '@/features/chatbot-options/ui/reorder/chatbot-options-reorder-list'
+import { ChatbotOptionsBreadcrumb } from '@/features/chatbot/options/ui/chatbot-options-breadcrumb'
+import { ChatbotOptionsReorderList } from '@/features/chatbot/options/ui/reorder/chatbot-options-reorder-list'
 
 export const metadata: Metadata = { title: 'Ordenar opciones del ChatBot' }
 

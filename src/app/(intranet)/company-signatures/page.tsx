@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Button } from '@/shared/ui/button'
 import { Can } from '@/features/auth/ui/can'
 import { PenTool } from 'lucide-react'
-import { CompanySignaturesTable } from '@/features/company-signatures/ui/list/company-signatures-table'
+import { CompanySignaturesTable } from '@/features/company/signatures/ui/list/company-signatures-table'
 
 export const metadata: Metadata = { title: 'Firmas de la Empresa' }
 

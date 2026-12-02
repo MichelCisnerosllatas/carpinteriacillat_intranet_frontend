@@ -26,16 +26,21 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.795 0.184 86.047);
-  /* Paleta categórica de gráficos (8 colores). El ORDEN importa: cada color se distingue de su
-     vecino incluso con daltonismo, por eso las series se asignan siempre en orden (1 → 8). */
-  --chart-1: #2a78d6;
-  --chart-2: #eb6834;
-  --chart-3: #1baf7a;
-  --chart-4: #eda100;
-  --chart-5: #e87ba4;
-  --chart-6: #008300;
-  --chart-7: #6250d6;
-  --chart-8: #e34948;
+  /* Paleta categórica de gráficos (8 colores, Dashboard V4 §4). --chart-1 es el AMARILLO
+     institucional; los demás son tonos secundarios distinguibles. El ORDEN importa: cada color se
+     distingue de su vecino incluso con daltonismo (validado: ΔE CVD ≥ 10 entre vecinos, en claro y
+     en oscuro), por eso las series se asignan siempre en orden (1 → 8). Para comparar DOS series
+     (vendido vs meta, cotizado vs vendido) se usa 1 + 6 (amarillo + azul).
+     Algunos tonos tienen contraste < 3:1 con el fondo blanco: por eso los gráficos siempre llevan
+     leyenda con texto, tooltip y panel de selección (nunca se depende solo del color). */
+  --chart-1: #f2a600;
+  --chart-2: #ee7fac;
+  --chart-3: #008a17;
+  --chart-4: #6a4ce2;
+  --chart-5: #ec4647;
+  --chart-6: #257de0;
+  --chart-7: #f47230;
+  --chart-8: #00b894;
   --sidebar: var(--background);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -68,14 +73,14 @@
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.828 0.189 84.429 / 50%);
   /* Mismos 8 tonos que en modo claro, re-escalonados para el fondo oscuro (no es un invertido). */
-  --chart-1: #3987e5;
-  --chart-2: #d95926;
-  --chart-3: #199e70;
-  --chart-4: #c98500;
-  --chart-5: #d55181;
-  --chart-6: #0ca30c;
-  --chart-7: #9085e9;
-  --chart-8: #e66767;
+  --chart-1: #d28e05;
+  --chart-2: #e24d8b;
+  --chart-3: #0aac23;
+  --chart-4: #9887ef;
+  --chart-5: #eb6263;
+  --chart-6: #338ced;
+  --chart-7: #e76624;
+  --chart-8: #00a888;
   --sidebar: var(--background);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);

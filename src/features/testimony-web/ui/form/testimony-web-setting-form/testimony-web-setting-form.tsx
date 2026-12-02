@@ -27,6 +27,8 @@ import { AlertError } from '@/widgets/alerts_components/alert-error'
 import { goBackOrFallback } from '@/shared/lib/navigation-history'
 import { useTestimonyWebSettingStore } from '../../../stores/useTestimonyWebSettingStore'
 import { useCan } from '@/features/auth/hooks/usePermission'
+import { useLiveSitePreview } from '@/shared/hooks/use-live-site-preview'
+import type { PreviewPayload } from '@/widgets/landing-preview/landing-preview.types'
 import type { FormValues } from './types'
 import { schema } from './constants'
 import { SwitchRow } from './switch-row'
@@ -72,6 +74,23 @@ export function TestimonyWebSettingForm() {
   useEffect(() => () => reset(), [])
 
   const watched = form.watch()
+
+  // Vista previa en vivo del sitio (panel lateral): cada switch se refleja en la sección de
+  // testimonios sin guardar. `testimony_limit` no viaja (ver entity 'testimony_settings' en
+  // landing-preview.types.ts) — se ve al guardar, cuando el preview recarga los datos.
+  const toPreviewPayload = (values: FormValues): PreviewPayload => ({
+    entity: 'testimony_settings',
+    id: null,
+    fields: {
+      show_photo:     values.show_photo,
+      show_rating:    values.show_rating,
+      show_city:      values.show_city,
+      show_email:     values.show_email,
+      show_delivered: values.show_delivered,
+      show_verified:  values.show_verified,
+    },
+  })
+  useLiveSitePreview(form, toPreviewPayload, !!setting, ['testimony_limit'])
 
   const onSubmit = async (values: FormValues) => {
     const confirmed = await swalConfirm({

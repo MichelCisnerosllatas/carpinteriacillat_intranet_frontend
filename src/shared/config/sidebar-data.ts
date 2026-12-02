@@ -2,6 +2,12 @@
 import {
   Bot,
   BriefcaseBusiness,
+  ChartColumn,
+  Handshake,
+  Inbox,
+  Lightbulb,
+  Mail,
+  Star,
   Building2,
   CreditCard,
   FileChartColumn,
@@ -15,9 +21,9 @@ import {
   Folder,
   FolderOpen,
   Hammer,
+  HandCoins,
   HardDrive,
   ImageIcon,
-  LayoutDashboard,
   LayoutGrid,
   Layers,
   LayoutList,
@@ -46,8 +52,46 @@ import {
   UserCog,
   Users2,
   UserRound,
+  Wallet,
 } from 'lucide-react'
-import type { SidebarData } from './nav-types'
+import type { NavItem, SidebarData } from './nav-types'
+import { DASHBOARD_GROUPS, type DashboardGroupKey, type DashboardPageKey } from './dashboard-views'
+
+// Íconos del Dashboard V4 (la lista de grupos y páginas vive en dashboard-views.ts).
+const DASHBOARD_GROUP_ICONS: Record<DashboardGroupKey, React.ElementType> = {
+  commercial: TrendingUp,
+  proformas: FileCheck,
+  'customer-service': MessageSquareQuote,
+}
+
+const DASHBOARD_PAGE_ICONS: Record<DashboardPageKey, React.ElementType> = {
+  'commercial.sales': ChartColumn,
+  'commercial.goals': Target,
+  'commercial.products': Package,
+  'commercial.customers': Users2,
+  'proformas.summary': FileText,
+  'proformas.opportunities': Lightbulb,
+  'proformas.conversion': Handshake,
+  'customer-service.summary': Inbox,
+  'customer-service.contacts': Mail,
+  'customer-service.chatbot': Bot,
+  'customer-service.satisfaction': Star,
+}
+
+// Un acordeón por grupo. El permiso del acordeón es el del GRUPO y el de cada hijo el de la
+// PÁGINA: filterNavByPermission oculta el acordeón sin hijos permitidos y route-permissions.ts
+// exige los dos permisos (grupo como parentPermission) al entrar directo por URL.
+const DASHBOARD_ACCORDIONS: NavItem[] = DASHBOARD_GROUPS.map((group) => ({
+  title: group.title,
+  icon: DASHBOARD_GROUP_ICONS[group.key],
+  permission: group.permission,
+  items: group.pages.map((item) => ({
+    title: item.title,
+    url: item.url,
+    permission: item.permission,
+    icon: DASHBOARD_PAGE_ICONS[item.key],
+  })),
+}))
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SIDEBAR NAVIGATION DATA
@@ -121,18 +165,32 @@ export const sidebarData: SidebarData = {
   },
   navGroups: [
     {
+      // Dashboard V4: GRUPO visual (etiqueta) con 3 acordeones independientes y 13 páginas.
+      // No hay acordeón padre "Dashboard" ni tabs: cada hijo es una ruta propia.
+      title: 'Dashboard',
+      items: DASHBOARD_ACCORDIONS,
+    },
+    {
       title: 'General',
       items: [
         {
-          // Dashboards de gestión (contrato API §7). Todos comparten los mismos filtros de fecha/moneda.
-          title: 'Dashboard',
-          icon: LayoutDashboard,
+          // Reportes: una página por reporte (sin tabs de navegación). Para ver un hijo hace falta
+          // `reports.view` (permiso del acordeón) Y el permiso del reporte (permiso del hijo).
+          // route-permissions.ts exige los dos también al entrar directo por URL.
+          title: 'Reportes',
+          icon: FileChartColumn,
+          permission: 'reports.view',
           items: [
-            { title: 'Resumen general',          url: '/dashboard', permission: 'dashboard_summary.view', icon: LayoutDashboard },
-            { title: 'Rendimiento de ventas',    url: '/dashboard/sales-performance', permission: 'dashboard_sales.view', icon: TrendingUp },
-            { title: 'Seguimiento de proformas', url: '/dashboard/proformas', permission: 'dashboard_proformas.view', icon: FileCheck },
-            { title: 'Mensajes y opiniones',     url: '/dashboard/messages', permission: 'dashboard_messages.view', icon: MessageSquareQuote },
-            { title: 'Accesos del personal',     url: '/dashboard/staff-access', permission: 'dashboard_staff.view', icon: KeyRound },
+            { title: 'Ventas',                url: '/reports/ventas',     permission: 'report_sales_register.view', icon: Receipt },
+            { title: 'Clientes',              url: '/reports/clientes',   permission: 'report_sales_by_client.view', icon: Users2 },
+            { title: 'Productos y servicios', url: '/reports/productos',  permission: 'report_sales_by_product.view', icon: Package },
+            // "Pagos y cobranzas" = dos páginas independientes (el sidebar solo tiene 2 niveles, por eso
+            // van seguidas; el breadcrumb muestra el grupo). Cada una pide el permiso de SU reporte.
+            { title: 'Pagos recibidos',       url: '/reports/pagos',      permission: 'report_payments.view', icon: Wallet },
+            { title: 'Cuentas por cobrar',    url: '/reports/cuentas-por-cobrar', permission: 'report_receivables.view', icon: HandCoins },
+            { title: 'Proformas',             url: '/reports/proformas',  permission: 'report_proformas.view', icon: FileStack },
+            { title: 'Mensajes',              url: '/reports/mensajes',   permission: 'report_contact_messages.view', icon: MessagesSquare },
+            { title: 'Vendedores',            url: '/reports/vendedores', permission: 'report_sales_by_seller.view', icon: UserRound },
           ],
         },
       ],
@@ -198,11 +256,10 @@ export const sidebarData: SidebarData = {
       title: 'Gestión Documentaria',
       items: [
         {
-          title: 'Comercial',
-          icon: Users2,
+          // Catálogo de la web. Clientes y Productos y Servicios están en el grupo "Ventas".
+          title: 'Catálogo',
+          icon: Sofa,
           items: [
-            { title: 'Clientes',              url: '/clients', permission: 'clients.view', icon: Users2 },
-            { title: 'Productos y Servicios', url: '/products-services', permission: 'products_services.view', icon: Package },
             { title: 'Muebles',               url: '/furnitures', permission: 'furnitures.view', icon: Sofa },
             { title: 'Categorías',            url: '/categories', permission: 'categories.view', icon: Tag },
             { title: 'Imágenes',              url: '/images', permission: 'images.view', icon: ImageIcon },
@@ -235,7 +292,9 @@ export const sidebarData: SidebarData = {
       title: 'Ventas',
       items: [
         { title: 'Ventas',                  url: '/sales', permission: 'sales.view', icon: Receipt },
-        { title: 'Tipos de Comprobante',    url: '/sale-document-types', permission: 'sale_document_types.view', icon: FileType },
+        { title: 'Clientes',                url: '/clients', permission: 'clients.view', icon: Users2 },
+        { title: 'Productos y Servicios',   url: '/products-services', permission: 'products_services.view', icon: Package },
+        { title: 'Tipos de Comprobante',   url: '/sale-document-types', permission: 'sale_document_types.view', icon: FileType },
         { title: 'Metas de venta',          url: '/sale-goals', permission: 'sale_goals.view', icon: Target },
         { title: 'Configuración de Ventas', url: '/sale-settings', permission: 'sale_settings.view', icon: Settings2 },
       ],
@@ -251,6 +310,9 @@ export const sidebarData: SidebarData = {
             { title: 'Roles',        url: '/roles', permission: 'roles.view', icon: ShieldCheck },
             { title: 'Dispositivos', url: '/user-devices', permission: 'user_devices.view', icon: Smartphone },
             { title: 'Accesos Google', url: '/google-access-requests', permission: 'google_access.view', icon: ShieldCheck },
+            // Antes estaba en Dashboard (/dashboard/staff-access); ahora es una página administrativa.
+            // Conserva su permiso dashboard_staff.view y sus widgets dashboard_staff.*.
+            { title: 'Accesos del personal', url: '/administration/staff-access', permission: 'dashboard_staff.view', icon: KeyRound },
           ],
         },
         {
@@ -293,12 +355,6 @@ export const sidebarData: SidebarData = {
           icon: Package,
         },
       ],
-    },
-    {
-      // Reportes (contrato API §10): una sola página /reports con pestañas por tema.
-      // Va al final para no mezclarse con los dashboards del grupo "General".
-      title: 'Reportes',
-      items: [{ title: 'Reportes', url: '/reports', permission: 'reports.view', icon: FileChartColumn }],
     },
   ],
 }

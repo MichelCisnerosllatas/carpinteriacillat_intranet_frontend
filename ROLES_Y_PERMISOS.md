@@ -72,7 +72,7 @@ Endpoints de la **pantalla de administración** (Roles → Permisos), no del usu
 | ¿Y el menú? | [sidebar-data.ts](src/shared/config/sidebar-data.ts) → `permission: 'clients.view'` |
 | ¿Y entrar por URL? | [route-permission-guard.tsx](src/features/auth/ui/route-permission-guard.tsx) + [route-permissions.ts](src/shared/config/route-permissions.ts) |
 | ¿Y el 403 del backend? | [apiClient.ts](src/shared/api/apiClient.ts) muestra un toast |
-| ¿A qué pantalla entra al iniciar sesión? | [home-url.ts](src/features/auth/lib/home-url.ts) → `getHomeUrl()`: el dashboard si su rol lo tiene; si no, el **primer módulo permitido del menú**; si no tiene ninguno, su perfil. Todos los "Ir al inicio" y los breadcrumbs "Inicio" apuntan a `/`, que usa esta función |
+| ¿A qué pantalla entra al iniciar sesión? | [home-url.ts](src/features/auth/lib/home-url.ts) → `getHomeUrl()`: la primera **página** del Dashboard V4 permitida (grupo.view + página.view, en el orden Comercial → Proformas → Atención al cliente, ver `shared/config/dashboard-views.ts`); si no, el **primer módulo permitido del menú**; si no tiene ninguno, su perfil. Todos los "Ir al inicio" y los breadcrumbs "Inicio" apuntan a `/`, que usa esta función |
 | ¿Y si el rol no tiene ningún permiso del intranet? | El backend no lo deja iniciar sesión: "Tu rol no tiene acceso al intranet" |
 | ¿Dónde se configuran los permisos de un rol? | **Roles → menú "…" → Permisos** (`/roles/{id}/permissions`), feature `src/features/permissions/` |
 
@@ -296,6 +296,8 @@ Lo usan `src/widgets/sidebar/app-sidebar.tsx` y `src/widgets/command-menu/comman
 | `/images/upload` | `images.create` |
 
   3. Si ninguna url coincide (`/profile`, `/settings/...`, `/help-center`) la página es **libre**.
+- Hijo de un acordeón que tiene `permission` propio (ej. **Reportes**: `reports.view`): se exige el permiso del
+  acordeón (`parentPermission`) **y** el del hijo (ej. `/reports/ventas` → `reports.view` + `report_sales_register.view`).
 - Páginas que no están en el menú pero pertenecen a un módulo (ej. `/furniture-images`) van en
   `EXTRA_ROUTES` dentro de `route-permissions.ts`.
 - Sin permiso se muestra "No tienes permiso para ver esta página" con un botón al dashboard
@@ -373,41 +375,70 @@ PUT /v1/intranet/role/{id}/permissions     → body { permissions: string[] }
 
 ### Widgets del dashboard
 
-Cada pantalla del dashboard es un módulo (`dashboard_summary`, `dashboard_sales`, `dashboard_proformas`,
-`dashboard_messages`, `dashboard_staff`) con su acción `view` (entrar a la pantalla, protege menú y URL)
-y una acción más **por widget**: `<pantalla>.<widget>`. El `<widget>` es la **misma key del bloque en el
-JSON** del endpoint (ej. `dashboard_sales.goal` → bloque `goal`). El backend **omite** del JSON los bloques
-que el rol no tiene. En la pantalla de permisos se ven bajo el subtítulo **Widgets** de cada card.
+**Dashboard V4** (`CONTRATO_DASHBOARD_V4.md` §2 y §8). Hay tres niveles de permiso:
 
-Cada página hace lo mismo: un objeto `show` con un `useCan` por widget + `hasBlock()`
-([has-block.ts](src/features/dashboard/lib/has-block.ts)) para no pintar un bloque que el backend no mandó
-(así ningún widget se queda "cargando"). Una fila o sección sin widgets se oculta (con su título) y si
-queda un solo widget en una fila ocupa todo el ancho. Sin ningún widget se muestra
-`<DashboardNoWidgets>` ("No tienes widgets habilitados en esta pantalla").
+1. **Grupo** (padre del acordeón): `dashboard_commercial.view` (Comercial), `dashboard_proformas.view` (Proformas),
+   `dashboard_messages.view` (Atención al cliente).
+2. **Página** (cada hijo del acordeón): `dashboard_commercial_sales.view`, `…_goals`, `…_products`, `…_customers`;
+   `dashboard_proformas_summary.view`, `…_opportunities`, `…_conversion`;
+   `dashboard_messages_summary.view`, `…_contacts`, `…_chatbot`, `…_satisfaction`.
+3. **Widget** (`<grupo>.<widget>`): un **bloque** de una página exige TODOS sus widgets (tabla del contrato §2.1,
+   copiada en [dashboard-page-blocks.ts](src/features/dashboard/shared/lib/dashboard-page-blocks.ts)).
 
-| Pantalla | Archivo con los `useCan` | Widgets |
-|---|---|---|
-| Resumen general | [summary-dashboard.tsx](src/features/dashboard/ui/summary/summary-dashboard.tsx) | `kpis`, `goal` (tarjeta "Meta del mes", campos `goal_*` de kpis), `monthly`, `payment_status`, `latest_sales`, `top_debtors` (`top_products` aún no se pinta en el intranet). "Vendedores activos" sigue pidiendo `sales.view_all` |
-| Rendimiento de ventas | [sales-performance-dashboard.tsx](src/features/dashboard/ui/sales-performance/sales-performance-dashboard.tsx) | `kpis`, `goal`, `monthly`, `by_document_type`, `by_payment_method`, `by_type`, `top_clients`, `top_products`, `by_category`, `weekday_heatmap`, `by_seller` (además pide `sales.view_all`), `receivables` (antigüedad + tabla de clientes) |
-| Seguimiento de proformas | [proformas-dashboard.tsx](src/features/dashboard/ui/proformas/proformas-dashboard.tsx) | `kpis`, `funnel`, `by_status`, `by_type`, `monthly`, `top_clients` |
-| Mensajes y opiniones | [messages-dashboard.tsx](src/features/dashboard/ui/messages/messages-dashboard.tsx) | `kpis`, `contact_by_project_type`, `contact_by_status`, `contact_monthly`, `testimonies_by_rating`, `chatbot_daily`, `chatbot_by_option`, `chatbot_input_type`, `chatbot_by_status` |
-| Accesos del personal | [staff-access-dashboard.tsx](src/features/dashboard/ui/staff-access/staff-access-dashboard.tsx) | `kpis`, `daily`, `by_platform`, `by_app_version`, `by_browser`, `google_requests_by_status` |
+Una página se ve con **grupo.view Y página.view** (sidebar: el acordeón lleva el permiso del grupo y cada hijo el de la
+página; [route-permissions.ts](src/shared/config/route-permissions.ts) exige ambos al entrar por URL; el backend
+responde 403 si falta alguno). Un bloque se ve con grupo + página + todos sus widgets: si falta uno, el backend lo
+**omite** (no viene la key ni se consulta) y no aparece en `page.authorized_blocks`. **Ver metas no concede
+editarlas**: el enlace "Configurar metas" solo aparece con `actions.configure_goals` (= `sale_goals.update`).
 
-**Botón ↗ "Ver en reportes"** de cada gráfico: [use-report-href.ts](src/features/dashboard/lib/use-report-href.ts)
-devuelve `undefined` si el usuario no tiene `reports.view` + `report_<slug>.view` del reporte destino, y
-`<ChartCard>` (`src/shared/ui/dashboard`) no pinta el botón cuando `href` es `undefined`.
+| Grupo · página (ruta) | Bloques y widgets que exigen |
+|---|---|
+| Comercial · Resumen de ventas (`/dashboard/commercial/sales`) | `sales_kpis`, `collections_kpis`, `goal`, `annual_sales`, `sales_growth` y `sales_highlights` (V6; mismo widget `annual_sales`), `daily_sales`, `latest_sales`, `top_products` (V6, top 3) (los demás, cada uno su widget homónimo) |
+| Comercial · Metas (`/dashboard/commercial/goals`) | `goal` (`goal`), `goals_monthly` y `goals_annual` (`goal` + `annual_sales`), `by_seller` (`by_seller`; la tabla solo se muestra con `sales.view_all` o superadmin) |
+| Comercial · Productos (`/dashboard/commercial/products`) | `products_kpis` (**nuevo**), `products_trend`, `top_products`, `by_category`, `monthly_top` (`top_products`) |
+| Comercial · Clientes (`/dashboard/commercial/customers`) | `customers_kpis` (**nuevo**), `customers_monthly` (**nuevo**), `top_clients` |
+| Proformas · Resumen (`/dashboard/proformas/summary`) | `kpis`, `monthly`, `by_status` |
+| Proformas · Oportunidades (`/dashboard/proformas/opportunities`) | `opportunities_kpis` y `opportunities_by_state` (`opportunities`, **nuevo**), `expiring_soon` y `expired` (`expiring_soon`) |
+| Proformas · Conversión (`/dashboard/proformas/conversion`) | `kpis`, `conversion_cohorts` (`kpis`), `funnel` |
+| Atención · Resumen (`/dashboard/customer-service/summary`) | `kpis`, `contact_monthly`, `contact_by_status` |
+| Atención · Mensajes (`/dashboard/customer-service/contacts`) | `contacts_kpis` (`kpis`), `contact_attended_monthly` (`contact_monthly` + `contact_by_status`), `contact_by_project_type`, `contact_by_status`, `latest_pending` (`contact_latest_pending`, **nuevo**) |
+| Atención · Chatbot (`/dashboard/customer-service/chatbot`) | `chatbot_kpis` y `chatbot_monthly` (`kpis`; "cerradas/atendidas" solo con `chatbot_by_status`), `chatbot_by_status`, `chatbot_top_options` (`chatbot_by_option`), `chatbot_latest` (**nuevo**) |
+| Atención · Satisfacción (`/dashboard/customer-service/satisfaction`) | `rating_kpis` y `ratings_monthly` (`kpis`), `testimonies_by_rating`, `testimonies_recent` (**nuevo**) |
+| Accesos del personal (`/administration/staff-access`, menú Administración) | `dashboard_staff.view` + `kpis`, `daily`, `by_platform`, `by_app_version`, `by_browser`, `google_requests_by_status` (sin cambios) |
 
-**Agregar un widget nuevo (ej. `dashboard_sales.by_branch`):**
+Filtro de vendedor: Comercial con `sales.view_all`; Proformas con `proformas.view_all` (+ `sales.view_all` para el
+selector). `dashboard_summary.*` y `dashboard_sales.*` son **legacy** (app móvil antigua): el intranet no los usa.
 
-1. **Backend** — en `config/permissions.php`, en `'widgets'` de la pantalla: `'by_branch' => 'Ventas por sucursal'`
-   y `php artisan db:seed --class=PermissionsSeeder`. El endpoint debe devolver el bloque con esa misma key
-   (y omitirlo si el rol no lo tiene).
-2. **DTO** — en `src/features/dashboard/model/dashboard-*.dto.ts` agrega `by_branch?: ...` (opcional).
-3. **Componente** — crea el gráfico en su propio archivo (`ui/sales-performance/branch-chart.tsx`) usando `<ChartCard>`.
-4. **Página** — en el objeto `show`: `byBranch: useCan('dashboard_sales.by_branch') && hasBlock(data, 'by_branch')`
-   y pinta `{show.byBranch && <BranchChart data={data?.by_branch} />}` dentro de su fila (ajusta las columnas
-   de la grilla si cambia la cantidad de widgets de esa fila).
-5. **Asignar** — Roles → Permisos → card de la pantalla → subtítulo **Widgets**.
+**Migración** (la hace el backend al correr `PermissionsSeeder`, contrato §8.3): una página nueva se concede solo si
+el rol ya tenía el grupo y los widgets de al menos uno de sus bloques; los widgets **nuevos** quedan denegados hasta
+asignarlos a mano. No hay permisos directos por usuario: solo por rol.
+
+**Navegación** ([dashboard-views.ts](src/shared/config/dashboard-views.ts)): acordeón visible solo con al menos un hijo
+permitido; `/dashboard` → primera página permitida; rutas V3 de grupo → primer hijo permitido del grupo (o "sin
+acceso"). Al cambiar usuario, rol, permisos o sucursal se borran stores y filtros y se vuelve a pedir
+([use-dashboard-identity-reset.ts](src/features/dashboard/shared/lib/use-dashboard-identity-reset.ts)).
+
+**En la pantalla** ([use-block-view.ts](src/features/dashboard/shared/lib/use-block-view.ts)): antes de la respuesta un
+bloque se pinta "cargando" solo si el rol tiene sus widgets (sesión); después, solo si está en
+`page.authorized_blocks`. Lo no autorizado no se monta y la grilla se reacomoda sin huecos. Página permitida con 0
+bloques → `<DashboardNoWidgets>`. 403 de la página → "Sin acceso a esta página".
+
+**Enlaces a reportes (↗)**: [use-report-href.ts](src/features/dashboard/shared/lib/use-report-href.ts) devuelve `undefined`
+si falta `reports.view` + `report_<slug>.view`, o si el reporte no admite el filtro (`reportAcceptsFilter`): el
+enlace no se pinta. Tener el widget no da acceso al reporte. Los enlaces › a fichas (`/sales/{id}`, `/clients/{id}`,
+`/proformas/{id}`, `/contact-messages/{id}`, `/chatbot/conversations/{id}`, `/testimony/{id}`) piden su permiso
+operativo (`sales.view`, `clients.view`, `proformas.view`, `contact_messages.view`, `chatbot_conversations.view`,
+`testimonies.view`). Los → a otras páginas del dashboard piden grupo.view + página.view del destino.
+
+**Agregar un widget/bloque nuevo (ej. `by_branch` en Resumen de ventas):**
+
+1. **Backend** — widget en `config/permissions.php` + bloque en el catálogo de páginas; `PermissionsSeeder`.
+2. **DTO** — en `model/dashboard-commercial-pages.dto.ts`: `by_branch?: PageBlock<ByBranchDto>` en `CommercialSalesPageDto`.
+3. **Catálogo** — en `lib/dashboard-page-blocks.ts`: `by_branch: ['dashboard_commercial.by_branch']` en `commercial.sales`.
+4. **Componente** — `ui/commercial/sales/charts/branch-chart.tsx` con `<DashboardWidgetCard view={...}>`.
+5. **Compositor** — en `sales-dashboard.tsx`: `const byBranch = useBlockView(store, PAGE, 'by_branch')` y
+   `{byBranch.visible && <BranchChart view={byBranch.view} onRetry={reload} />}` dentro de su `WidgetGrid`.
+6. **Asignar** — Roles → Permisos → card de la pantalla → subtítulo **Widgets** (y la página en su card).
 
 ### Bloques de reportes
 
@@ -418,15 +449,33 @@ por reporte. La key se arma con [report-permission.ts](src/features/reports/lib/
 
 | Bloque | Qué controla | Dónde está el `useCan` |
 |---|---|---|
-| `view` | La pestaña del reporte (Pagos: cada vista del toggle). **Vendedores** solo pide `report_sales_by_seller.view` | [reports-view.tsx](src/features/reports/ui/reports-view.tsx) (`hasPermission`) |
-| `kpis` / `charts` / `table` | Tarjetas, gráficos y tabla del reporte activo. Sin ninguno de los tres se muestra un aviso amable | [report-panel.tsx](src/features/reports/ui/report-panel.tsx) |
-| `detail` | Expandir el detalle de una fila (además el backend manda `has_detail`) | [report-table.tsx](src/features/reports/ui/report-table.tsx) |
-| `export` | Botones Excel / PDF del reporte activo | [report-export-buttons.tsx](src/features/reports/ui/report-export-buttons.tsx) |
+| `view` | La página del reporte (`/reports/<slug>`, hijo del acordeón Reportes) junto con `reports.view`. Pagos recibidos (`report_payments.view`) y Cuentas por cobrar (`report_receivables.view`) son páginas separadas | sidebar + route-permissions y [report-page-view.tsx](src/features/reports/ui/report-page-view.tsx) (`hasPermission`) |
+| `kpis` / `charts` / `table` | Tarjetas, gráficos y tabla del reporte. Sin ninguno de los tres se muestra un aviso amable | [use-report-blocks.ts](src/features/reports/lib/use-report-blocks.ts) → [report-panel.tsx](src/features/reports/ui/report-panel.tsx) |
+| `detail` | Expandir el detalle de una fila (además el backend manda `has_detail`) | [use-report-blocks.ts](src/features/reports/lib/use-report-blocks.ts) → [report-table.tsx](src/features/reports/ui/report-table.tsx) |
+| `export` | Botones Excel / PDF del reporte | [use-report-blocks.ts](src/features/reports/lib/use-report-blocks.ts) → [report-page-content.tsx](src/features/reports/ui/report-page-content.tsx) |
 
-El backend también recorta la respuesta: `kpis: []`, `charts: []`, `columns: [] / rows: [] / totals: null` y
-`has_detail: false` según los permisos. Para un reporte nuevo: agrégalo en `$reportChildren` del backend y
-en `REPORTS` / `REPORT_TABS` de [reports.config.ts](src/features/reports/data/reports.config.ts): los
-bloques usan `reportPermission()` automáticamente.
+**Permiso de exportación (`report_<slug>.export`)** — contrato Reportes V3 §6:
+
+- Es **independiente**: tener `view`, `table` o un widget del dashboard **no** lo concede. Keys:
+  `report_sales_register.export`, `report_sales_by_client.export`, `report_sales_by_product.export`,
+  `report_receivables.export`, `report_payments.export`, `report_proformas.export`,
+  `report_contact_messages.export`, `report_sales_by_seller.export` (por plataforma en el backend:
+  `intranet.report_<slug>.export` / `mobile.report_<slug>.export`).
+- Además el backend exige `kpis` o `table` del mismo reporte (si no, 403 "No hay nada que exportar"); por eso los
+  botones solo aparecen con `export` **y** (`kpis` o `table`).
+- El archivo usa los mismos filtros y alcance que la pantalla (sin paginación, hasta 5000 filas). Si los headers
+  `X-Report-Truncated: true` llegan, la UI avisa que el archivo es **parcial** (filas exportadas de N).
+
+Filtro de vendedor dentro de los reportes: `sales.view_all` (en Proformas, `proformas.view_all`; el selector usa
+`GET /sellers`, que además pide `sales.view_all`). Sin el permiso no se envía `user_id` y el backend usa el
+usuario autenticado. Las sucursales son estrictas: pedir una fuera del alcance devuelve `branch_ids: []` y sin datos.
+
+El backend también recorta la respuesta: `kpis: []`, `charts: []`, `columns: [] / rows: [] / totals: null /
+page_totals: null / table_meta: null` y `has_detail: false` según los permisos (`universe` y `notes` siempre vienen).
+Para un reporte nuevo: agrégalo en `$reportChildren` del backend, en `REPORTS` de
+[reports.config.ts](src/features/reports/data/reports.config.ts) y en `REPORT_PAGES` de
+[report-pages.ts](src/features/reports/data/report-pages.ts) (+ su hijo en `sidebar-data.ts`): los bloques usan
+`reportPermission()` automáticamente.
 
 ## 8. Error 403 global
 

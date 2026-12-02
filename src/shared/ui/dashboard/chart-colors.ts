@@ -8,6 +8,13 @@ export function chartColor(index: number): string {
   return `var(--chart-${(index % CHART_COLOR_COUNT) + 1})`
 }
 
+/** Serie principal (amarillo institucional, --chart-1). */
+export const CHART_PRIMARY = chartColor(0)
+/** Serie de comparación cuando hay solo DOS series (azul, --chart-6): se distingue del amarillo con daltonismo. */
+export const CHART_COMPARE = chartColor(5)
+/** Tercera serie de un gráfico de comparación (verde, --chart-3). */
+export const CHART_THIRD = chartColor(2)
+
 // Si hay más categorías que colores, las últimas se agrupan en "Otros" en vez de repetir colores
 // (dos categorías del mismo color confunden al lector).
 export function foldIntoOthers<T extends { label: string; value: number }>(

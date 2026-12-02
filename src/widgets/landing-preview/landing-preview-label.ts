@@ -14,6 +14,7 @@ const ENTITY_LABELS: Record<PreviewEntity, string> = {
   testimony: 'Testimonio',
   footer: 'Footer',
   chatbot: 'ChatBot',
+  testimony_settings: 'Configuración de testimonios',
 }
 
 export function guessPreviewLabel(payload: PreviewPayload | null): string {

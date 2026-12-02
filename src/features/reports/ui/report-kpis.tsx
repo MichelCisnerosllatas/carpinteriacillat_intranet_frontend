@@ -12,23 +12,19 @@ const KPI_ICONS: Partial<Record<ReportValueType, LucideIcon>> = {
 }
 
 type Props = {
-  kpis: ReportKpiDto[] | undefined
+  kpis: ReportKpiDto[]
   currency: Currency
-  isLoading?: boolean
 }
 
-// Fila de indicadores del reporte. Los KPIs vienen ya calculados por el backend.
-export function ReportKpis({ kpis, currency, isLoading = false }: Props) {
-  if (isLoading && !kpis) {
-    return (
-      <div className='grid grid-cols-2 gap-3 lg:grid-cols-4'>
-        {Array.from({ length: 4 }).map((_, i) => (
-          <KpiCard key={i} title='' value='' icon={Hash} isLoading />
-        ))}
-      </div>
-    )
-  }
-  if (!kpis || kpis.length === 0) return null
+// Por qué un KPI viene null: un porcentaje sin base o un promedio sin registros (nunca se inventa 0).
+function getEmptyReason(kpi: ReportKpiDto): string | undefined {
+  if (kpi.value !== null) return undefined
+  return kpi.type === 'percent' ? 'Sin base para calcular' : 'Sin registros'
+}
+
+// Fila de indicadores del reporte. Los KPIs vienen ya calculados por el backend (totales globales).
+export function ReportKpis({ kpis, currency }: Props) {
+  if (kpis.length === 0) return null
 
   return (
     <div className='grid grid-cols-2 gap-3 lg:grid-cols-4 2xl:grid-cols-6'>
@@ -38,6 +34,7 @@ export function ReportKpis({ kpis, currency, isLoading = false }: Props) {
           title={kpi.label}
           value={formatReportCell(kpi.value, kpi.type, currency)}
           icon={KPI_ICONS[kpi.type] ?? Hash}
+          description={getEmptyReason(kpi)}
         />
       ))}
     </div>

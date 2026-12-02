@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/utils'
 import { Switch } from '@/shared/ui/switch'
 import { Checkbox } from '@/shared/ui/checkbox'
 import { Button } from '@/shared/ui/button'
-import { companyBranchesService } from '@/features/company-branches'
+import { companyBranchesService } from '@/features/company/branches'
 
 type BranchOption = { id: number; name: string; status: number }
 
