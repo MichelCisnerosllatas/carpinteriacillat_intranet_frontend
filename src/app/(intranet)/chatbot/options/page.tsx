@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { ChatbotOptionsTable } from '@/features/chatbot-options/ui/list/chatbot-options-table'
-import { ChatbotOptionsPrimaryButtons } from '@/features/chatbot-options/ui/chatbot-options-primary-buttons'
+import { ChatbotOptionsTable } from '@/features/chatbot/options/ui/list/chatbot-options-table'
+import { ChatbotOptionsPrimaryButtons } from '@/features/chatbot/options/ui/chatbot-options-primary-buttons'
 
 export const metadata: Metadata = { title: 'Opciones del ChatBot' }
 

@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { todayLocal } from '../lib/sale-pos/calculate'
 import type { CartLine, PaymentMode, PosClient, ProductToAdd } from '../lib/sale-pos/types'
 import type { Sale } from '../data/schema'
-import type { ProformaSaleDraftDto } from '@/features/proformas'
+import type { ProformaSaleDraftDto } from '@/features/proformas/proformas'
 
 /**
  * TODO el borrador de "Realizar venta" vive en este único store: cliente, comprobante, carrito y

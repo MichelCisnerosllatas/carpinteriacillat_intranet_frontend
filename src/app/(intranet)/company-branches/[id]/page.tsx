@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { CompanyBranchesBreadcrumb } from '@/features/company-branches/ui/company-branches-breadcrumb'
-import { CompanyBranchDetail } from '@/features/company-branches/ui/detail/company-branch-detail'
+import { CompanyBranchesBreadcrumb } from '@/features/company/branches/ui/company-branches-breadcrumb'
+import { CompanyBranchDetail } from '@/features/company/branches/ui/detail/company-branch-detail'
 
 export const metadata: Metadata = { title: 'Sucursales' }
 

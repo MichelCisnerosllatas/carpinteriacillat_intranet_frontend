@@ -19,6 +19,14 @@ import { sidebarData } from './sidebar-data'
 type RouteRule = {
   url: string
   permission?: string | string[]
+  /**
+   * Permiso del acordeón padre que TAMBIÉN se exige (además de `permission`).
+   * Ej.: /reports/ventas pide 'reports.view' (padre) y 'report_sales_register.view' (hijo).
+   * Dashboard V4: /dashboard/commercial/sales pide 'dashboard_commercial.view' (grupo) y
+   * 'dashboard_commercial_sales.view' (página). Las rutas de grupo V3 (/dashboard/commercial)
+   * no son items del menú: son libres y su página redirige al primer hijo permitido.
+   */
+  parentPermission?: string | string[]
   superadminOnly?: boolean
 }
 
@@ -26,6 +34,8 @@ type RouteRule = {
 export type RouteRequirement = {
   /** Permiso(s) necesarios (basta con tener uno). */
   permission?: string | string[]
+  /** Permiso(s) del acordeón padre que también se exigen (basta con uno de la lista). */
+  parentPermission?: string | string[]
   /** true = solo el superadmin. */
   superadminOnly?: boolean
 }
@@ -57,6 +67,8 @@ function getAllRules(): RouteRule[] {
         rules.push({
           url: sub.url,
           permission: sub.permission,
+          // El permiso del acordeón (ej. 'reports.view') se exige además del permiso del hijo.
+          parentPermission: item.permission,
           superadminOnly: sub.superadminOnly || item.superadminOnly || group.superadminOnly,
         })
       }
@@ -110,5 +122,5 @@ export function getRouteRequirement(pathname: string): RouteRequirement | null {
     ? best.permission.map((p) => changeAction(p, action))
     : changeAction(best.permission, action)
 
-  return { permission }
+  return { permission, parentPermission: best.parentPermission }
 }

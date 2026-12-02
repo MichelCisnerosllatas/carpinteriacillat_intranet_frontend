@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { ChatbotVisitorsTable } from '@/features/chatbot-visitors/ui/list/chatbot-visitors-table'
+import { ChatbotVisitorsTable } from '@/features/chatbot/visitors/ui/list/chatbot-visitors-table'
 
 export const metadata: Metadata = { title: 'Visitantes del ChatBot' }
 

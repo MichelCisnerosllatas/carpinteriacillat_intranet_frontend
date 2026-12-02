@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { ProformasBreadcrumb } from '@/features/proformas/ui/proformas-breadcrumb'
-import { ProformaDetail } from '@/features/proformas/ui/detail/proforma-detail'
+import { ProformasBreadcrumb } from '@/features/proformas/proformas/ui/proformas-breadcrumb'
+import { ProformaDetail } from '@/features/proformas/proformas/ui/detail/proforma-detail'
 
 export const metadata: Metadata = { title: 'Proformas' }
 

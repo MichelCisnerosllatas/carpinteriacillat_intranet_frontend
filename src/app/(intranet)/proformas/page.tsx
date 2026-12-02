@@ -3,7 +3,7 @@ import { Header } from '@/widgets/header/header'
 import Link from 'next/link'
 import { Button } from '@/shared/ui/button'
 import { FileText } from 'lucide-react'
-import { ProformasTable } from '@/features/proformas/ui/list/proformas-table'
+import { ProformasTable } from '@/features/proformas/proformas/ui/list/proformas-table'
 import { Can } from '@/features/auth/ui/can'
 
 export const metadata: Metadata = { title: 'Proformas' }

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Button } from '@/shared/ui/button'
 import { Can } from '@/features/auth/ui/can'
 import { Tags } from 'lucide-react'
-import { ProformaTypesTable } from '@/features/proforma-types/ui/list/proforma-types-table'
+import { ProformaTypesTable } from '@/features/proformas/types/ui/list/proforma-types-table'
 
 export const metadata: Metadata = { title: 'Tipos de Proforma' }
 

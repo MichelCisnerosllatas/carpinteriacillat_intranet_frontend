@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { ProformaTypesBreadcrumb } from '@/features/proforma-types/ui/proforma-types-breadcrumb'
-import { ProformaTypeDetail } from '@/features/proforma-types/ui/detail/proforma-type-detail'
+import { ProformaTypesBreadcrumb } from '@/features/proformas/types/ui/proforma-types-breadcrumb'
+import { ProformaTypeDetail } from '@/features/proformas/types/ui/detail/proforma-type-detail'
 
 export const metadata: Metadata = { title: 'Tipos de Proforma' }
 

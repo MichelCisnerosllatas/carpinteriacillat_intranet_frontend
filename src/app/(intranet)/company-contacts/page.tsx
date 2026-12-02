@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Button } from '@/shared/ui/button'
 import { Can } from '@/features/auth/ui/can'
 import { Phone } from 'lucide-react'
-import { CompanyContactsTable } from '@/features/company-contacts/ui/list/company-contacts-table'
+import { CompanyContactsTable } from '@/features/company/contacts/ui/list/company-contacts-table'
 
 export const metadata: Metadata = { title: 'Contactos' }
 

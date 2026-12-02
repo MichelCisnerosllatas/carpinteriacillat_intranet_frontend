@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { ProformaTemplatesBreadcrumb } from '@/features/proforma-templates/ui/proforma-templates-breadcrumb'
-import { ProformaTemplateDetail } from '@/features/proforma-templates/ui/detail/proforma-template-detail'
+import { ProformaTemplatesBreadcrumb } from '@/features/proformas/templates/ui/proforma-templates-breadcrumb'
+import { ProformaTemplateDetail } from '@/features/proformas/templates/ui/detail/proforma-template-detail'
 
 export const metadata: Metadata = { title: 'Plantillas de Proforma' }
 

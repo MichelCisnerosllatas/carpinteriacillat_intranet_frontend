@@ -3,7 +3,7 @@ import { Header } from '@/widgets/header/header'
 import Link from 'next/link'
 import { Button } from '@/shared/ui/button'
 import { FileStack } from 'lucide-react'
-import { ProformaTemplatesTable } from '@/features/proforma-templates/ui/list/proforma-templates-table'
+import { ProformaTemplatesTable } from '@/features/proformas/templates/ui/list/proforma-templates-table'
 import { Can } from '@/features/auth/ui/can'
 
 export const metadata: Metadata = { title: 'Plantillas de Proforma' }

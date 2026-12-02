@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { CompanyContactsBreadcrumb } from '@/features/company-contacts/ui/company-contacts-breadcrumb'
-import { CompanyContactForm } from '@/features/company-contacts/ui/form/company-contact-form'
+import { CompanyContactsBreadcrumb } from '@/features/company/contacts/ui/company-contacts-breadcrumb'
+import { CompanyContactForm } from '@/features/company/contacts/ui/form/company-contact-form'
 
 export const metadata: Metadata = { title: 'Contactos' }
 

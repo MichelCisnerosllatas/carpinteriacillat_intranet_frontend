@@ -8,9 +8,18 @@ import {
 } from '@/shared/ui/dashboard'
 import type { ReportValueType } from '../model/report.dto'
 
-// Formatea un valor según el `type` que manda el backend (columnas, KPIs, campos del detalle).
-export function formatReportCell(value: unknown, type: ReportValueType, currency: Currency): string {
-  if (value === null || value === undefined || value === '') return '—'
+/**
+ * Formatea un valor según el `type` que manda el backend (columnas, KPIs, campos del detalle).
+ * null / vacío nunca se convierte en 0: se muestra "—" o el texto que explique por qué falta
+ * (`nullLabel`, ej. "Unidades mixtas" en la cantidad de un producto).
+ */
+export function formatReportCell(
+  value: unknown,
+  type: ReportValueType,
+  currency: Currency,
+  nullLabel = '—'
+): string {
+  if (value === null || value === undefined || value === '') return nullLabel
 
   switch (type) {
     case 'money':

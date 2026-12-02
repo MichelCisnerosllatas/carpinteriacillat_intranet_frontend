@@ -6,6 +6,7 @@ import { ActiveBranchStorage } from '@/features/auth/storage/active-branch.stora
 import { SessionExpired } from '@/shared/api/sessionExpired'
 import { getAppPlatform, getAppVersion, getClientType } from '@/shared/device/appInfo'
 import { toastError } from '@/shared/lib/toast'
+import { notifyLandingPreviewIfSiteChanged } from '@/shared/api/landing-preview-sync'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api';
 
@@ -136,7 +137,11 @@ const refreshAccessToken = async (): Promise<string | null> => {
 };
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // Escritura exitosa en un módulo de Sitio Web → el panel de vista previa recarga sus datos.
+    notifyLandingPreviewIfSiteChanged(response.config);
+    return response;
+  },
   async (error: AxiosError) => {
     const originalRequest: any = error.config;
 

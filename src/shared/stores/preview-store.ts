@@ -28,6 +28,10 @@ type PreviewState = {
   // `sectionId`: la web busca el elemento primero DENTRO de esa sección (`#section-<id>`) — los
   // `data-el` se repiten entre secciones (ej. "header-subtitle" está en todas).
   lastHighlight: { element: string | null; sectionId: number | null; seq: number } | null
+  // Sube cada vez que se guarda algo de Sitio Web (ver shared/api/landing-preview-sync.ts) —
+  // landing-preview-iframe.tsx manda un "refresh" al iframe por cada valor nuevo, para que vuelva
+  // a pedir el sitio a la API. Canal aparte (como el highlight) para no pisar `lastMessage`.
+  refreshSeq: number
   iframeReady: boolean
   // A qué navigation_url real quedó apuntando el preview — se lo manda el sitio web solo
   // (mensaje "active-url", ver landing-preview-iframe.tsx), el intranet nunca lo resuelve por
@@ -57,6 +61,7 @@ type PreviewState = {
   postPreview: (payload: PreviewPayload) => void
   postFocus: (focus: PreviewFocus) => void
   postHighlight: (element: string | null, sectionId?: number | null) => void
+  requestRefresh: () => void
 }
 
 export const usePreviewStore = create<PreviewState>()(
@@ -70,6 +75,7 @@ export const usePreviewStore = create<PreviewState>()(
       widthPx: DEFAULT_WIDTH_PX,
       lastMessage: null,
       lastHighlight: null,
+      refreshSeq: 0,
       iframeReady: false,
       resolvedNavigationUrl: null,
       viewportMode: 'auto',
@@ -87,6 +93,7 @@ export const usePreviewStore = create<PreviewState>()(
       postHighlight: (element, sectionId = null) => set((s) => ({
         lastHighlight: { element, sectionId, seq: (s.lastHighlight?.seq ?? 0) + 1 },
       })),
+      requestRefresh: () => set((s) => ({ refreshSeq: s.refreshSeq + 1 })),
     }),
     {
       name: 'landing-preview-panel',

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { CompanyBankAccountsTable } from '@/features/company-bank-accounts/ui/list/company-bank-accounts-table'
-import { CompanyBankAccountsPrimaryButtons } from '@/features/company-bank-accounts/ui/company-bank-accounts-primary-buttons'
+import { CompanyBankAccountsTable } from '@/features/company/bank-accounts/ui/list/company-bank-accounts-table'
+import { CompanyBankAccountsPrimaryButtons } from '@/features/company/bank-accounts/ui/company-bank-accounts-primary-buttons'
 
 export const metadata: Metadata = { title: 'Cuentas Bancarias' }
 
