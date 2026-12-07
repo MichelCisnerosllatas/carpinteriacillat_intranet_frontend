@@ -14,7 +14,8 @@ import { cn } from '@/shared/lib/utils'
 import { swalConfirmAction, swalDeleteConfirm } from '@/shared/lib/swal'
 import { toastSuccess } from '@/shared/lib/toast'
 import { ErrorState } from '@/widgets/error/error-state'
-import { CHATBOT_CONVERSATION_STATUSES, formatChatDate, getChatbotConversationStatus, visitorDisplayName } from '../../data/data'
+import { CHATBOT_CONVERSATION_STATUSES, getChatbotConversationStatus, visitorDisplayName } from '../../data/data'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 import { useChatbotConversationDetailStore } from '../../stores/useChatbotConversationDetailStore'
 import { useChatbotConversationStatusStore } from '../../stores/useChatbotConversationStatusStore'
 import { useChatbotConversationDeleteStore } from '../../stores/useChatbotConversationDeleteStore'
@@ -131,9 +132,9 @@ export function ChatbotConversationDetail({ id }: { id: string }) {
             <Separator />
             <InfoRow icon={Globe} label="Página" value={item.pageUrl ?? '—'} />
             <Separator />
-            <InfoRow icon={CalendarDays} label="Iniciada" value={formatChatDate(item.createdAt)} />
+            <InfoRow icon={CalendarDays} label="Iniciada" value={<DateTimeDetail value={item.createdAt} />} />
             <Separator />
-            <InfoRow icon={CalendarDays} label="Última actividad" value={formatChatDate(item.lastMessageAt)} />
+            <InfoRow icon={CalendarDays} label="Última actividad" value={<DateTimeDetail value={item.lastMessageAt} />} />
           </CardContent>
         </Card>
 

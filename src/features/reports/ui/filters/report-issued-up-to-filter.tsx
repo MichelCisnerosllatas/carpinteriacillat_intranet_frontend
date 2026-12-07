@@ -5,7 +5,8 @@ import { CalendarCheck, Coins } from 'lucide-react'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
-import { CURRENCY_OPTIONS, toIsoDate, type Currency, type DashboardFiltersValue } from '@/shared/ui/dashboard'
+import { todayLocal } from '@/shared/lib/date'
+import { CURRENCY_OPTIONS, type Currency, type DashboardFiltersValue } from '@/shared/ui/dashboard'
 
 type Props = {
   value: DashboardFiltersValue
@@ -18,7 +19,7 @@ type Props = {
 // Filtros de Cuentas por cobrar. Es el SALDO ACTUAL (no hay historial para reconstruir saldos
 // pasados), así que NO hay "desde": solo "Emitidas hasta", que limita la fecha de emisión.
 export function ReportIssuedUpToFilter({ value, onChange, children, actions }: Props) {
-  const today = toIsoDate(new Date())
+  const today = todayLocal()
 
   return (
     <div className='bg-card flex flex-wrap items-end gap-3 rounded-xl border p-3'>

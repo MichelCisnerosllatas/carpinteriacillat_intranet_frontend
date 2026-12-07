@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { testimonyWebSettingService } from '../services/testimonywebsetting.service'
 import type { TestimonyWebSettingApiItem, TestimonyWebSettingUpdateRequestDto } from '../model/testimonywebsetting.dto'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isLoading: boolean
@@ -36,7 +37,7 @@ export const useTestimonyWebSettingStore = create<State & Action>((set) => ({
   update: async (data) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await testimonyWebSettingService.update(data)
+      const res = await testimonyWebSettingService.update({ ...data, testimonywebsetting_updated_at: formatDatetime() })
       if (!res.success) {
         set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null })
         return false

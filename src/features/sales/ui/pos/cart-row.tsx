@@ -5,6 +5,7 @@ import { Minus, Pencil, Plus, X } from 'lucide-react'
 import { IconButton } from '@/shared/ui/icon-button'
 import { Input } from '@/shared/ui/input'
 import { AutoTextarea } from '@/shared/ui/auto-textarea'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
 import { cn } from '@/shared/lib/utils'
 import { calculateLine, formatMoney, type CartLine, type TaxConfig } from '../../lib/sale-pos'
@@ -25,12 +26,6 @@ interface CartRowProps {
   /** Enter en una celda numérica: vuelve al buscador para seguir agregando. */
   onDone: () => void
   errorFor: (key: string) => string | undefined
-}
-
-// Convierte lo escrito a número; vacío o inválido = 0 (el input muestra lo que el usuario teclea).
-const toNumber = (value: string) => {
-  const n = parseFloat(value)
-  return Number.isFinite(n) ? n : 0
 }
 
 /**
@@ -83,14 +78,10 @@ export function CartRow({
     }
   }
 
+  // NumberInput selecciona todo al enfocar (escribir reemplaza el valor) y deja vaciar el campo
+  // mientras se escribe; vacío se guarda como 0.
   const numberInputProps = {
-    type: 'number' as const,
-    step: '0.01',
-    min: '0',
-    inputMode: 'decimal' as const,
     className: 'h-8 text-right tabular-nums',
-    // Al entrar con Tab se selecciona todo: escribir reemplaza el valor directamente.
-    onFocus: (e: React.FocusEvent<HTMLInputElement>) => e.target.select(),
     onKeyDown: handleNumberKeys,
   }
 
@@ -169,7 +160,7 @@ export function CartRow({
               onClick={() => onChange({ quantity: Math.max(1, line.quantity - 1) })}
               icon={<Minus className="size-3" />}
             />
-            <Input
+            <NumberInput
               {...numberInputProps}
               className="h-8 px-1 text-center tabular-nums"
               data-line={line.key}
@@ -177,7 +168,7 @@ export function CartRow({
               value={line.quantity}
               aria-label="Cantidad"
               aria-invalid={Boolean(errorFor(`${prefix}.quantity`)) || undefined}
-              onChange={(e) => onChange({ quantity: toNumber(e.target.value) })}
+              onValueChange={(n) => onChange({ quantity: n ?? 0 })}
             />
             <IconButton
               label="Sumar 1"
@@ -192,23 +183,23 @@ export function CartRow({
 
         <div className="flex flex-col gap-0.5">
           <MobileLabel>P. Unit.</MobileLabel>
-          <Input
+          <NumberInput
             {...numberInputProps}
             value={line.unitPrice}
             aria-label="Precio unitario"
             aria-invalid={Boolean(errorFor(`${prefix}.unit_price`)) || undefined}
-            onChange={(e) => onChange({ unitPrice: toNumber(e.target.value) })}
+            onValueChange={(n) => onChange({ unitPrice: n ?? 0 })}
           />
         </div>
 
         <div className="flex flex-col gap-0.5">
           <MobileLabel>Desc.</MobileLabel>
-          <Input
+          <NumberInput
             {...numberInputProps}
             value={line.discount}
             aria-label="Descuento (monto)"
             aria-invalid={Boolean(errorFor(`${prefix}.discount`)) || undefined}
-            onChange={(e) => onChange({ discount: toNumber(e.target.value) })}
+            onValueChange={(n) => onChange({ discount: n ?? 0 })}
           />
         </div>
       </div>

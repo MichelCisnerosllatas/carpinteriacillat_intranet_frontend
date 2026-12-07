@@ -8,7 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { toastSuccess } from '@/shared/lib/toast'
-import { formatDisplayDate } from '@/shared/lib/utils'
+import { formatDate } from '@/shared/lib/date'
+import { RegisteredAt } from '@/shared/ui/registered-at'
 import { useSalePaymentListStore } from '../stores/useSalePaymentListStore'
 import { useSalePaymentDeleteStore } from '../stores/useSalePaymentDeleteStore'
 import { SalePaymentFormDialog } from './sale-payment-form-dialog'
@@ -115,7 +116,8 @@ export function SalePaymentsSection({ saleId, readOnly, amountPaid, balance, cur
               <div key={p.id} className="flex items-start justify-between gap-3 py-2">
                 <div className="flex flex-col">
                   <span className="text-sm font-medium leading-tight">{getSalePaymentMethodLabel(p.paymentMethod)}</span>
-                  <span className="text-muted-foreground text-xs">{formatDisplayDate(p.paymentDate)}</span>
+                  <span className="text-muted-foreground text-xs">Pago del {formatDate(p.paymentDate)}</span>
+                  <RegisteredAt businessDate={p.paymentDate} createdAt={p.createdAt} />
                   {p.observation && <span className="text-muted-foreground text-xs">{p.observation}</span>}
                 </div>
                 <div className="flex shrink-0 items-center gap-2">

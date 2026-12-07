@@ -13,4 +13,9 @@ export type ProformaDetailApiItem = {
   order: number | null
   created_at: string
   updated_at: string | null
+  // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
+  proformadetail_created_at: string | null
+  proformadetail_created_at_formatted: string | null
+  proformadetail_updated_at: string | null
+  proformadetail_updated_at_formatted: string | null
 }

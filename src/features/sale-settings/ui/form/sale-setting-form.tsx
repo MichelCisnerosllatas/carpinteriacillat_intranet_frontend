@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { Loader2, Lock } from 'lucide-react'
 
 import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Switch } from '@/shared/ui/switch'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import {
@@ -128,15 +128,12 @@ export function SaleSettingForm() {
                     <span className="ml-1 text-destructive">*</span>
                   </FormLabel>
                   <FormControl>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      max="100"
+                    <NumberInput
                       placeholder="18.00"
                       disabled={isLocked}
-                      value={field.value ?? ''}
-                      onChange={(e) => field.onChange(e.target.value === '' ? 0 : parseFloat(e.target.value))}
+                      value={field.value}
+                      onBlur={field.onBlur}
+                      onValueChange={(n) => field.onChange(n ?? 0)}
                     />
                   </FormControl>
                   <FormMessage />

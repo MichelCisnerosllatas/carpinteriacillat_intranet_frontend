@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { todayLocal } from '../lib/sale-pos/calculate'
 import type { CartLine, PaymentMode, PosClient, ProductToAdd } from '../lib/sale-pos/types'
+import { createEmptyDraft, type SaleDraft } from '../lib/sale-tabs'
 import type { Sale } from '../data/schema'
 import type { ProformaSaleDraftDto } from '@/features/proformas/proformas'
 
@@ -50,6 +51,10 @@ type Action = {
   loadFromDraft: (draft: ProformaSaleDraftDto) => void
   clearProforma: () => void
   loadFromSale: (sale: Sale) => void
+  /** Pestañas: "dame todo lo que hay en pantalla" (para guardarlo en su pestaña). */
+  getDraft: () => SaleDraft
+  /** Pestañas: "pon esta venta en pantalla" (al cambiar de pestaña o restaurar). */
+  loadDraft: (draft: SaleDraft) => void
   reset: () => void
 }
 
@@ -57,21 +62,10 @@ type Action = {
 let keyCounter = 0
 const newKey = () => `line-${Date.now()}-${keyCounter++}`
 
+// La venta en blanco se arma en un solo lugar (createEmptyDraft) y la usan también las pestañas.
 const initialState = (): State => ({
   saleId: null,
-  client: null,
-  isGenericClient: false,
-  documentTypeId: null,
-  issueDate: todayLocal(),
-  currency: 'PEN',
-  observation: '',
-  proforma: null,
-  lines: [],
-  paymentMode: 'full',
-  paymentAmount: 0,
-  // Efectivo por defecto: es el caso más común en caja y ahorra un paso.
-  paymentMethod: 'EFECTIVO',
-  sellerId: null,
+  ...createEmptyDraft(),
 })
 
 export const useSalePosStore = create<State & Action>((set, get) => ({
@@ -189,6 +183,27 @@ export const useSalePosStore = create<State & Action>((set, get) => ({
         discount: d.discount,
       })),
     }),
+
+  getDraft: () => {
+    const s = get()
+    return {
+      client: s.client,
+      isGenericClient: s.isGenericClient,
+      documentTypeId: s.documentTypeId,
+      issueDate: s.issueDate,
+      currency: s.currency,
+      observation: s.observation,
+      proforma: s.proforma,
+      lines: s.lines,
+      paymentMode: s.paymentMode,
+      paymentAmount: s.paymentAmount,
+      paymentMethod: s.paymentMethod,
+      sellerId: s.sellerId,
+    }
+  },
+
+  // saleId null: las pestañas solo existen al CREAR ventas.
+  loadDraft: (draft) => set({ ...draft, saleId: null }),
 
   reset: () => set(initialState()),
 }))

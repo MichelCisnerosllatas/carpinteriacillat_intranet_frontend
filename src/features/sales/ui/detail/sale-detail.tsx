@@ -11,6 +11,7 @@ import { SalePaymentsSection } from '@/features/sale-payments'
 import { useSaleDetailPage } from '../../hooks'
 import { formatSaleCurrency } from '../../data/data'
 import { SaleDetailHero } from './sale-detail-hero'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 /**
  * Vista de solo lectura. A diferencia de `proforma-detail.tsx`, no hay pestañas — sales no
@@ -50,9 +51,7 @@ export function SaleDetail({ id }: { id: string }) {
               <CalendarDays className="size-3.5" />
               Emisión
             </span>
-            <span className="text-muted-foreground text-xs">
-              {item.issueDateFormatted ?? item.issueDate}
-            </span>
+            <DateTimeDetail value={item.issueDate} align="start" className="text-sm" />
             {item.paymentMethod && (
               <span className="text-muted-foreground text-xs">Forma de pago: {item.paymentMethod}</span>
             )}
@@ -63,6 +62,10 @@ export function SaleDetail({ id }: { id: string }) {
             <span className="text-muted-foreground text-xs">
               Sucursal: {item.branchName ?? '—'}
             </span>
+            <div className="flex flex-col gap-0.5 text-xs">
+              <span className="text-muted-foreground">Registrada</span>
+              <DateTimeDetail value={item.createdAt} align="start" />
+            </div>
           </div>
 
           <div className="flex flex-col gap-1.5 p-3">

@@ -97,8 +97,8 @@ export const mapSaleFromApi = (item: SaleJoinApiItem): Sale => ({
     paymentMethod: p.payment_method,
     observation: p.observation,
   })),
-  createdAt: item.created_at,
-  updatedAt: item.updated_at ?? '',
+  createdAt: item.sale_created_at ?? item.created_at,
+  updatedAt: item.sale_updated_at ?? item.updated_at ?? '',
 })
 
 export const useSaleListStore = create<State & Action>((set, get) => ({

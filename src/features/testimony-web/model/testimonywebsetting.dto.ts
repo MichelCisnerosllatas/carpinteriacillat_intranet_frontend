@@ -14,6 +14,11 @@ export type TestimonyWebSettingApiItem = {
   show_email: boolean
   show_delivered: boolean
   show_verified: boolean
+  // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
+  testimonywebsetting_created_at?: string | null
+  testimonywebsetting_created_at_formatted?: string | null
+  testimonywebsetting_updated_at?: string | null
+  testimonywebsetting_updated_at_formatted?: string | null
 }
 
 export type TestimonyWebSettingGetResponseDto = {
@@ -31,6 +36,8 @@ export type TestimonyWebSettingUpdateRequestDto = {
   show_email?: boolean
   show_delivered?: boolean
   show_verified?: boolean
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  testimonywebsetting_updated_at?: string
 }
 
 export type TestimonyWebSettingUpdateResponseDto = {

@@ -35,13 +35,21 @@ export type SaleFullPostRequestDto = {
    * al usuario autenticado. */
   user_id?: number
   status?: SaleStatusApi
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  sale_created_at?: string
   details: SaleFullDetailDto[]
   payments?: SaleFullPaymentDto[]
 }
 
 // PUT /sales/{id}/full: mismo body SIN proforma_id ni payments (los pagos de una venta existente
 // se siguen manejando con /sale-payments).
-export type SaleFullPutRequestDto = Omit<SaleFullPostRequestDto, 'proforma_id' | 'payments'>
+export type SaleFullPutRequestDto = Omit<
+  SaleFullPostRequestDto,
+  'proforma_id' | 'payments' | 'sale_created_at'
+> & {
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  sale_updated_at?: string
+}
 
 export type SaleFullResponseDto = {
   success: boolean

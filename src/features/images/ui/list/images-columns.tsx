@@ -5,6 +5,7 @@ import { DataTableColumnHeader } from '@/shared/ui/data-table/column-header'
 import { formatBytes } from '../../lib/image-url'
 import type { ImageItem } from '../../data/schema'
 import { ImagesRowActions } from './images-row-actions'
+import { formatDateTime } from '@/shared/lib/date'
 
 export const imagesColumns: ColumnDef<ImageItem>[] = [
   {
@@ -79,7 +80,7 @@ export const imagesColumns: ColumnDef<ImageItem>[] = [
     cell: ({ row }) => (
       <div className="flex flex-col gap-0.5 text-xs">
         <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/60">Subida</span>
-        <span className="text-muted-foreground">{row.original.createdAt ?? '—'}</span>
+        <span className="text-muted-foreground">{formatDateTime(row.original.createdAt)}</span>
       </div>
     ),
     enableSorting: true,

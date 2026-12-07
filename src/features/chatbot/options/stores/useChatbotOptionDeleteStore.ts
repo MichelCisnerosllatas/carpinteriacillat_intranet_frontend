@@ -3,6 +3,7 @@
 import { create } from 'zustand'
 import { chatbotOptionsService } from '../services/chatbot-options.service'
 import { useChatbotOptionListStore } from './useChatbotOptionListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   loadingId: number | null
@@ -23,7 +24,7 @@ export const useChatbotOptionDeleteStore = create<State & Action>((set) => ({
   toggleState: async (id, newState) => {
     set({ loadingId: id, error: null })
     try {
-      await chatbotOptionsService.patch(id, { state: newState })
+      await chatbotOptionsService.patch(id, { state: newState, chatbotoption_updated_at: formatDatetime() })
       await useChatbotOptionListStore.getState().load()
       return true
     } catch (error: any) {
@@ -51,7 +52,7 @@ export const useChatbotOptionDeleteStore = create<State & Action>((set) => ({
   bulkToggleState: async (ids, newState) => {
     set({ error: null })
     try {
-      await Promise.all(ids.map((id) => chatbotOptionsService.patch(id, { state: newState })))
+      await Promise.all(ids.map((id) => chatbotOptionsService.patch(id, { state: newState, chatbotoption_updated_at: formatDatetime() })))
       await useChatbotOptionListStore.getState().load()
       return true
     } catch (error: any) {

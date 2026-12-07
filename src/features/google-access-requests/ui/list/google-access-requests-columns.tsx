@@ -4,6 +4,7 @@ import { Badge } from '@/shared/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar'
 import { DataTableColumnHeader } from '@/shared/ui/data-table/column-header'
 import { getInitials } from '@/shared/lib/get-initials'
+import { formatDateTime } from '@/shared/lib/date'
 import { getGoogleAccessRequestStatusOption } from '../../data/data'
 import type { GoogleAccessRequest } from '../../data/schema'
 import { GoogleAccessRequestRowActions } from './google-access-requests-row-actions'
@@ -57,7 +58,7 @@ export const googleAccessRequestsColumns: ColumnDef<GoogleAccessRequest>[] = [
   {
     id: 'lastAttempt',
     header: ({ column }) => <DataTableColumnHeader column={column} title="Último intento" />,
-    cell: ({ row }) => <span className="text-xs text-muted-foreground">{row.original.lastAttemptAtFormatted ?? '—'}</span>,
+    cell: ({ row }) => <span className="text-xs text-muted-foreground">{formatDateTime(row.original.lastAttemptAt)}</span>,
     enableSorting: true,
     enableHiding: true,
     meta: { className: 'w-[170px]', label: 'Último intento' },
@@ -68,7 +69,7 @@ export const googleAccessRequestsColumns: ColumnDef<GoogleAccessRequest>[] = [
     header: ({ column }) => <DataTableColumnHeader column={column} title="Revisado" />,
     cell: ({ row }) => (
       <div className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-        <span>{row.original.reviewedAtFormatted ?? '—'}</span>
+        <span>{formatDateTime(row.original.reviewedAt)}</span>
         {row.original.reviewerEmail && <span className="text-[10px]">por {row.original.reviewerEmail}</span>}
       </div>
     ),

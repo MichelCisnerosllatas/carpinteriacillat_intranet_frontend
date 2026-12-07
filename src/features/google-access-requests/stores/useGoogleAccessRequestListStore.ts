@@ -38,11 +38,14 @@ export const mapGoogleAccessRequestFromApi = (item: GoogleAccessRequestApiItem):
   emailVerified: item.email_verified,
   status: item.status,
   attempts: item.attempts,
+  lastAttemptAt: item.last_attempt_at,
   lastAttemptAtFormatted: item.last_attempt_at_formatted,
+  reviewedAt: item.reviewed_at,
   reviewedAtFormatted: item.reviewed_at_formatted,
   reviewerEmail: item.reviewer?.email ?? null,
   idUser: item.id_user,
-  createdAtFormatted: item.created_at_formatted,
+  createdAt: item.googleaccessrequest_created_at ?? item.created_at,
+  createdAtFormatted: item.googleaccessrequest_created_at_formatted ?? item.created_at_formatted,
 })
 
 export const useGoogleAccessRequestListStore = create<State & Action>((set, get) => ({

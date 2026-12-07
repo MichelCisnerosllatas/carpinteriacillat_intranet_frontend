@@ -7,6 +7,8 @@ import { DataTableColumnHeader } from '@/shared/ui/data-table/column-header'
 import { getSaleStatusOption, getSalePaymentStatusOption } from '../../data/data'
 import type { Sale } from '../../data/schema'
 import { SalesRowActions } from './sales-row-actions'
+import { formatDate } from '@/shared/lib/date'
+import { RegisteredAt } from '@/shared/ui/registered-at'
 
 const formatCurrency = (value: number, currency: string) => `${currency} ${value.toFixed(2)}`
 
@@ -97,7 +99,10 @@ export const salesColumns: ColumnDef<Sale>[] = [
     accessorKey: 'issueDate',
     header: ({ column }) => <DataTableColumnHeader column={column} title="Fecha de emisión" />,
     cell: ({ row }) => (
-      <span className="text-sm">{row.original.issueDateFormatted ?? row.original.issueDate}</span>
+      <div className="flex flex-col">
+        <span className="text-sm">{formatDate(row.original.issueDate)}</span>
+        <RegisteredAt businessDate={row.original.issueDate} createdAt={row.original.createdAt} />
+      </div>
     ),
     enableSorting: true,
     enableHiding: true,

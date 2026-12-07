@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
@@ -174,13 +175,12 @@ export function CompanyBankAccountForm({ mode, id }: { mode: 'create' | 'edit'; 
                 <FormItem>
                   <FormLabel>Orden de aparición</FormLabel>
                   <FormControl>
-                    <Input
-                      type="number"
-                      min={0}
+                    <NumberInput
+                      decimals={0}
                       placeholder="1"
                       disabled={isSubmitting}
                       {...field}
-                      onChange={(e) => field.onChange(Number(e.target.value))}
+                      onValueChange={(n) => field.onChange(n ?? 0)}
                     />
                   </FormControl>
                   <FormMessage />

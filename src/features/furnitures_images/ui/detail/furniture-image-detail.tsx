@@ -17,6 +17,7 @@ import { furnitureImagesService } from '../../services/furnitures-images.service
 import { buildImageUrl } from '@/shared/lib/images'
 import type { FurnitureImage } from '../../data/schema'
 import type { FurnitureImageJoinApiItem } from '../../model/furnitures-image-api-item.dto'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 function mapFromJoin(raw: FurnitureImageJoinApiItem): FurnitureImage {
   const stateOpt = getStateOption(raw.furnitureimage_state)
@@ -163,12 +164,12 @@ export function FurnitureImageDetail({ id }: { id: string }) {
           <CardContent className="flex flex-col gap-2 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Creado el</span>
-              <span className="font-medium">{item.createdAt ?? '—'}</span>
+              <DateTimeDetail value={item.createdAt} />
             </div>
             <Separator />
             <div className="flex justify-between">
               <span className="text-muted-foreground">Actualizado</span>
-              <span className="font-medium">{item.updatedAt ?? '—'}</span>
+              <DateTimeDetail value={item.updatedAt} />
             </div>
           </CardContent>
         </Card>

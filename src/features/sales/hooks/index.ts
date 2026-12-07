@@ -1,3 +1,5 @@
 export { useSalePos } from './useSalePos'
 export { useSalePosShortcuts } from './useSalePosShortcuts'
 export { useSaleDetailPage } from './useSaleDetailPage'
+export { useSaleTabs } from './useSaleTabs'
+export { useSaleTabsShortcuts } from './useSaleTabsShortcuts'

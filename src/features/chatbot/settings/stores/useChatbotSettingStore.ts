@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { chatbotSettingService } from '../services/chatbotsetting.service'
 import type { ChatbotSettingApiItem, ChatbotSettingUpdateRequestDto } from '../model/chatbotsetting.dto'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   hasLoaded: boolean
@@ -42,7 +43,7 @@ export const useChatbotSettingStore = create<State & Action>((set) => ({
   update: async (data) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await chatbotSettingService.update(data)
+      const res = await chatbotSettingService.update({ ...data, chatbotsetting_updated_at: formatDatetime() })
       if (!res.success) {
         set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null })
         return false

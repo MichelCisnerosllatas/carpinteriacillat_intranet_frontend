@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { saleDocumentTypesService } from '../services/sale-document-types.service'
 import { useSaleDocumentTypeListStore } from './useSaleDocumentTypeListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isLoading: boolean
@@ -21,7 +22,7 @@ export const useSaleDocumentTypeDeleteStore = create<State & Action>((set) => ({
   toggleState: async (id, newState) => {
     set({ isLoading: true, error: null })
     try {
-      await saleDocumentTypesService.patch(id, { status: newState })
+      await saleDocumentTypesService.patch(id, { status: newState, saledocumenttype_updated_at: formatDatetime() })
       await useSaleDocumentTypeListStore.getState().load()
       return true
     } catch {
@@ -49,7 +50,7 @@ export const useSaleDocumentTypeDeleteStore = create<State & Action>((set) => ({
   bulkToggleState: async (ids, newState) => {
     set({ isLoading: true, error: null })
     try {
-      await Promise.all(ids.map((id) => saleDocumentTypesService.patch(id, { status: newState })))
+      await Promise.all(ids.map((id) => saleDocumentTypesService.patch(id, { status: newState, saledocumenttype_updated_at: formatDatetime() })))
       await useSaleDocumentTypeListStore.getState().load()
       return true
     } catch {

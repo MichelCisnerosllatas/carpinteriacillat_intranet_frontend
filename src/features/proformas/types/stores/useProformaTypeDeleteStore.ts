@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { proformaTypesService } from '../services/proforma-types.service'
 import { useProformaTypeListStore } from './useProformaTypeListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isLoading: boolean
@@ -21,7 +22,7 @@ export const useProformaTypeDeleteStore = create<State & Action>((set) => ({
   toggleState: async (id, newState) => {
     set({ isLoading: true, error: null })
     try {
-      await proformaTypesService.patch(id, { status: newState })
+      await proformaTypesService.patch(id, { status: newState, proformatype_updated_at: formatDatetime() })
       await useProformaTypeListStore.getState().load()
       return true
     } catch {
@@ -49,7 +50,7 @@ export const useProformaTypeDeleteStore = create<State & Action>((set) => ({
   bulkToggleState: async (ids, newState) => {
     set({ isLoading: true, error: null })
     try {
-      await Promise.all(ids.map((id) => proformaTypesService.patch(id, { status: newState })))
+      await Promise.all(ids.map((id) => proformaTypesService.patch(id, { status: newState, proformatype_updated_at: formatDatetime() })))
       await useProformaTypeListStore.getState().load()
       return true
     } catch {

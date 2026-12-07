@@ -35,7 +35,7 @@ export const mapChatbotConversationFromApi = (item: ChatbotConversationApiItem):
   pageUrl: item.page_url,
   messagesCount: item.messages_count ?? 0,
   lastMessageAt: item.last_message_at,
-  createdAt: item.created_at,
+  createdAt: item.chatbotconversation_created_at ?? item.created_at,
   visitor: {
     id: item.visitor?.id_chatbot_visitor ?? 0,
     name: item.visitor?.name ?? null,
@@ -51,7 +51,7 @@ export const mapChatbotMessageFromApi = (m: ChatbotMessageApiItem): ChatbotMessa
   role: m.role,
   content: m.content,
   inputType: m.input_type === 'voice' ? 'voice' : 'text',
-  createdAt: m.created_at,
+  createdAt: m.chatbotmessage_created_at ?? m.created_at,
 })
 
 export const mapChatbotConversationDetailFromApi = (item: ChatbotConversationDetailApiItem): ChatbotConversationDetail => ({

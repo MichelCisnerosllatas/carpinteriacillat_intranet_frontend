@@ -6,6 +6,8 @@ export type CompanySignaturePutRequestDto = {
   phone?: string
   signature_image?: string
   status: number
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  companysignature_updated_at?: string
 }
 
 export type CompanySignaturePutResponseDto = {

@@ -3,6 +3,7 @@ import { saleDetailsService } from '../services/sale-details.service'
 import type { SaleDetailPostRequestDto } from '../model/saledetailpost.dto'
 import type { SaleDetailPutRequestDto } from '../model/saledetailput.dto'
 import { useSaleDetailListStore } from './useSaleDetailListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isSubmitting: boolean
@@ -22,7 +23,7 @@ export const useSaleDetailFormStore = create<State & Action>((set) => ({
   create: async (params) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await saleDetailsService.post(params)
+      const res = await saleDetailsService.post({ ...params, saledetail_created_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
       await useSaleDetailListStore.getState().loadBySale(params.sale_id)
       set({ isSubmitting: false })
@@ -36,7 +37,7 @@ export const useSaleDetailFormStore = create<State & Action>((set) => ({
   update: async (id, data) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await saleDetailsService.patch(id, data)
+      const res = await saleDetailsService.patch(id, { ...data, saledetail_updated_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
       if (data.sale_id) await useSaleDetailListStore.getState().loadBySale(data.sale_id)
       set({ isSubmitting: false })

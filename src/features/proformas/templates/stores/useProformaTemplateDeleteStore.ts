@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { proformaTemplatesService } from '../services/proforma-templates.service'
 import { useProformaTemplateListStore } from './useProformaTemplateListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isLoading: boolean
@@ -21,7 +22,7 @@ export const useProformaTemplateDeleteStore = create<State & Action>((set) => ({
   toggleState: async (id, newState) => {
     set({ isLoading: true, error: null })
     try {
-      await proformaTemplatesService.patch(id, { status: newState })
+      await proformaTemplatesService.patch(id, { status: newState, pdftemplate_updated_at: formatDatetime() })
       await useProformaTemplateListStore.getState().load()
       return true
     } catch {
@@ -49,7 +50,7 @@ export const useProformaTemplateDeleteStore = create<State & Action>((set) => ({
   bulkToggleState: async (ids, newState) => {
     set({ isLoading: true, error: null })
     try {
-      await Promise.all(ids.map((id) => proformaTemplatesService.patch(id, { status: newState })))
+      await Promise.all(ids.map((id) => proformaTemplatesService.patch(id, { status: newState, pdftemplate_updated_at: formatDatetime() })))
       await useProformaTemplateListStore.getState().load()
       return true
     } catch {

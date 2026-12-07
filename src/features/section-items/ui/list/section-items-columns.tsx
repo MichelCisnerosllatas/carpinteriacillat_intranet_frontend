@@ -9,6 +9,7 @@ import { getVisibilityStateOption } from '@/shared/config/entity-states'
 import { SECTION_ITEM_TYPES } from '../../data/data'
 import type { SectionItem } from '../../data/schema'
 import { SectionItemsRowActions } from './section-items-row-actions'
+import { formatDateTime } from '@/shared/lib/date'
 
 const typeLabel = (value: string | null) => SECTION_ITEM_TYPES.find((t) => t.value === value)?.label ?? value ?? '—'
 
@@ -128,12 +129,12 @@ const buildSectionItemsColumns = ({ hideDelete }: SectionItemsColumnsOptions = {
       <div className="flex flex-col gap-0.5 text-xs">
         <div className="flex flex-col">
           <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/60">Registro</span>
-          <span className="text-muted-foreground">{row.original.createdAtFormatted ?? row.original.createdAt}</span>
+          <span className="text-muted-foreground">{formatDateTime(row.original.createdAt)}</span>
         </div>
         {row.original.updatedAt && (
           <div className="mt-0.5 flex flex-col">
             <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/60">Actualización</span>
-            <span className="text-[11px] text-muted-foreground opacity-70">{row.original.updatedAtFormatted ?? row.original.updatedAt}</span>
+            <span className="text-[11px] text-muted-foreground opacity-70">{formatDateTime(row.original.updatedAt)}</span>
           </div>
         )}
       </div>

@@ -43,8 +43,8 @@ const mapFromApi = (item: CompanySocialNetworkApiItem): CompanySocialNetwork => 
     status: item.status === 1 ? 'active' : 'inactive',
     statusLabel: stateOpt.label,
     statusValue: item.status,
-    createdAt: item.created_at,
-    updatedAt: item.updated_at ?? '',
+    createdAt: item.companysocialnetwork_created_at ?? item.created_at,
+    updatedAt: item.companysocialnetwork_updated_at ?? item.updated_at ?? '',
   }
 }
 

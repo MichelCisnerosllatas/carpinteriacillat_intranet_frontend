@@ -8,6 +8,7 @@ import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
 import { cn } from '@/shared/lib/utils'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 import { swalConfirmAction, swalDeleteConfirm } from '@/shared/lib/swal'
 import { toastSuccess } from '@/shared/lib/toast'
 import { getContactMessageStatusOption, getContactMessageProjectTypeLabel } from '../../data/data'
@@ -117,7 +118,7 @@ export function ContactMessageDetail({ id }: { id: string }) {
       <Card>
         <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><CalendarDays className="size-4" />Registro</CardTitle></CardHeader>
         <CardContent className="flex flex-col gap-2 text-sm">
-          <div className="flex justify-between"><span className="text-muted-foreground">Enviado</span><span className="font-medium">{item.createdAtFormatted}</span></div>
+          <div className="flex justify-between"><span className="text-muted-foreground">Enviado</span><DateTimeDetail value={item.createdAt} /></div>
           {item.ipAddress && (
             <>
               <Separator />

@@ -18,6 +18,8 @@ export type ProformaPostRequestDto = {
   status?: ProformaStatusApi
   observation?: string
   payment_method?: string
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  proforma_created_at?: string
 }
 
 export type ProformaPostResponseDto = {

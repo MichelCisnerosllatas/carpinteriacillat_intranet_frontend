@@ -7,6 +7,8 @@ export type ProformaTemplateTextPostRequestDto = {
   content?: string
   visible?: number
   order?: number
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  pdftemplatetext_created_at?: string
 }
 
 export type ProformaTemplateTextPostResponseDto = {

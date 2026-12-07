@@ -17,7 +17,7 @@ import {
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Badge } from '@/shared/ui/badge'
-import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormField, FormItem, FormLabel } from '@/shared/ui/form'
 import { cn } from '@/shared/lib/utils'
@@ -147,12 +147,12 @@ export function TestimonyWebSettingForm() {
                 <FormItem className="flex flex-col gap-1.5">
                   <FormLabel className="flex items-center gap-1.5 font-normal"><ListOrdered className="size-3.5 text-muted-foreground" />Máximo a mostrar</FormLabel>
                   <FormControl>
-                    <Input
-                      type="number"
-                      min={1}
+                    <NumberInput
+                      decimals={0}
                       placeholder="Todos"
-                      value={field.value ?? ''}
-                      onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                      value={field.value}
+                      onBlur={field.onBlur}
+                      onValueChange={(n) => field.onChange(n)}
                     />
                   </FormControl>
                   <p className="text-xs text-muted-foreground">

@@ -13,6 +13,7 @@ import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { formatBytes } from '../../lib/image-url'
 import { useImageListStore } from '../../stores/useImageListStore'
 import { useImageDeleteStore } from '../../stores/useImageDeleteStore'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 export function ImageDetail({ id }: { id: string }) {
   const router = useRouter()
@@ -182,7 +183,7 @@ export function ImageDetail({ id }: { id: string }) {
                 <span className="text-muted-foreground shrink-0 flex items-center gap-1">
                   <CalendarDays className="size-3" />Creada
                 </span>
-                <span className="font-medium">{item.createdAt}</span>
+                <DateTimeDetail value={item.createdAt} />
               </div>
             </>
           )}

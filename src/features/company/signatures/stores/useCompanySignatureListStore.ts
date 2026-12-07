@@ -43,8 +43,8 @@ const mapFromApi = (item: CompanySignatureApiItem): CompanySignature => {
     status: item.status === 1 ? 'active' : 'inactive',
     statusLabel: stateOpt.label,
     statusValue: item.status,
-    createdAt: item.created_at,
-    updatedAt: item.updated_at ?? '',
+    createdAt: item.companysignature_created_at ?? item.created_at,
+    updatedAt: item.companysignature_updated_at ?? item.updated_at ?? '',
   }
 }
 

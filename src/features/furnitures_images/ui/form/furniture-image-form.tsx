@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { useRouter } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
@@ -193,14 +193,13 @@ export function FurnitureImageForm({ mode, id }: { mode: 'create' | 'edit'; id?:
                   <FormItem>
                     <FormLabel>Orden</FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
+                      <NumberInput
+                        decimals={0}
                         placeholder="Ej: 1"
                         disabled={isSubmitting}
-                        value={field.value ?? ''}
-                        onChange={(e) =>
-                          field.onChange(e.target.value === '' ? null : Number(e.target.value))
-                        }
+                        value={field.value}
+                        onBlur={field.onBlur}
+                        onValueChange={(n) => field.onChange(n)}
                       />
                     </FormControl>
                     <FormMessage />

@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
@@ -201,10 +202,11 @@ export function ChatbotSettingsForm() {
                           <FormItem>
                             <FormLabel className="font-normal">{name === 'offset_x' ? 'Separación del borde lateral (px)' : 'Separación del borde inferior (px)'}</FormLabel>
                             <FormControl>
-                              <Input
-                                type="number" min={0} max={200}
+                              <NumberInput
+                                decimals={0}
                                 value={field.value}
-                                onChange={(e) => field.onChange(e.target.value === '' ? 0 : Number(e.target.value))}
+                                onBlur={field.onBlur}
+                                onValueChange={(n) => field.onChange(n ?? 0)}
                               />
                             </FormControl>
                             <FormMessage />
@@ -325,10 +327,11 @@ export function ChatbotSettingsForm() {
                         </div>
                         <div className="flex flex-col gap-1">
                           <FormControl>
-                            <Input
-                              type="number" min={1} max={600} placeholder="Nunca" className="w-full sm:w-28"
-                              value={field.value ?? ''}
-                              onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                            <NumberInput
+                              decimals={0} placeholder="Nunca" className="w-full sm:w-28"
+                              value={field.value}
+                              onBlur={field.onBlur}
+                              onValueChange={(n) => field.onChange(n)}
                             />
                           </FormControl>
                           <FormMessage />

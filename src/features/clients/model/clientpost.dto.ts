@@ -9,6 +9,8 @@ export type ClientPostRequestDto = {
   phone?: string
   email?: string
   status?: number
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  client_created_at?: string
 }
 
 export type ClientPostResponseDto = {

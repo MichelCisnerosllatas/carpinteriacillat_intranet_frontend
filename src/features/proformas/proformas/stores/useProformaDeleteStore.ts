@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { proformasService } from '../services/proformas.service'
 import { useProformaListStore } from './useProformaListStore'
 import type { ProformaStatus } from '../data/schema'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isLoading: boolean
@@ -22,7 +23,7 @@ export const useProformaDeleteStore = create<State & Action>((set) => ({
   changeStatus: async (id, newStatus) => {
     set({ isLoading: true, error: null })
     try {
-      await proformasService.patch(id, { status: newStatus })
+      await proformasService.patch(id, { status: newStatus, proforma_updated_at: formatDatetime() })
       await useProformaListStore.getState().load()
       return true
     } catch {
@@ -36,7 +37,7 @@ export const useProformaDeleteStore = create<State & Action>((set) => ({
   bulkChangeStatus: async (ids, newStatus) => {
     set({ isLoading: true, error: null })
     try {
-      await Promise.all(ids.map((id) => proformasService.patch(id, { status: newStatus })))
+      await Promise.all(ids.map((id) => proformasService.patch(id, { status: newStatus, proforma_updated_at: formatDatetime() })))
       await useProformaListStore.getState().load()
       return true
     } catch {

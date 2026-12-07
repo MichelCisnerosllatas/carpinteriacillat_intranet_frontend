@@ -8,6 +8,7 @@ import { DataTableColumnHeader } from '@/shared/ui/data-table/column-header'
 import { formatTestimonyRating, getTestimonyStateOption } from '../../data/data'
 import type { Testimony } from '../../data/schema'
 import { TestimonyRowActions } from './testimony-row-actions'
+import { formatDateTime } from '@/shared/lib/date'
 
 interface TestimonyColumnsOptions {
   hideDelete?: boolean
@@ -153,12 +154,12 @@ export const getTestimonyColumns = ({ hideDelete }: TestimonyColumnsOptions = {}
       <div className="flex flex-col gap-0.5 text-xs">
         <div className="flex flex-col">
           <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/60">Registro</span>
-          <span className="text-muted-foreground">{row.original.createdAtFormatted ?? row.original.createdAt}</span>
+          <span className="text-muted-foreground">{formatDateTime(row.original.createdAt)}</span>
         </div>
         {row.original.updatedAt && (
           <div className="mt-0.5 flex flex-col">
             <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/60">Actualización</span>
-            <span className="text-[11px] text-muted-foreground opacity-70">{row.original.updatedAtFormatted ?? row.original.updatedAt}</span>
+            <span className="text-[11px] text-muted-foreground opacity-70">{formatDateTime(row.original.updatedAt)}</span>
           </div>
         )}
       </div>

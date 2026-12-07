@@ -14,6 +14,7 @@ import { useRouter } from 'next/navigation'
 import { ClipboardList, Images, Loader2, Sofa, SplitSquareHorizontal } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
@@ -452,7 +453,7 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
                 <FormField control={form.control} name="webwork_price_approx" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Precio aprox. (S/)</FormLabel>
-                    <FormControl><Input type="number" inputMode="decimal" min={0} step="0.01" placeholder="Opcional" {...field} /></FormControl>
+                    <FormControl><NumberInput placeholder="Opcional" {...field} onValueChange={(n) => field.onChange(n === null ? '' : String(n))} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )} />

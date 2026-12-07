@@ -36,6 +36,11 @@ export type ChatbotSettingApiItem = {
   require_contact_data: boolean
   created_at?: string | null
   updated_at?: string | null
+  // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
+  chatbotsetting_created_at?: string | null
+  chatbotsetting_created_at_formatted?: string | null
+  chatbotsetting_updated_at?: string | null
+  chatbotsetting_updated_at_formatted?: string | null
 }
 
 export type ChatbotSettingGetResponseDto = {
@@ -45,7 +50,21 @@ export type ChatbotSettingGetResponseDto = {
   data: ChatbotSettingApiItem
 }
 
-export type ChatbotSettingUpdateRequestDto = Partial<Omit<ChatbotSettingApiItem, 'id_chatbot_setting' | 'created_at' | 'updated_at'>>
+export type ChatbotSettingUpdateRequestDto = Partial<
+  Omit<
+    ChatbotSettingApiItem,
+    | 'id_chatbot_setting'
+    | 'created_at'
+    | 'updated_at'
+    | 'chatbotsetting_created_at'
+    | 'chatbotsetting_created_at_formatted'
+    | 'chatbotsetting_updated_at'
+    | 'chatbotsetting_updated_at_formatted'
+  >
+> & {
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  chatbotsetting_updated_at?: string
+}
 
 export type ChatbotSettingUpdateResponseDto = {
   success: boolean

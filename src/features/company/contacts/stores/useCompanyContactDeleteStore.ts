@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { companyContactsService } from '../services/company-contacts.service'
 import { useCompanyContactListStore } from './useCompanyContactListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isLoading: boolean
@@ -21,7 +22,7 @@ export const useCompanyContactDeleteStore = create<State & Action>((set) => ({
   toggleState: async (id, newStatus) => {
     set({ isLoading: true, error: null })
     try {
-      await companyContactsService.patch(id, { status: newStatus })
+      await companyContactsService.patch(id, { status: newStatus, companycontact_updated_at: formatDatetime() })
       await useCompanyContactListStore.getState().load()
       return true
     } catch {
@@ -49,7 +50,7 @@ export const useCompanyContactDeleteStore = create<State & Action>((set) => ({
   bulkToggleState: async (ids, newStatus) => {
     set({ isLoading: true, error: null })
     try {
-      await Promise.all(ids.map((id) => companyContactsService.patch(id, { status: newStatus })))
+      await Promise.all(ids.map((id) => companyContactsService.patch(id, { status: newStatus, companycontact_updated_at: formatDatetime() })))
       await useCompanyContactListStore.getState().load()
       return true
     } catch {

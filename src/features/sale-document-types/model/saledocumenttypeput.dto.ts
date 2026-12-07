@@ -6,6 +6,8 @@ export type SaleDocumentTypePutRequestDto = {
   series: string
   description?: string | null
   status: number
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  saledocumenttype_updated_at?: string
 }
 
 export type SaleDocumentTypePutResponseDto = {

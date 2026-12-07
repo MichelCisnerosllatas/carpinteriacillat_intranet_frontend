@@ -5,6 +5,8 @@ export type ProformaTypePutRequestDto = {
   code?: string
   description?: string | null
   status: number
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  proformatype_updated_at?: string
 }
 
 export type ProformaTypePutResponseDto = {

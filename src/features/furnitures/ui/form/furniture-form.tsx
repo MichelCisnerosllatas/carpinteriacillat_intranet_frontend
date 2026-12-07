@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { Images, Loader2, Sofa } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
@@ -247,14 +248,10 @@ export function FurnitureForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
                   <FormItem>
                     <FormLabel>Largo (cm)</FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        min="0"
+                      <NumberInput
                         placeholder="Ej: 120.50"
                         {...field}
-                        value={field.value ?? ''}
-                        onChange={(e) => field.onChange(e.target.value === '' ? null : parseFloat(e.target.value))}
+                        onValueChange={(n) => field.onChange(n)}
                       />
                     </FormControl>
                     <FormDescription>Opcional, en centímetros.</FormDescription>
@@ -265,14 +262,10 @@ export function FurnitureForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
                   <FormItem>
                     <FormLabel>Ancho (cm)</FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        min="0"
+                      <NumberInput
                         placeholder="Ej: 80.00"
                         {...field}
-                        value={field.value ?? ''}
-                        onChange={(e) => field.onChange(e.target.value === '' ? null : parseFloat(e.target.value))}
+                        onValueChange={(n) => field.onChange(n)}
                       />
                     </FormControl>
                     <FormDescription>Opcional, en centímetros.</FormDescription>

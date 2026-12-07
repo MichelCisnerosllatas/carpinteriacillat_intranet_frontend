@@ -7,6 +7,7 @@ import { DataTableColumnHeader } from '@/shared/ui/data-table/column-header'
 import { getStateOption } from '@/shared/config/entity-states'
 import type { ProformaTemplate } from '../../data/schema'
 import { ProformaTemplatesRowActions } from './proforma-templates-row-actions'
+import { formatDateTime } from '@/shared/lib/date'
 
 export const proformaTemplatesColumns: ColumnDef<ProformaTemplate>[] = [
   {
@@ -116,7 +117,7 @@ export const proformaTemplatesColumns: ColumnDef<ProformaTemplate>[] = [
           <span className="text-muted-foreground/60 text-[10px] font-medium tracking-wide uppercase">
             Registro
           </span>
-          <span className="text-muted-foreground">{row.original.createdAt}</span>
+          <span className="text-muted-foreground">{formatDateTime(row.original.createdAt)}</span>
         </div>
         {row.original.updatedAt && (
           <div className="mt-0.5 flex flex-col">
@@ -124,7 +125,7 @@ export const proformaTemplatesColumns: ColumnDef<ProformaTemplate>[] = [
               Actualización
             </span>
             <span className="text-muted-foreground text-[11px] opacity-70">
-              {row.original.updatedAt}
+              {formatDateTime(row.original.updatedAt)}
             </span>
           </div>
         )}

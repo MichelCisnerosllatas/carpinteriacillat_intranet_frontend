@@ -128,8 +128,8 @@ export const mapProformaTemplateFromApi = (item: ProformaTemplateJoinApiItem): P
       visible: t.visible,
       order: t.order,
     })),
-    createdAt: item.created_at,
-    updatedAt: item.updated_at ?? '',
+    createdAt: item.pdftemplate_created_at ?? item.created_at,
+    updatedAt: item.pdftemplate_updated_at ?? item.updated_at ?? '',
   }
 }
 

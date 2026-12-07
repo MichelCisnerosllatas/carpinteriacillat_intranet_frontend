@@ -35,8 +35,8 @@ const mapFromApi = (item: ProformaNoteApiItem): ProformaNote => ({
   proformaId: item.proforma_id,
   text: item.text,
   order: item.order,
-  createdAt: item.created_at,
-  updatedAt: item.updated_at ?? '',
+  createdAt: item.proformanote_created_at ?? item.created_at,
+  updatedAt: item.proformanote_updated_at ?? item.updated_at ?? '',
 })
 
 export const useProformaNoteListStore = create<State & Action>((set, get) => ({

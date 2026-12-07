@@ -20,6 +20,7 @@ import { useChatbotVisitorDetailStore } from '../../stores/useChatbotVisitorDeta
 import { useChatbotVisitorDeleteStore } from '../../stores/useChatbotVisitorDeleteStore'
 import { useCan } from '@/features/auth/hooks/usePermission'
 import { InfoRow } from '@/features/chatbot/shared/ui/info-row'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 export function ChatbotVisitorDetail({ id }: { id: string }) {
   const router = useRouter()
@@ -94,9 +95,9 @@ export function ChatbotVisitorDetail({ id }: { id: string }) {
         <Card>
           <CardHeader><CardTitle className="text-sm">Registro técnico</CardTitle></CardHeader>
           <CardContent className="flex flex-col gap-2">
-            <InfoRow icon={CalendarDays} label="Primera visita" value={formatChatDate(item.createdAt)} />
+            <InfoRow icon={CalendarDays} label="Primera visita" value={<DateTimeDetail value={item.createdAt} />} />
             <Separator />
-            <InfoRow icon={CalendarDays} label="Última visita" value={formatChatDate(item.lastSeenAt)} />
+            <InfoRow icon={CalendarDays} label="Última visita" value={<DateTimeDetail value={item.lastSeenAt} />} />
             <Separator />
             <InfoRow icon={Monitor} label="Dispositivo" value={describeUserAgent(item.userAgent)} />
             <Separator />

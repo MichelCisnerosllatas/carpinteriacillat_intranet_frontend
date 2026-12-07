@@ -1,5 +1,6 @@
 // src/features/sales/lib/sale-pos/build-payload.ts
 import { round2, todayLocal } from './calculate'
+import { formatDatetime } from '@/shared/lib/utils'
 import type { CartLine, PaymentMode, PosClient } from './types'
 import type {
   SaleFullDetailDto,
@@ -60,6 +61,7 @@ export function buildCreatePayload(input: PayloadInput): SaleFullPostRequestDto 
     observation: input.observation.trim() || undefined,
     ...(input.proformaId ? { proforma_id: input.proformaId } : {}),
     status: 'EMITIDA',
+    sale_created_at: formatDatetime(),
     details: buildDetails(input.lines, false),
     payments: buildPayments(input),
   }
@@ -75,6 +77,7 @@ export function buildUpdatePayload(input: PayloadInput, emit: boolean): SaleFull
     ...(input.sellerId ? { user_id: input.sellerId } : {}),
     observation: input.observation.trim() || undefined,
     ...(emit ? { status: 'EMITIDA' as const } : {}),
+    sale_updated_at: formatDatetime(),
     details: buildDetails(input.lines, true),
   }
 }

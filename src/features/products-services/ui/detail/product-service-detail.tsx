@@ -15,6 +15,7 @@ import { getProductServiceTypeLabel } from '../../data/data'
 import { useProductServiceListStore } from '../../stores/useProductServiceListStore'
 import NProgress from 'nprogress'
 import { DetailField } from './detail-field'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 export function ProductServiceDetail({ id }: { id: string }) {
   const router = useRouter()
@@ -117,8 +118,8 @@ export function ProductServiceDetail({ id }: { id: string }) {
               <Separator className="my-4" />
 
               <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-                <DetailField label="Creado el" value={item.createdAt} icon={<CalendarDays className="size-3.5" />} />
-                <DetailField label="Actualizado" value={item.updatedAt || '—'} icon={<CalendarDays className="size-3.5" />} />
+                <DetailField label="Creado el" value={<DateTimeDetail value={item.createdAt} align="start" />} icon={<CalendarDays className="size-3.5" />} />
+                <DetailField label="Actualizado" value={<DateTimeDetail value={item.updatedAt} align="start" />} icon={<CalendarDays className="size-3.5" />} />
               </div>
             </CardContent>
           </Card>

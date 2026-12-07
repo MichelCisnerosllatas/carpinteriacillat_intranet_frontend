@@ -19,6 +19,8 @@ import {
   buildCreatePayload,
   buildUpdatePayload,
   calculateTotals,
+  firstPosErrorField,
+  summarizePosErrors,
   formatCorrelative,
   formatMoney,
   validatePosSale,
@@ -32,6 +34,10 @@ type Options = {
   id?: string
   /** `/sales/create?proforma={id}` — se importa sola al entrar. */
   proformaId?: number | null
+  /** Al crear: se llama después de emitir con éxito (las pestañas cierran la de ese cliente). */
+  onCreated?: () => void
+  /** Si falta algo al emitir: el primer campo con error ("client_id", "details"...). */
+  onInvalid?: (field: string) => void
 }
 
 // Código SUNAT de los comprobantes: "01" factura (exige cliente), "03" boleta.
@@ -43,7 +49,7 @@ const RECEIPT_CODE = '03'
  * proforma a importar, calcula los totales en vivo, valida y envía TODO en una sola petición.
  * El estado del borrador vive en `useSalePosStore`; este hook solo junta las piezas.
  */
-export function useSalePos({ mode, id, proformaId }: Options) {
+export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Options) {
   const router = useRouter()
   const isEdit = mode === 'edit'
   const pos = useSalePosStore()
@@ -54,8 +60,14 @@ export function useSalePos({ mode, id, proformaId }: Options) {
   const currentUserId = useAuthStore((state) => state.session?.user.id ?? null)
   const sellerId = canChooseSeller ? (pos.sellerId ?? currentUserId) : null
   const formData = useSaleFormDataStore()
-  const { isSubmitting, error, fieldErrors, createFull, updateFull, reset: resetForm } =
-    useSaleFormStore()
+  const {
+    isSubmitting,
+    error,
+    fieldErrors,
+    createFull,
+    updateFull,
+    reset: resetForm,
+  } = useSaleFormStore()
 
   const [editSale, setEditSale] = useState<Sale | null>(null)
   const [isLoadingSale, setIsLoadingSale] = useState(isEdit)
@@ -75,7 +87,9 @@ export function useSalePos({ mode, id, proformaId }: Options) {
     resetForm()
     void formData.load(true)
     return () => {
-      useSalePosStore.getState().reset()
+      // Al CREAR no se limpia la venta al salir: las pestañas la guardan en ese momento
+      // (useSaleTabsAutosave) y se perdería. Igual se limpia al volver a entrar (arriba).
+      if (isEdit) useSalePosStore.getState().reset()
       useSaleFormStore.getState().reset()
     }
   }, [])
@@ -257,9 +271,12 @@ export function useSalePos({ mode, id, proformaId }: Options) {
       paymentAmount: pos.paymentAmount,
       paymentMethod: pos.paymentMethod,
     })
-    const firstError = Object.values(errors)[0]
-    if (firstError) {
-      toastWarning('Revisa los datos de la venta', firstError)
+    // Si falta algo: aviso con TODO lo que falta (no solo lo primero), los campos quedan en rojo
+    // (submitAttempted) y la pantalla lleva el cursor al primero (onInvalid).
+    const firstField = firstPosErrorField(errors)
+    if (Object.keys(errors).length > 0) {
+      toastWarning('No se puede emitir todavía', summarizePosErrors(errors))
+      if (firstField) onInvalid?.(firstField)
       return
     }
 
@@ -318,15 +335,23 @@ export function useSalePos({ mode, id, proformaId }: Options) {
     setSubmitAttempted(false)
     resetForm()
     pos.reset()
+    onCreated?.()
     // El correlativo avanzó: se refresca para mostrar el siguiente N°.
     void useSaleFormDataStore.getState().load(true)
     // Si se llegó con ?proforma=..., se limpia la URL para no volver a importarla.
     if (proformaId) router.replace('/sales/create')
   }
 
+  /** Borra los errores en rojo (al cambiar de pestaña: son de la venta del otro cliente). */
+  const clearErrors = () => {
+    setSubmitAttempted(false)
+    resetForm()
+  }
+
   return {
     isEdit,
     editSale,
+    clearErrors,
     isLoadingSale,
     loadError,
     formData,

@@ -7,6 +7,8 @@ export type CompanyBranchPostRequestDto = {
   latitude?: number
   longitude?: number
   status?: number
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  companybranch_created_at?: string
 }
 
 export type CompanyBranchPostResponseDto = {

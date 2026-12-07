@@ -8,6 +8,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { LocateFixed, RotateCcw } from 'lucide-react'
 import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Label } from '@/shared/ui/label'
 import { Switch } from '@/shared/ui/switch'
 import { Textarea } from '@/shared/ui/textarea'
@@ -141,18 +142,16 @@ export function AppearanceField({
           </div>
           <div className="flex shrink-0 items-center gap-0.5">
             {resetButton}{locateButton}
-            <Input
+            <NumberInput
               id={id}
-              type="number"
-              inputMode="numeric"
+              decimals={0}
+              allowNegative={(field.min ?? 0) < 0}
               className="w-20"
-              min={field.min}
-              max={field.max}
               placeholder={String(field.default)}
               value={typeof value === 'number' || typeof value === 'string' ? value : ''}
               disabled={disabled}
               aria-invalid={!!errors?.length}
-              onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
+              onValueChange={(n) => onChange(n === null ? '' : n)}
               // Al salir del campo se acomoda al rango permitido (ej. 9 → 6)
               onBlur={(e) => {
                 const n = Number(e.target.value)

@@ -18,6 +18,7 @@ import { SectionImageRoleBadge } from '../list/sectionimage-role-badge'
 import { isRoleBadgeVisible } from '../../lib/image-roles'
 import NProgress from 'nprogress'
 import { Can } from '@/features/auth/ui/can'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 export function SectionImageDetail({ id }: { id: string }) {
   const router = useRouter()
@@ -128,9 +129,9 @@ export function SectionImageDetail({ id }: { id: string }) {
       <Card>
         <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><CalendarDays className="size-4" />Registro</CardTitle></CardHeader>
         <CardContent className="flex flex-col gap-2 text-sm">
-          <div className="flex justify-between"><span className="text-muted-foreground">Creado el</span><span className="font-medium">{item.createdAtFormatted ?? item.createdAt}</span></div>
+          <div className="flex justify-between"><span className="text-muted-foreground">Creado el</span><DateTimeDetail value={item.createdAt} /></div>
           <Separator />
-          <div className="flex justify-between"><span className="text-muted-foreground">Actualizado</span><span className="font-medium">{item.updatedAtFormatted ?? item.updatedAt ?? '—'}</span></div>
+          <div className="flex justify-between"><span className="text-muted-foreground">Actualizado</span><DateTimeDetail value={item.updatedAt} /></div>
         </CardContent>
       </Card>
     </div>

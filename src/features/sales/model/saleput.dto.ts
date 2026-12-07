@@ -7,8 +7,10 @@ import type { SalePostRequestDto } from './salepost.dto'
 // status sí aparece acá (a diferencia de SalePostRequestDto) — pero el formulario general de
 // cabecera JAMÁS lo incluye en su payload; solo lo usa `useSaleDeleteStore.changeStatus` vía un
 // PATCH dedicado, igual mecanismo que en proformas.
-export type SalePutRequestDto = Omit<SalePostRequestDto, 'is_taxed'> & {
+export type SalePutRequestDto = Omit<SalePostRequestDto, 'is_taxed' | 'sale_created_at'> & {
   status?: SaleStatusApi
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  sale_updated_at?: string
 }
 
 export type SalePutResponseDto = {

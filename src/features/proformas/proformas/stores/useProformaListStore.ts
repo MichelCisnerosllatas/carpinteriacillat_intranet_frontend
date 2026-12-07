@@ -105,8 +105,8 @@ export const mapProformaFromApi = (item: ProformaJoinApiItem): Proforma => ({
   sellerName: item.seller_name ?? null,
   companyBranchId: item.company_branch_id ?? null,
   branchName: item.branch_name ?? null,
-  createdAt: item.created_at,
-  updatedAt: item.updated_at ?? '',
+  createdAt: item.proforma_created_at ?? item.created_at,
+  updatedAt: item.proforma_updated_at ?? item.updated_at ?? '',
 })
 
 export const useProformaListStore = create<State & Action>((set, get) => ({

@@ -16,6 +16,7 @@ import type { SectionImage } from '../../data/schema'
 import type { ImageRole } from '../../lib/image-roles'
 import { SectionImageRoleBadge } from './sectionimage-role-badge'
 import { useCan } from '@/features/auth/hooks/usePermission'
+import { formatDateTime } from '@/shared/lib/date'
 
 export interface SectionImageCardProps {
   item: SectionImage
@@ -200,7 +201,7 @@ export function SectionImageCard({
           </span>
         )}
         <div className="flex items-center justify-between gap-1">
-          <span className="text-[10px] text-muted-foreground">{item.createdAtFormatted ?? item.createdAt}</span>
+          <span className="text-[10px] text-muted-foreground">{formatDateTime(item.createdAt)}</span>
           {/* Asa para arrastrar y ordenar la foto dentro de su grupo */}
           {dragHandle}
         </div>

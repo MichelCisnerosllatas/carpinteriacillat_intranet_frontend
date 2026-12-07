@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { type ColumnDef } from '@tanstack/react-table'
 import { Pin, PinOff, X } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
+import { formatDateTime } from '@/shared/lib/date'
 import { Badge } from '@/shared/ui/badge'
 import { Checkbox } from '@/shared/ui/checkbox'
 import { toastError, toastSuccess } from '@/shared/lib/toast'
@@ -17,12 +18,8 @@ import { WebAlertStateSwitch } from '../web-alert-state-switch'
 import { WebAlertsRowActions } from './web-alerts-row-actions'
 import { useCan } from '@/features/auth/hooks/usePermission'
 
-/** "2026-11-15 23:59:00" → "15/11". */
-const shortDate = (value: string) => {
-  const [datePart] = value.split(/[ T]/)
-  const [, month, day] = datePart.split('-')
-  return `${day}/${month}`
-}
+/** "2026-11-15 23:59:00" → "15/11/2026 11:59 PM" (estándar de fechas, ver date.ts). */
+const shortDate = (value: string) => formatDateTime(value)
 
 /** Texto de la columna "Vigencia". */
 const validityText = (startsAt: string | null, endsAt: string | null) => {

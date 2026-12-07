@@ -42,8 +42,8 @@ const mapFromApi = (item: ProformaDetailApiItem): ProformaDetail => ({
   tax: item.tax !== null ? Number(item.tax) : null,
   total: Number(item.total),
   order: item.order,
-  createdAt: item.created_at,
-  updatedAt: item.updated_at ?? '',
+  createdAt: item.proformadetail_created_at ?? item.created_at,
+  updatedAt: item.proformadetail_updated_at ?? item.updated_at ?? '',
 })
 
 export const useProformaDetailListStore = create<State & Action>((set, get) => ({

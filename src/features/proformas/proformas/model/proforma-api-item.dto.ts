@@ -22,6 +22,11 @@ export type ProformaDetailApiItem = {
   order: number | null
   created_at: string
   updated_at: string | null
+  // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
+  proformadetail_created_at?: string | null
+  proformadetail_created_at_formatted?: string | null
+  proformadetail_updated_at?: string | null
+  proformadetail_updated_at_formatted?: string | null
 }
 
 export type ProformaNoteApiItem = {
@@ -31,6 +36,11 @@ export type ProformaNoteApiItem = {
   order: number | null
   created_at: string
   updated_at: string | null
+  // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
+  proformanote_created_at?: string | null
+  proformanote_created_at_formatted?: string | null
+  proformanote_updated_at?: string | null
+  proformanote_updated_at_formatted?: string | null
 }
 
 // Item plano — devuelto por GET /proformas (sin relaciones)
@@ -80,6 +90,11 @@ export type ProformaApiItem = {
   branch_name?: string | null
   created_at: string
   updated_at: string | null
+  // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
+  proforma_created_at: string | null
+  proforma_created_at_formatted: string | null
+  proforma_updated_at: string | null
+  proforma_updated_at_formatted: string | null
 }
 
 // Item con relaciones — devuelto por GET /proformas-join

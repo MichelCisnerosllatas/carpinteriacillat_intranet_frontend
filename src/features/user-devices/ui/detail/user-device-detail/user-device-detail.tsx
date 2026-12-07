@@ -11,6 +11,7 @@ import { useUserDeviceListStore } from '../../../stores/useUserDeviceListStore'
 import type { DevicePlatform, UserDevice } from '../../../data/schema'
 import { DeviceTypeIcon } from './device-type-icon'
 import { Field } from './field'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -192,9 +193,9 @@ export function UserDeviceDetail({ id }: { id: string }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
-          <Field label="Inicio de sesión" value={device.loginAt} />
-          <Field label="Último acceso" value={device.lastSeenAt ?? '—'} />
-          <Field label="Cierre de sesión" value={device.logoutAt ?? '—'} />
+          <Field label="Inicio de sesión" value={<DateTimeDetail value={device.loginAt} align="start" />} />
+          <Field label="Último acceso" value={<DateTimeDetail value={device.lastSeenAt} align="start" />} />
+          <Field label="Cierre de sesión" value={<DateTimeDetail value={device.logoutAt} align="start" />} />
         </CardContent>
       </Card>
 

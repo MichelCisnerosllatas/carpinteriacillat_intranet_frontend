@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
@@ -132,10 +133,11 @@ export function CompanyBranchForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
                 <FormItem>
                   <FormLabel>Latitud</FormLabel>
                   <FormControl>
-                    <Input
-                      type="number" step="any" placeholder="-3.7891234"
-                      value={field.value ?? ''}
-                      onChange={(e) => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
+                    <NumberInput
+                      decimals={8} allowNegative placeholder="-3.7891234"
+                      value={field.value}
+                      onBlur={field.onBlur}
+                      onValueChange={(n) => field.onChange(n ?? undefined)}
                     />
                   </FormControl>
                   <FormMessage />
@@ -145,10 +147,11 @@ export function CompanyBranchForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
                 <FormItem>
                   <FormLabel>Longitud</FormLabel>
                   <FormControl>
-                    <Input
-                      type="number" step="any" placeholder="-73.2456789"
-                      value={field.value ?? ''}
-                      onChange={(e) => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
+                    <NumberInput
+                      decimals={8} allowNegative placeholder="-73.2456789"
+                      value={field.value}
+                      onBlur={field.onBlur}
+                      onValueChange={(n) => field.onChange(n ?? undefined)}
                     />
                   </FormControl>
                   <FormMessage />

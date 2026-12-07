@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import NProgress from 'nprogress'
@@ -17,6 +17,7 @@ import { getTypeWorkBadge, getWebWorkStateOption, RESTORATION_KEY } from '../../
 import type { WebWork } from '../../data/schema'
 import { WebWorksError } from '../web-works-error'
 import { useCan } from '@/features/auth/hooks/usePermission'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 const priceFormatter = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' })
 
@@ -51,7 +52,7 @@ export function WebWorkDetail({ id }: { id: string }) {
   const isRestoration = item.typeworkKey === RESTORATION_KEY
   const galleryImages: LightboxImage[] = item.images.filter((i) => i.url).map((i) => ({ src: i.url as string, alt: i.caption ?? i.name }))
 
-  const facts: Array<[string, string | null]> = [
+  const facts: Array<[string, ReactNode]> = [
     ['Categoría', item.categoryName],
     ['Madera', item.woodName],
     ['Estilo', item.style],
@@ -59,7 +60,7 @@ export function WebWorkDetail({ id }: { id: string }) {
     ['Acabado', item.finish],
     ['Tiempo de fabricación', item.buildTime],
     ['Ubicación', item.location],
-    ['Fecha de entrega', item.deliveredAt],
+    ['Fecha de entrega', item.deliveredAt ? <DateTimeDetail value={item.deliveredAt} /> : null],
     ['Precio aprox.', item.priceApprox != null ? priceFormatter.format(item.priceApprox) : null],
     ['Orden en la galería', item.order != null ? String(item.order) : null],
   ]
@@ -129,9 +130,9 @@ export function WebWorkDetail({ id }: { id: string }) {
           <Card>
             <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><CalendarDays className="size-4" />Registro</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-2 text-sm">
-              <div className="flex justify-between"><span className="text-muted-foreground">Creado el</span><span className="font-medium">{item.createdAt || '—'}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Creado el</span><DateTimeDetail value={item.createdAt} /></div>
               <Separator />
-              <div className="flex justify-between"><span className="text-muted-foreground">Actualizado</span><span className="font-medium">{item.updatedAt || '—'}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Actualizado</span><DateTimeDetail value={item.updatedAt} /></div>
             </CardContent>
           </Card>
         </div>

@@ -11,6 +11,7 @@ import {
   WifiOff,
 } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
+import { formatDateTime } from '@/shared/lib/date'
 import { Badge } from '@/shared/ui/badge'
 import { DataTableColumnHeader } from '@/shared/ui/data-table/column-header'
 import type { UserDevice, DeviceType, DevicePlatform } from '../../data/schema'
@@ -156,12 +157,12 @@ export const userDevicesColumns: ColumnDef<UserDevice>[] = [
         <div className="flex w-[180px] flex-col gap-1 text-xs leading-5">
           <div className="flex flex-col">
             <span className="text-muted-foreground">Login</span>
-            <span className="font-medium text-foreground">{d.loginAt ?? '—'}</span>
+            <span className="font-medium text-foreground">{formatDateTime(d.loginAt)}</span>
           </div>
           {d.lastSeenAt && (
             <div className="flex flex-col">
               <span className="text-muted-foreground">Último acceso</span>
-              <span className="font-medium text-foreground">{d.lastSeenAt}</span>
+              <span className="font-medium text-foreground">{formatDateTime(d.lastSeenAt)}</span>
             </div>
           )}
         </div>

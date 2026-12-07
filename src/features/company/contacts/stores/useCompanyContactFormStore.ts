@@ -3,6 +3,7 @@ import { companyContactsService } from '../services/company-contacts.service'
 import type { CompanyContactPostRequestDto } from '../model/companycontactpost.dto'
 import type { CompanyContactPutRequestDto } from '../model/companycontactput.dto'
 import { useCompanyContactListStore } from './useCompanyContactListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isSubmitting: boolean
@@ -22,7 +23,7 @@ export const useCompanyContactFormStore = create<State & Action>((set) => ({
   create: async (params) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await companyContactsService.post(params)
+      const res = await companyContactsService.post({ ...params, companycontact_created_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
       await useCompanyContactListStore.getState().load()
       set({ isSubmitting: false })
@@ -36,7 +37,7 @@ export const useCompanyContactFormStore = create<State & Action>((set) => ({
   update: async (id, data) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await companyContactsService.patch(id, data)
+      const res = await companyContactsService.patch(id, { ...data, companycontact_updated_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
       await useCompanyContactListStore.getState().load()
       set({ isSubmitting: false })

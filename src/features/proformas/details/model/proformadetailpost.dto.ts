@@ -9,6 +9,8 @@ export type ProformaDetailPostRequestDto = {
   unit_price: number
   tax?: number
   order?: number
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  proformadetail_created_at?: string
 }
 
 export type ProformaDetailPostResponseDto = {

@@ -43,8 +43,8 @@ const mapFromApi = (item: SaleDocumentTypeApiItem): SaleDocumentType => {
     status: item.status === 1 ? 'active' : 'inactive',
     statusLabel: stateOpt.label,
     stateValue: item.status,
-    createdAt: item.created_at,
-    updatedAt: item.updated_at ?? '',
+    createdAt: item.saledocumenttype_created_at ?? item.created_at,
+    updatedAt: item.saledocumenttype_updated_at ?? item.updated_at ?? '',
   }
 }
 

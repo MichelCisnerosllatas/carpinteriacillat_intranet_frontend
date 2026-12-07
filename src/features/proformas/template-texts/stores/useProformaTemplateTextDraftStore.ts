@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { proformaTemplateTextsService } from '../services/proforma-template-texts.service'
 import type { ProformaTemplateText } from '../data/schema'
 import { DEFAULT_TEMPLATE_TEXTS, TEMPLATE_TEXT_KEYS, type TemplateTextKey } from '../data/data'
+import { formatDatetime } from '@/shared/lib/utils'
 
 export type DraftTextRow = {
   localId: string
@@ -175,6 +176,7 @@ export const useProformaTemplateTextDraftStore = create<State & Action>((set, ge
             content: r.content || undefined,
             visible: r.visible ? 1 : 0,
             order: r.order,
+            pdftemplatetext_created_at: formatDatetime(),
           })
         )
       )
@@ -185,6 +187,7 @@ export const useProformaTemplateTextDraftStore = create<State & Action>((set, ge
             content: r.content || undefined,
             visible: r.visible ? 1 : 0,
             order: r.order,
+            pdftemplatetext_updated_at: formatDatetime(),
           })
         )
       )

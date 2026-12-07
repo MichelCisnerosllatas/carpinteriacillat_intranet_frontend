@@ -7,6 +7,7 @@ import { DataTableColumnHeader } from '@/shared/ui/data-table/column-header'
 import { getContactMessageStatusOption, getContactMessageProjectTypeLabel } from '../../data/data'
 import type { ContactMessage } from '../../data/schema'
 import { ContactMessagesRowActions } from './contact-messages-row-actions'
+import { formatDateTime } from '@/shared/lib/date'
 
 export const contactMessagesColumns: ColumnDef<ContactMessage>[] = [
   {
@@ -95,7 +96,7 @@ export const contactMessagesColumns: ColumnDef<ContactMessage>[] = [
       <div className="flex flex-col gap-0.5 text-xs">
         <div className="flex flex-col">
           <span className="text-[10px] font-medium text-muted-foreground/60 uppercase tracking-wide">Enviado</span>
-          <span className="text-muted-foreground">{row.original.createdAtFormatted}</span>
+          <span className="text-muted-foreground">{formatDateTime(row.original.createdAt)}</span>
         </div>
       </div>
     ),

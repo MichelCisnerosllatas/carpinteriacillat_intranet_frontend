@@ -41,10 +41,10 @@ export const mapContactMessageFromApi = (item: ContactMessageApiItem): ContactMe
   message: item.message,
   status: item.status,
   ipAddress: item.ip_address,
-  createdAt: item.created_at,
-  createdAtFormatted: item.created_at_formatted,
-  updatedAt: item.updated_at,
-  updatedAtFormatted: item.updated_at_formatted,
+  createdAt: item.contactmessage_created_at ?? item.created_at,
+  createdAtFormatted: item.contactmessage_created_at_formatted ?? item.created_at_formatted,
+  updatedAt: item.contactmessage_updated_at ?? item.updated_at,
+  updatedAtFormatted: item.contactmessage_updated_at_formatted ?? item.updated_at_formatted,
 })
 
 export const useContactMessageListStore = create<State & Action>((set, get) => ({

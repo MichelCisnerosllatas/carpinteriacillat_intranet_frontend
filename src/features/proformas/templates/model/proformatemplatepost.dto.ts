@@ -30,6 +30,8 @@ export type ProformaTemplatePostRequestDto = {
   footer_text?: string
   sections?: PdfTemplateSections
   status?: number
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  pdftemplate_created_at?: string
 }
 
 export type ProformaTemplatePostResponseDto = {

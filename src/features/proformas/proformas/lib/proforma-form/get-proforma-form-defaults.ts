@@ -1,18 +1,8 @@
 // src/features/proformas/proformas/lib/proforma-form/get-proforma-form-defaults.ts
+import { todayLocal } from '@/shared/lib/date'
 import type { ProformaFormValues } from './schema'
 
-// `new Date().toISOString()` convierte a UTC antes de formatear — con Perú en UTC-5, entre
-// las ~19:00 y la medianoche (hora local) UTC ya pasó a "mañana", así que ese default mostraba el
-// día siguiente al que el usuario tenía en su calendario. Se arma el string a mano con los
-// componentes LOCALES (getFullYear/getMonth/getDate) para que "hoy" sea siempre el día del
-// navegador del usuario, no el de UTC.
-function todayAsLocalIsoDate(): string {
-  const now = new Date()
-  const year = now.getFullYear()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
+// `issue_date` = hoy en Perú (no `toISOString()`, que da la fecha UTC: de noche, la de mañana).
 
 // Función en vez de constante: `issue_date` debe ser HOY en el momento en que se abre el
 // formulario, no cuando este módulo se evaluó por primera vez (que en una SPA puede haber sido
@@ -25,7 +15,7 @@ export function getProformaFormDefaults(): ProformaFormValues {
     template_id: null,
     signature_id: null,
     series: '',
-    issue_date: todayAsLocalIsoDate(),
+    issue_date: todayLocal(),
     due_date: '',
     place_of_issue: 'Iquitos',
     client_attention: '',

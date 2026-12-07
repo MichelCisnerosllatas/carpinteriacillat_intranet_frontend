@@ -3,7 +3,10 @@
 import type { ChatbotOptionApiItem } from './chatbotoptionget.dto'
 import type { ChatbotOptionBodyDto } from './chatbotoptionpost.dto'
 
-export type ChatbotOptionPutRequestDto = ChatbotOptionBodyDto
+export type ChatbotOptionPutRequestDto = ChatbotOptionBodyDto & {
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  chatbotoption_updated_at?: string
+}
 
 export type ChatbotOptionPutResponseDto = {
   success: boolean

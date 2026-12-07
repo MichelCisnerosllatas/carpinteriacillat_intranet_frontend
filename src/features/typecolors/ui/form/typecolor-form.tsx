@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
@@ -167,13 +168,12 @@ export function TypeColorForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
                 <FormItem>
                   <FormLabel>Orden en catálogo</FormLabel>
                   <FormControl>
-                    <Input
-                      type="number"
-                      min={0}
+                    <NumberInput
+                      decimals={0}
                       placeholder="0"
                       disabled={isSubmitting}
                       {...field}
-                      onChange={(e) => field.onChange(Number(e.target.value))}
+                      onValueChange={(n) => field.onChange(n ?? 0)}
                     />
                   </FormControl>
                   <FormMessage />

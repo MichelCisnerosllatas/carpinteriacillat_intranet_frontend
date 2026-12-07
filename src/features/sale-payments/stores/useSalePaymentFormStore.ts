@@ -4,6 +4,7 @@ import { useSalePaymentListStore } from './useSalePaymentListStore'
 import { useSaleListStore } from '@/features/sales'
 import type { SalePaymentPostRequestDto } from '../model/salepaymentpost.dto'
 import type { SalePaymentPutRequestDto } from '../model/salepaymentput.dto'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isSubmitting: boolean
@@ -30,7 +31,7 @@ export const useSalePaymentFormStore = create<State & Action>((set) => ({
   create: async (params) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await salePaymentsService.post(params)
+      const res = await salePaymentsService.post({ ...params, salepayment_created_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
       await Promise.all([
         useSalePaymentListStore.getState().loadBySale(params.sale_id),
@@ -47,7 +48,7 @@ export const useSalePaymentFormStore = create<State & Action>((set) => ({
   update: async (id, saleId, data) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await salePaymentsService.patch(id, data)
+      const res = await salePaymentsService.patch(id, { ...data, salepayment_updated_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
       await Promise.all([
         useSalePaymentListStore.getState().loadBySale(saleId),

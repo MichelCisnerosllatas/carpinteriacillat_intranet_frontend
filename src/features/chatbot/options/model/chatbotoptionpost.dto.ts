@@ -13,7 +13,10 @@ export type ChatbotOptionBodyDto = {
   state: boolean
 }
 
-export type ChatbotOptionPostRequestDto = ChatbotOptionBodyDto
+export type ChatbotOptionPostRequestDto = ChatbotOptionBodyDto & {
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  chatbotoption_created_at?: string
+}
 
 export type ChatbotOptionPostResponseDto = {
   success: boolean

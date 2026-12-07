@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2, Building2, Navigation2, LayoutList, Link2, PanelBottom, Ruler } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
@@ -210,10 +210,11 @@ export function FooterVisibilityForm() {
                   <FormItem>
                     <FormLabel className="font-normal">Alto (px)</FormLabel>
                     <FormControl>
-                      <Input
-                        type="number" min={16} max={400}
+                      <NumberInput
+                        decimals={0}
                         value={field.value}
-                        onChange={(e) => field.onChange(e.target.value === '' ? 64 : Number(e.target.value))}
+                        onBlur={field.onBlur}
+                        onValueChange={(n) => field.onChange(n ?? 64)}
                       />
                     </FormControl>
                     <FormMessage />
@@ -224,11 +225,12 @@ export function FooterVisibilityForm() {
                   <FormItem>
                     <FormLabel className="font-normal">Ancho (px)</FormLabel>
                     <FormControl>
-                      <Input
-                        type="number" min={16} max={800}
+                      <NumberInput
+                        decimals={0}
                         placeholder="Automático"
-                        value={field.value ?? ''}
-                        onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                        value={field.value}
+                        onBlur={field.onBlur}
+                        onValueChange={(n) => field.onChange(n)}
                       />
                     </FormControl>
                     <p className="text-xs text-muted-foreground">Vacío = según su proporción real.</p>

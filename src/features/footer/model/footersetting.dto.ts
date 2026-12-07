@@ -27,6 +27,11 @@ export type FooterSettingApiItem = {
   show_services: boolean
   /** Columna "Accesos" (link a la Intranet). */
   show_access: boolean
+  // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
+  footersetting_created_at?: string | null
+  footersetting_created_at_formatted?: string | null
+  footersetting_updated_at?: string | null
+  footersetting_updated_at_formatted?: string | null
 }
 
 export type FooterSettingGetResponseDto = {
@@ -46,6 +51,8 @@ export type FooterSettingUpdateRequestDto = {
   show_quick_links?: boolean
   show_services?: boolean
   show_access?: boolean
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  footersetting_updated_at?: string
 }
 
 export type FooterSettingUpdateResponseDto = {

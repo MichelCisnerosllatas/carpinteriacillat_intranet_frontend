@@ -21,6 +21,11 @@ export type GoogleAccessRequestApiItem = {
   id_user: number | null
   created_at: string
   created_at_formatted: string
+  // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
+  googleaccessrequest_created_at: string | null
+  googleaccessrequest_created_at_formatted: string | null
+  googleaccessrequest_updated_at: string | null
+  googleaccessrequest_updated_at_formatted: string | null
 }
 
 export type GoogleAccessRequestListRequestDto = {

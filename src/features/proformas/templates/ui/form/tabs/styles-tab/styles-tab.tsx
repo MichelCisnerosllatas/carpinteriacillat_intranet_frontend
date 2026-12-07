@@ -2,7 +2,7 @@
 
 import { type UseFormReturn } from 'react-hook-form'
 import { PanelTop, Table2, PanelBottom } from 'lucide-react'
-import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/ui/accordion'
@@ -158,11 +158,9 @@ export function StylesTab({ form }: { form: UseFormReturn<ProformaTemplateFormVa
                             />
                           </FormLabel>
                           <FormControl>
-                            <Input
-                              type="number"
-                              min={1}
+                            <NumberInput
                               {...field}
-                              onChange={(e) => field.onChange(Number(e.target.value))}
+                              onValueChange={(n) => field.onChange(n ?? 0)}
                             />
                           </FormControl>
                           <FormMessage />
@@ -186,11 +184,9 @@ export function StylesTab({ form }: { form: UseFormReturn<ProformaTemplateFormVa
                             />
                           </FormLabel>
                           <FormControl>
-                            <Input
-                              type="number"
-                              min={1}
+                            <NumberInput
                               {...field}
-                              onChange={(e) => field.onChange(Number(e.target.value))}
+                              onValueChange={(n) => field.onChange(n ?? 0)}
                             />
                           </FormControl>
                           <FormMessage />
@@ -213,11 +209,9 @@ export function StylesTab({ form }: { form: UseFormReturn<ProformaTemplateFormVa
                             />
                           </FormLabel>
                           <FormControl>
-                            <Input
-                              type="number"
-                              min={1}
+                            <NumberInput
                               {...field}
-                              onChange={(e) => field.onChange(Number(e.target.value))}
+                              onValueChange={(n) => field.onChange(n ?? 0)}
                             />
                           </FormControl>
                           <FormMessage />
@@ -240,11 +234,9 @@ export function StylesTab({ form }: { form: UseFormReturn<ProformaTemplateFormVa
                             />
                           </FormLabel>
                           <FormControl>
-                            <Input
-                              type="number"
-                              min={1}
+                            <NumberInput
                               {...field}
-                              onChange={(e) => field.onChange(Number(e.target.value))}
+                              onValueChange={(n) => field.onChange(n ?? 0)}
                             />
                           </FormControl>
                           <FormMessage />
@@ -375,11 +367,9 @@ export function StylesTab({ form }: { form: UseFormReturn<ProformaTemplateFormVa
                             />
                           </FormLabel>
                           <FormControl>
-                            <Input
-                              type="number"
-                              min={1}
+                            <NumberInput
                               {...field}
-                              onChange={(e) => field.onChange(Number(e.target.value))}
+                              onValueChange={(n) => field.onChange(n ?? 0)}
                             />
                           </FormControl>
                           <FormMessage />
@@ -402,11 +392,9 @@ export function StylesTab({ form }: { form: UseFormReturn<ProformaTemplateFormVa
                             />
                           </FormLabel>
                           <FormControl>
-                            <Input
-                              type="number"
-                              min={1}
+                            <NumberInput
                               {...field}
-                              onChange={(e) => field.onChange(Number(e.target.value))}
+                              onValueChange={(n) => field.onChange(n ?? 0)}
                             />
                           </FormControl>
                           <FormMessage />
@@ -430,11 +418,9 @@ export function StylesTab({ form }: { form: UseFormReturn<ProformaTemplateFormVa
                             />
                           </FormLabel>
                           <FormControl>
-                            <Input
-                              type="number"
-                              min={1}
+                            <NumberInput
                               {...field}
-                              onChange={(e) => field.onChange(Number(e.target.value))}
+                              onValueChange={(n) => field.onChange(n ?? 0)}
                             />
                           </FormControl>
                           <FormMessage />
@@ -518,11 +504,9 @@ export function StylesTab({ form }: { form: UseFormReturn<ProformaTemplateFormVa
                             />
                           </FormLabel>
                           <FormControl>
-                            <Input
-                              type="number"
-                              min={1}
+                            <NumberInput
                               {...field}
-                              onChange={(e) => field.onChange(Number(e.target.value))}
+                              onValueChange={(n) => field.onChange(n ?? 0)}
                             />
                           </FormControl>
                           <FormMessage />

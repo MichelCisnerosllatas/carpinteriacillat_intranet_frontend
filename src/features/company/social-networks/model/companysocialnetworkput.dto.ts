@@ -6,6 +6,8 @@ export type CompanySocialNetworkPutRequestDto = {
   show_on_website: 0 | 1
   order: number
   status: number
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  companysocialnetwork_updated_at?: string
 }
 
 export type CompanySocialNetworkPutResponseDto = {

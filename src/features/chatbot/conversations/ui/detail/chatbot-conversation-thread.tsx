@@ -5,7 +5,8 @@
 import { Bot, Headset, Mic, User } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
-import { formatChatDate, formatChatTime } from '../../data/data'
+import { formatDateLong, toDateKey } from '@/shared/lib/date'
+import { formatChatTime } from '../../data/data'
 import type { ChatbotMessage } from '../../data/schema'
 
 const ROLE_LABEL: Record<ChatbotMessage['role'], string> = {
@@ -14,8 +15,8 @@ const ROLE_LABEL: Record<ChatbotMessage['role'], string> = {
   agent: 'Agente',
 }
 
-/** "2026-11-14 10:30:00" → "2026-11-14" para agrupar por día. */
-const dayKey = (value: string | null) => (value ? value.slice(0, 10) : '')
+/** Día (en hora de Perú) del mensaje, para agrupar por día. */
+const dayKey = (value: string | null) => toDateKey(value)
 
 export function ChatbotConversationThread({ messages }: { messages: ChatbotMessage[] }) {
   if (messages.length === 0) {
@@ -32,7 +33,7 @@ export function ChatbotConversationThread({ messages }: { messages: ChatbotMessa
           <div key={m.id} className="flex flex-col gap-3">
             {showDay && m.createdAt && (
               <div className="flex justify-center">
-                <span className="rounded-full bg-muted px-3 py-0.5 text-[11px] text-muted-foreground">{formatChatDate(m.createdAt, false)}</span>
+                <span className="rounded-full bg-muted px-3 py-0.5 text-[11px] text-muted-foreground">{formatDateLong(m.createdAt)}</span>
               </div>
             )}
             <div className={cn('flex w-full', isUser ? 'justify-end' : 'justify-start')}>

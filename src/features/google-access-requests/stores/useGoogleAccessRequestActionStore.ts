@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { googleAccessRequestService } from '../services/googleaccessrequest.service'
 import { useGoogleAccessRequestListStore } from './useGoogleAccessRequestListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isSubmitting: boolean
@@ -19,7 +20,7 @@ export const useGoogleAccessRequestActionStore = create<State & Action>((set) =>
   approve: async (id, idRol) => {
     set({ isSubmitting: true, error: null })
     try {
-      const response = await googleAccessRequestService.approve(id, { id_rol: idRol })
+      const response = await googleAccessRequestService.approve(id, { id_rol: idRol, googleaccessrequest_updated_at: formatDatetime() })
       if (!response.success) {
         set({ isSubmitting: false, error: response.message })
         return false

@@ -18,6 +18,11 @@ export type ChatbotVisitorApiItem = {
   last_seen_at: string | null
   created_at: string | null
   conversations_count: number
+  // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
+  chatbotvisitor_created_at: string | null
+  chatbotvisitor_created_at_formatted: string | null
+  chatbotvisitor_updated_at: string | null
+  chatbotvisitor_updated_at_formatted: string | null
 }
 
 export type ChatbotVisitorConversationApi = {
@@ -27,6 +32,11 @@ export type ChatbotVisitorConversationApi = {
   last_message_at: string | null
   created_at: string | null
   option_title: string | null
+  // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
+  chatbotconversation_created_at?: string | null
+  chatbotconversation_created_at_formatted?: string | null
+  chatbotconversation_updated_at?: string | null
+  chatbotconversation_updated_at_formatted?: string | null
 }
 
 export type ChatbotVisitorDetailApiItem = ChatbotVisitorApiItem & {

@@ -6,6 +6,7 @@ import type { LatestPendingDto } from '../../model/contacts.dto'
 import type { PageBlock } from '@/features/dashboard/shared/model/dashboard-page.dto'
 import type { BlockView } from '@/features/dashboard/shared/lib/use-block-view'
 import { useSnapshotRange } from '@/features/dashboard/shared/lib/use-available-periods'
+import { formatDateTime } from '@/shared/lib/date'
 import { formatCount } from '@/features/dashboard/shared/lib/formatters'
 import { useReportHref } from '@/features/dashboard/shared/lib/use-report-href'
 import { ReportLink } from '@/features/dashboard/shared/ui/actions/report-link'
@@ -65,7 +66,7 @@ export function LatestPendingTable({ view, onRetry }: Props) {
                     {message.name}
                   </TableCell>
                   <TableCell>{message.project_type_label}</TableCell>
-                  <TableCell className='tabular-nums'>{message.received_at}</TableCell>
+                  <TableCell className='tabular-nums'>{formatDateTime(message.received_at)}</TableCell>
                   <TableCell className='text-right tabular-nums'>{formatCount(message.days_waiting)}</TableCell>
                 </LinkedTableRow>
               ))}

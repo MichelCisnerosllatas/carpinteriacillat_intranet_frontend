@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
@@ -125,12 +126,11 @@ export function NavigationForm({ mode, id }: { mode: 'create' | 'edit'; id?: str
               <FormItem>
                 <FormLabel>Orden</FormLabel>
                 <FormControl>
-                  <Input
-                    type="number"
+                  <NumberInput
+                    decimals={0}
                     placeholder="Ej: 1"
                     {...field}
-                    value={field.value ?? ''}
-                    onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                    onValueChange={(n) => field.onChange(n)}
                   />
                 </FormControl>
                 <FormMessage />

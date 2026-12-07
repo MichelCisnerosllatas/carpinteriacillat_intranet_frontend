@@ -9,6 +9,8 @@ export type ProformaDetailPutRequestDto = {
   unit_price?: number
   tax?: number
   order?: number
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  proformadetail_updated_at?: string
 }
 
 export type ProformaDetailPutResponseDto = {

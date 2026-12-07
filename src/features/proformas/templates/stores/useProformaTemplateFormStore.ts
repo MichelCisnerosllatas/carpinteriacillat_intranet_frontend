@@ -7,6 +7,7 @@ import {
   mapProformaTemplateFromApi,
 } from './useProformaTemplateListStore'
 import type { ProformaTemplate } from '../data/schema'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isSubmitting: boolean
@@ -28,7 +29,7 @@ export const useProformaTemplateFormStore = create<State & Action>((set) => ({
   create: async (params) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await proformaTemplatesService.post(params)
+      const res = await proformaTemplatesService.post({ ...params, pdftemplate_created_at: formatDatetime() })
       if (!res.success) {
         set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null })
         return null
@@ -49,7 +50,7 @@ export const useProformaTemplateFormStore = create<State & Action>((set) => ({
   update: async (id, data) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await proformaTemplatesService.patch(id, data)
+      const res = await proformaTemplatesService.patch(id, { ...data, pdftemplate_updated_at: formatDatetime() })
       if (!res.success) {
         set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null })
         return false

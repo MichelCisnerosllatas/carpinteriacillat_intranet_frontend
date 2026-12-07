@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { companySocialNetworksService } from '../services/company-social-networks.service'
 import { useCompanySocialNetworkListStore } from './useCompanySocialNetworkListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isLoading: boolean
@@ -21,7 +22,7 @@ export const useCompanySocialNetworkDeleteStore = create<State & Action>((set) =
   toggleState: async (id, newStatus) => {
     set({ isLoading: true, error: null })
     try {
-      await companySocialNetworksService.patch(id, { status: newStatus })
+      await companySocialNetworksService.patch(id, { status: newStatus, companysocialnetwork_updated_at: formatDatetime() })
       await useCompanySocialNetworkListStore.getState().load()
       return true
     } catch {
@@ -49,7 +50,7 @@ export const useCompanySocialNetworkDeleteStore = create<State & Action>((set) =
   bulkToggleState: async (ids, newStatus) => {
     set({ isLoading: true, error: null })
     try {
-      await Promise.all(ids.map((id) => companySocialNetworksService.patch(id, { status: newStatus })))
+      await Promise.all(ids.map((id) => companySocialNetworksService.patch(id, { status: newStatus, companysocialnetwork_updated_at: formatDatetime() })))
       await useCompanySocialNetworkListStore.getState().load()
       return true
     } catch {

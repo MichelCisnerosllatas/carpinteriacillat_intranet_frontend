@@ -1,6 +1,6 @@
 'use client'
 
-export function Field({ label, value }: { label: string; value?: string | null }) {
+export function Field({ label, value }: { label: string; value?: React.ReactNode }) {
   if (!value) return null
   return (
     <div className="flex flex-col gap-0.5">

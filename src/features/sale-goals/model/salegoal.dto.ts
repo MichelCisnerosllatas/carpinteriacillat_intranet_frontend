@@ -12,6 +12,11 @@ export type SaleGoalApiItem = {
   /** null = meta general del negocio; con id = meta de ese vendedor. */
   user_id: number | null
   seller_name: string | null
+  // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
+  salegoal_created_at?: string | null
+  salegoal_created_at_formatted?: string | null
+  salegoal_updated_at?: string | null
+  salegoal_updated_at_formatted?: string | null
 }
 
 export type SaleGoalListRequestDto = {
@@ -36,6 +41,10 @@ export type SaleGoalPutRequestDto = {
   currency: string
   user_id: number | null
   goals: { month: number; amount: number | null }[]
+  /** Hora local del navegador ("Y-m-d H:i:s") para las metas que se CREEN — ver FECHAS.md. */
+  salegoal_created_at?: string
+  /** Hora local del navegador ("Y-m-d H:i:s") para las metas que se ACTUALICEN. */
+  salegoal_updated_at?: string
 }
 
 export type SaleGoalPutResponseDto = SaleGoalListResponseDto & {

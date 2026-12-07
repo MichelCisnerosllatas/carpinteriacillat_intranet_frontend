@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
 import { Switch } from '@/shared/ui/switch'
@@ -108,7 +109,7 @@ export function CompanySocialNetworkForm({ mode, id }: { mode: 'create' | 'edit'
                 <FormItem>
                   <FormLabel>Orden</FormLabel>
                   <FormControl>
-                    <Input type="number" min={1} value={field.value} onChange={(e) => field.onChange(Number(e.target.value))} />
+                    <NumberInput decimals={0} value={field.value} onBlur={field.onBlur} onValueChange={(n) => field.onChange(n ?? 0)} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

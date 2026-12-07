@@ -1,6 +1,6 @@
 'use client'
 
-export function Row({ label, value }: { label: string; value?: string | null | boolean }) {
+export function Row({ label, value }: { label: string; value?: React.ReactNode }) {
   if (value === undefined || value === null || value === '') return null
   const display = typeof value === 'boolean' ? (value ? 'Sí' : 'No') : value
   return (

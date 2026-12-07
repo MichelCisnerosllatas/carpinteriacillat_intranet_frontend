@@ -12,6 +12,7 @@ import { getStateOption } from '@/shared/config/entity-states'
 import { useCategoryListStore } from '../../stores/useCategoryListStore'
 import NProgress from 'nprogress'
 import { useCan } from '@/features/auth/hooks/usePermission'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 export function CategoryDetail({ id }: { id: string }) {
   const router = useRouter()
@@ -63,12 +64,12 @@ export function CategoryDetail({ id }: { id: string }) {
         <CardContent className="flex flex-col gap-2 text-sm">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Creado el</span>
-            <span className="font-medium">{item.createdAt}</span>
+            <DateTimeDetail value={item.createdAt} />
           </div>
           <Separator />
           <div className="flex justify-between">
             <span className="text-muted-foreground">Actualizado</span>
-            <span className="font-medium">{item.updatedAt || '—'}</span>
+            <DateTimeDetail value={item.updatedAt} />
           </div>
         </CardContent>
       </Card>

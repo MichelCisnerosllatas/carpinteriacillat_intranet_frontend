@@ -1,7 +1,7 @@
 // src/features/sale-goals/ui/month-amount-grid.tsx
 'use client'
 
-import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Label } from '@/shared/ui/label'
 import { MONTH_LABELS } from '../data/data'
 
@@ -32,17 +32,14 @@ export function MonthAmountGrid({
             <Label htmlFor={`${idPrefix}-${i}`} className="text-xs">
               {label}
             </Label>
-            <Input
+            <NumberInput
               id={`${idPrefix}-${i}`}
-              type="number"
-              min="0"
-              step="0.01"
               placeholder="Sin meta"
               className="tabular-nums"
               value={amounts[i] ?? ''}
               disabled={disabled}
               aria-invalid={Boolean(error) || undefined}
-              onChange={(e) => onChange(i, e.target.value)}
+              onValueChange={(n) => onChange(i, n === null ? '' : String(n))}
             />
             {error && <p className="text-destructive text-xs">{error}</p>}
           </div>

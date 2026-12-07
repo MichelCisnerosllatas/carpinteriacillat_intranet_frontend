@@ -8,6 +8,8 @@ export type ProductServicePutRequestDto = {
   default_price: number
   type: ProductServiceType
   status: number
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  productservice_updated_at?: string
 }
 
 export type ProductServicePutResponseDto = {

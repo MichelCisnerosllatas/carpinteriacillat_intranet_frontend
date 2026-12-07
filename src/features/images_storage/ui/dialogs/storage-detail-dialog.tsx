@@ -18,6 +18,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/ui/di
 import { Separator } from '@/shared/ui/separator'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { toastSuccess } from '@/shared/lib/toast'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 import { formatBytes } from '@/features/images/lib/image-url'
 import { StorageActionDialog } from './storage-action-dialog'
 import { StorageMoveDialog } from './storage-move-dialog'
@@ -45,10 +46,9 @@ export function StorageDetailDialog({ file, open, onClose }: StorageDetailDialog
     toastSuccess('URL copiada', 'La URL ha sido copiada al portapapeles.')
   }
 
-  const dateStr = file.last_modified
-    ? new Date(file.last_modified * 1000).toLocaleDateString('es-ES', {
-        day: '2-digit', month: 'short', year: 'numeric',
-      })
+  // last_modified es un epoch en segundos (UTC): se pasa a ISO con Z para mostrarlo en hora de Perú.
+  const modifiedIso = file.last_modified
+    ? new Date(file.last_modified * 1000).toISOString()
     : null
 
   return (
@@ -144,10 +144,10 @@ export function StorageDetailDialog({ file, open, onClose }: StorageDetailDialog
                   {db?.image_width != null && db?.image_height != null && (
                     <Row label="Dimensiones" value={`${db.image_width} × ${db.image_height} px`} />
                   )}
-                  {dateStr && (
-                    <Row label="Modificado" value={dateStr} icon={<Calendar className="size-3 shrink-0" />} />
+                  {modifiedIso && (
+                    <Row label="Modificado" value={<DateTimeDetail value={modifiedIso} />} icon={<Calendar className="size-3 shrink-0" />} />
                   )}
-                  {db?.image_created_at && <Row label="Subida" value={db.image_created_at} />}
+                  {db?.image_created_at && <Row label="Subida" value={<DateTimeDetail value={db.image_created_at} />} />}
                 </div>
               </div>
 

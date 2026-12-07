@@ -7,6 +7,7 @@ import { CardIcon } from '@/shared/ui/card-icon'
 import { Separator } from '@/shared/ui/separator'
 import { cn } from '@/shared/lib/utils'
 import type { Section } from '../../../../data/schema'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 /** Tab "Info general" del detalle de Section — tipo de sección, navegación conectada, contenido y fechas. Puramente presentacional: recibe el `Section` ya resuelto, no hace fetch propio. */
 export function SectionDetailInfoTab({ item }: { item: Section }) {
@@ -115,9 +116,9 @@ export function SectionDetailInfoTab({ item }: { item: Section }) {
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><CardIcon icon={CalendarDays} color="emerald" />Registro</CardTitle></CardHeader>
           <CardContent className="flex flex-col gap-2 text-sm">
-            <div className="flex justify-between"><span className="text-muted-foreground">Creado el</span><span className="font-medium">{item.createdAtFormatted ?? item.createdAt}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Creado el</span><DateTimeDetail value={item.createdAt} /></div>
             <Separator />
-            <div className="flex justify-between"><span className="text-muted-foreground">Actualizado</span><span className="font-medium">{item.updatedAtFormatted ?? item.updatedAt ?? '—'}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Actualizado</span><DateTimeDetail value={item.updatedAt} /></div>
           </CardContent>
         </Card>
       </div>

@@ -25,6 +25,11 @@ export type ChatbotMessageApiItem = {
   content: string
   input_type: ChatbotMessageInputType
   created_at: string | null
+  // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
+  chatbotmessage_created_at: string | null
+  chatbotmessage_created_at_formatted: string | null
+  chatbotmessage_updated_at: string | null
+  chatbotmessage_updated_at_formatted: string | null
 }
 
 /** Item del listado. */
@@ -40,6 +45,11 @@ export type ChatbotConversationApiItem = {
   option: ChatbotConversationOptionApi | null
   /** Último mensaje (texto) para la vista rápida. */
   last_message: string | null
+  // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
+  chatbotconversation_created_at: string | null
+  chatbotconversation_created_at_formatted: string | null
+  chatbotconversation_updated_at: string | null
+  chatbotconversation_updated_at_formatted: string | null
 }
 
 /** Detalle: lo mismo + el hilo completo (orden ascendente). */
@@ -75,6 +85,8 @@ export type ChatbotConversationGetByIdResponseDto = {
 
 export type ChatbotConversationStatusRequestDto = {
   status: ChatbotConversationStatus
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  chatbotconversation_updated_at?: string
 }
 
 export type ChatbotConversationStatusResponseDto = {

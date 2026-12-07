@@ -3,6 +3,7 @@ import { companyBankAccountsService } from '../services/company-bank-accounts.se
 import type { CompanyBankAccountPostRequestDto } from '../model/companybankaccountpost.dto'
 import type { CompanyBankAccountPutRequestDto } from '../model/companybankaccountput.dto'
 import { useCompanyBankAccountListStore } from '@/features/company/bank-accounts/stores/useCompanyBankAccountListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isSubmitting: boolean
@@ -22,7 +23,7 @@ export const useCompanyBankAccountFormStore = create<State & Action>((set) => ({
   create: async (params) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await companyBankAccountsService.post(params)
+      const res = await companyBankAccountsService.post({ ...params, companybankaccount_created_at: formatDatetime() })
       if (!res.success) {
         set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null })
         return false
@@ -46,8 +47,8 @@ export const useCompanyBankAccountFormStore = create<State & Action>((set) => ({
     try {
       const hasEmpty = Object.values(data).some((v) => v === '' || v === null || v === undefined)
       const res = hasEmpty
-        ? await companyBankAccountsService.patch(id, data)
-        : await companyBankAccountsService.put(id, data)
+        ? await companyBankAccountsService.patch(id, { ...data, companybankaccount_updated_at: formatDatetime() })
+        : await companyBankAccountsService.put(id, { ...data, companybankaccount_updated_at: formatDatetime() })
 
       if (!res.success) {
         set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null })

@@ -8,6 +8,8 @@ export type SalePaymentPutRequestDto = {
   payment_date: string
   payment_method?: string
   observation?: string
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  salepayment_updated_at?: string
 }
 
 export type SalePaymentPutResponseDto = {

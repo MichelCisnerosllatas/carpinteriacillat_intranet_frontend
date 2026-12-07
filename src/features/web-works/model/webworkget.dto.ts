@@ -17,6 +17,12 @@ export type WebWorkImageApiItem = {
   webworkimage_caption: string | null
   webworkimage_order: number | null
   webworkimage_state: number
+  // Columnas propias (hora local, "Y-m-d H:i:s" — ver FECHAS.md). El backend las completa al
+  // sincronizar `images` dentro del POST/PUT del trabajo; el intranet no las manda.
+  webworkimage_created_at?: string | null
+  webworkimage_created_at_formatted?: string | null
+  webworkimage_updated_at?: string | null
+  webworkimage_updated_at_formatted?: string | null
 }
 
 /** Par Antes/Después (`web_work_pairs`). Solo restauraciones. */
@@ -27,6 +33,11 @@ export type WebWorkPairApiItem = {
   webworkpair_state: number
   before: WebWorkImageRefApi | null
   after: WebWorkImageRefApi | null
+  // Columnas propias (ver nota en WebWorkImageApiItem).
+  webworkpair_created_at?: string | null
+  webworkpair_created_at_formatted?: string | null
+  webworkpair_updated_at?: string | null
+  webworkpair_updated_at_formatted?: string | null
 }
 
 /** `WebWorkResource` tal cual lo manda la API (ver contrato). */

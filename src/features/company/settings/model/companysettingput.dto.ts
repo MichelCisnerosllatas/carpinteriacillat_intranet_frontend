@@ -7,6 +7,8 @@ export type CompanySettingPutRequestDto = {
   tax_address?: string
   logo?: string
   status: number
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  companysetting_updated_at?: string
 }
 
 export type CompanySettingPatchRequestDto = Partial<CompanySettingPutRequestDto>

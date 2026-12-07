@@ -13,6 +13,7 @@ import { getStateOption } from '@/shared/config/entity-states'
 import { getContactTypeOption } from '../../data/data'
 import { useCompanyContactListStore } from '../../stores/useCompanyContactListStore'
 import NProgress from 'nprogress'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 export function CompanyContactDetail({ id }: { id: string }) {
   const router = useRouter()
@@ -69,9 +70,9 @@ export function CompanyContactDetail({ id }: { id: string }) {
         <CardContent className="flex flex-col gap-2 text-sm">
           <div className="flex justify-between"><span className="text-muted-foreground">Orden</span><span className="font-medium">{item.order}</span></div>
           <Separator />
-          <div className="flex justify-between"><span className="text-muted-foreground">Creado el</span><span className="font-medium">{item.createdAt}</span></div>
+          <div className="flex justify-between"><span className="text-muted-foreground">Creado el</span><DateTimeDetail value={item.createdAt} /></div>
           <Separator />
-          <div className="flex justify-between"><span className="text-muted-foreground">Actualizado</span><span className="font-medium">{item.updatedAt || '—'}</span></div>
+          <div className="flex justify-between"><span className="text-muted-foreground">Actualizado</span><DateTimeDetail value={item.updatedAt} /></div>
         </CardContent>
       </Card>
     </div>

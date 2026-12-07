@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { ModalSelect } from '@/shared/ui/modal-select'
 import { useAcceptedProformaSelectStore, type AcceptedProformaOption } from '@/features/proformas/proformas'
 import { formatMoney } from '../../lib/sale-pos'
+import { formatDate } from '@/shared/lib/date'
 
 interface ProformaImportModalProps {
   open: boolean
@@ -41,7 +42,7 @@ export function ProformaImportModal({ open, onOpenChange, onSelect }: ProformaIm
       columns={[
         { header: 'Código', cell: (p) => p.code, className: 'w-32 font-medium' },
         { header: 'Cliente', cell: (p) => p.clientName },
-        { header: 'Fecha', cell: (p) => p.issueDate, className: 'w-28' },
+        { header: 'Fecha', cell: (p) => formatDate(p.issueDate), className: 'w-28' },
         {
           header: 'Total',
           cell: (p) => formatMoney(p.total, p.currency),

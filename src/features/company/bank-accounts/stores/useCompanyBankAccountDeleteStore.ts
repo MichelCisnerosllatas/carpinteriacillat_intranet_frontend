@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { companyBankAccountsService } from '../services/company-bank-accounts.service'
 import { useCompanyBankAccountListStore } from './useCompanyBankAccountListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isLoading: boolean
@@ -21,7 +22,7 @@ export const useCompanyBankAccountDeleteStore = create<State & Action>((set) => 
   toggleState: async (id, newState) => {
     set({ isLoading: true, error: null })
     try {
-      await companyBankAccountsService.patch(id, { status: newState })
+      await companyBankAccountsService.patch(id, { status: newState, companybankaccount_updated_at: formatDatetime() })
       await useCompanyBankAccountListStore.getState().load()
       return true
     } catch {
@@ -49,7 +50,7 @@ export const useCompanyBankAccountDeleteStore = create<State & Action>((set) => 
   bulkToggleState: async (ids, newState) => {
     set({ isLoading: true, error: null })
     try {
-      await Promise.all(ids.map((id) => companyBankAccountsService.patch(id, { status: newState })))
+      await Promise.all(ids.map((id) => companyBankAccountsService.patch(id, { status: newState, companybankaccount_updated_at: formatDatetime() })))
       await useCompanyBankAccountListStore.getState().load()
       return true
     } catch {

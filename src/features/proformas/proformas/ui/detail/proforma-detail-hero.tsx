@@ -25,6 +25,7 @@ import { cn } from '@/shared/lib/utils'
 import { getProformaStatusOption } from '../../data/data'
 import type { Proforma, ProformaStatus } from '../../data/schema'
 import { useCan } from '@/features/auth/hooks/usePermission'
+import { formatDateLong } from '@/shared/lib/date'
 
 export const PROFORMA_STATUS_ICON: Record<ProformaStatus, typeof CheckCircle2> = {
   PENDIENTE: Clock,
@@ -83,8 +84,8 @@ export function ProformaDetailHero({ item, isRefreshing, onRefresh }: ProformaDe
               </Badge>
             </div>
             <p className="text-muted-foreground text-xs">
-              {item.clientName ?? item.clientBusinessName ?? '—'} · Emitida el {item.issueDateFormatted ?? item.issueDate}
-              {item.dueDate && <> · Vence el {item.dueDateFormatted ?? item.dueDate}</>}
+              {item.clientName ?? item.clientBusinessName ?? '—'} · Emitida el {formatDateLong(item.issueDate)}
+              {item.dueDate && <> · Vence el {formatDateLong(item.dueDate)}</>}
               {item.sellerName && <> · Vendedor: {item.sellerName}</>}
               {item.branchName && <> · Sucursal: {item.branchName}</>}
             </p>

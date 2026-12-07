@@ -8,6 +8,7 @@ import { DataTableColumnHeader } from '@/shared/ui/data-table/column-header'
 import { roleStatusBadge } from '../../data/data'
 import type { Role } from '../../data/schema'
 import { RolesRowActions } from './roles-row-actions'
+import { formatDateTime } from '@/shared/lib/date'
 
 export const rolesColumns: ColumnDef<Role>[] = [
   {
@@ -88,11 +89,11 @@ export const rolesColumns: ColumnDef<Role>[] = [
         <div className="flex w-[160px] flex-col gap-1 text-xs leading-5">
           <div className="flex flex-col">
             <span className="text-muted-foreground">Creado</span>
-            <span className="font-medium text-foreground">{role.createdAt}</span>
+            <span className="font-medium text-foreground">{formatDateTime(role.createdAt)}</span>
           </div>
           <div className="flex flex-col">
             <span className="text-muted-foreground">Modificado</span>
-            <span className="font-medium text-foreground">{role.updatedAt || '—'}</span>
+            <span className="font-medium text-foreground">{formatDateTime(role.updatedAt)}</span>
           </div>
         </div>
       )

@@ -88,8 +88,9 @@ export const mapWebWorkFromApi = (item: WebWorkApiItem): WebWork => {
       before: p.before ? { idImage: p.before.id_image, url: p.before.url, name: p.before.name ?? '' } : null,
       after: p.after ? { idImage: p.after.id_image, url: p.after.url, name: p.after.name ?? '' } : null,
     })),
-    createdAt: item.webwork_created_at_formatted ?? item.webwork_created_at ?? '',
-    updatedAt: item.webwork_updated_at_formatted ?? item.webwork_updated_at ?? '',
+    // Valor crudo (columna propia, hora de Perú): la UI lo formatea con '@/shared/lib/date'.
+    createdAt: item.webwork_created_at ?? item.created_at ?? '',
+    updatedAt: item.webwork_updated_at ?? item.updated_at ?? '',
   }
 }
 

@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { ChatbotLatestDto } from '../../model/chatbot.dto'
 import type { PageBlock } from '@/features/dashboard/shared/model/dashboard-page.dto'
 import type { BlockView } from '@/features/dashboard/shared/lib/use-block-view'
+import { formatDateTime } from '@/shared/lib/date'
 import { formatCount } from '@/features/dashboard/shared/lib/formatters'
 import { LinkedTableRow } from '@/features/dashboard/shared/ui/tables/linked-table-row'
 import { DashboardWidgetCard } from '@/features/dashboard/shared/ui/states/dashboard-widget-card'
@@ -61,16 +62,16 @@ export function ChatbotLatestTable({ view, onRetry }: Props) {
                 <LinkedTableRow
                   key={conversation.id}
                   href={canSeeConversations ? `/chatbot/conversations/${conversation.id}` : undefined}
-                  label={`Abrir conversación del ${conversation.started_at}`}
+                  label={`Abrir conversación del ${formatDateTime(conversation.started_at)}`}
                   hasLinkColumn={canSeeConversations}
                 >
-                  <TableCell className='tabular-nums'>{conversation.started_at}</TableCell>
+                  <TableCell className='tabular-nums'>{formatDateTime(conversation.started_at)}</TableCell>
                   <TableCell className='max-w-[200px] truncate'>{conversation.option_title ?? 'Sin opción'}</TableCell>
                   <TableCell>
                     <Badge variant='outline'>{conversation.status_label}</Badge>
                   </TableCell>
                   <TableCell className='text-right tabular-nums'>{formatCount(conversation.messages_count)}</TableCell>
-                  <TableCell className='tabular-nums'>{conversation.last_message_at ?? '—'}</TableCell>
+                  <TableCell className='tabular-nums'>{formatDateTime(conversation.last_message_at)}</TableCell>
                 </LinkedTableRow>
               ))}
             </TableBody>

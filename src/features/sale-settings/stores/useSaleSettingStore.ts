@@ -4,6 +4,7 @@ import type { SaleSettingApiItem } from '../model/salesettingget.dto'
 import type { SaleSettingPatchRequestDto, SaleSettingPutRequestDto } from '../model/salesettingput.dto'
 import { getStateOption } from '@/shared/config/entity-states'
 import type { SaleSetting } from '../data/schema'
+import { formatDatetime } from '@/shared/lib/utils'
 
 function mapSaleSettingFromApi(item: SaleSettingApiItem): SaleSetting {
   const state = getStateOption(item.status)
@@ -15,8 +16,8 @@ function mapSaleSettingFromApi(item: SaleSettingApiItem): SaleSetting {
     status: item.status,
     statusLabel: state.label,
     statusValue: state.value,
-    createdAt: item.created_at,
-    updatedAt: item.updated_at,
+    createdAt: item.salesetting_created_at ?? item.created_at,
+    updatedAt: item.salesetting_updated_at ?? item.updated_at,
   }
 }
 
@@ -65,7 +66,7 @@ export const useSaleSettingStore = create<State & Action>((set, get) => ({
   update: async (payload) => {
     set({ isLoading: true, isError: false, message: null })
     try {
-      const res = await saleSettingsService.patch(payload)
+      const res = await saleSettingsService.patch({ ...payload, salesetting_updated_at: formatDatetime() })
       if (!res.success) {
         set({ isLoading: false, isError: true, message: res.message })
         return false

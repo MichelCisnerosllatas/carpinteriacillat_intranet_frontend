@@ -3,6 +3,7 @@
 
 import { Banknote, Building2, CalendarDays, Clock, FileText, Landmark, MapPin, Package, PenTool, StickyNote, Tag, User } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 import { formatProformaCurrency } from '../../data/data'
 import type { Proforma } from '../../data/schema'
 
@@ -29,6 +30,10 @@ export function ProformaSummaryTab({ item }: ProformaSummaryTabProps) {
             <span className="flex items-center gap-1.5 text-sm font-medium"><MapPin className="size-3.5 shrink-0 text-muted-foreground" />{item.placeOfIssue ?? '—'}</span>
             <span className="flex items-center gap-1.5 text-sm font-medium"><Clock className="size-3.5 shrink-0 text-muted-foreground" />Plazo: {item.deliveryTime ?? '—'}</span>
             <span className="flex items-center gap-1.5 text-sm font-medium"><Landmark className="size-3.5 shrink-0 text-muted-foreground" />Moneda: {item.currency}</span>
+            <div className="flex flex-col gap-0.5 text-xs">
+              <span className="text-muted-foreground">Registrada</span>
+              <DateTimeDetail value={item.createdAt} align="start" />
+            </div>
           </div>
 
           <div className="flex flex-col gap-1.5 p-3">

@@ -7,6 +7,7 @@ import { DataTableColumnHeader } from '@/shared/ui/data-table/column-header'
 import { getVisibilityStateOption } from '@/shared/config/entity-states'
 import type { TypeSection } from '../../data/schema'
 import { TypeSectionsRowActions } from './typesections-row-actions'
+import { formatDateTime } from '@/shared/lib/date'
 
 export const typesectionsColumns: ColumnDef<TypeSection>[] = [
   {
@@ -72,12 +73,12 @@ export const typesectionsColumns: ColumnDef<TypeSection>[] = [
       <div className="flex flex-col gap-0.5 text-xs">
         <div className="flex flex-col">
           <span className="text-[10px] font-medium text-muted-foreground/60 uppercase tracking-wide">Registro</span>
-          <span className="text-muted-foreground">{row.original.createdAt}</span>
+          <span className="text-muted-foreground">{formatDateTime(row.original.createdAt)}</span>
         </div>
         {row.original.updatedAt && (
           <div className="flex flex-col mt-0.5">
             <span className="text-[10px] font-medium text-muted-foreground/60 uppercase tracking-wide">Actualización</span>
-            <span className="text-[11px] text-muted-foreground opacity-70">{row.original.updatedAt}</span>
+            <span className="text-[11px] text-muted-foreground opacity-70">{formatDateTime(row.original.updatedAt)}</span>
           </div>
         )}
       </div>

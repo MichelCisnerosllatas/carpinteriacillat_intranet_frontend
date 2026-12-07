@@ -10,6 +10,7 @@ import { getInitials } from '@/shared/lib/get-initials'
 import { callTypes, roles } from '../../data/data'
 import type { User } from '../../data/schema'
 import { UsersRowActions } from './users-row-actions'
+import { formatDateTime } from '@/shared/lib/date'
 
 export const usersColumns: ColumnDef<User>[] = [
   {
@@ -141,12 +142,12 @@ export const usersColumns: ColumnDef<User>[] = [
         <div className="flex w-[160px] flex-col gap-1 text-xs leading-5">
           <div className="flex flex-col">
             <span className="text-muted-foreground">Creado</span>
-            <span className="font-medium text-foreground">{user.createdAt}</span>
+            <span className="font-medium text-foreground">{formatDateTime(user.createdAt)}</span>
           </div>
 
           <div className="flex flex-col">
             <span className="text-muted-foreground">Modificado</span>
-            <span className="font-medium text-foreground">{user.updatedAt}</span>
+            <span className="font-medium text-foreground">{formatDateTime(user.updatedAt)}</span>
           </div>
         </div>
       )

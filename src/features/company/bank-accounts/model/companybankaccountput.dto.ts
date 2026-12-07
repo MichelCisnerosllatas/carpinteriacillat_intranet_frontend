@@ -8,6 +8,8 @@ export type CompanyBankAccountPutRequestDto = {
   logo?: string
   order: number
   status: number
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  companybankaccount_updated_at?: string
 }
 
 export type CompanyBankAccountPutResponseDto = {

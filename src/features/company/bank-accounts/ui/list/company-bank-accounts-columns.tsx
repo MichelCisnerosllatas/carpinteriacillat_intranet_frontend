@@ -8,6 +8,7 @@ import { getStateOption } from '@/shared/config/entity-states'
 import type { CompanyBankAccount } from '../../data/schema'
 import { CompanyBankAccountsRowActions } from './company-bank-accounts-row-actions'
 import { BankLogo } from './bank-logo'
+import { formatDateTime } from '@/shared/lib/date'
 
 export const companyBankAccountsColumns: ColumnDef<CompanyBankAccount>[] = [
   {
@@ -100,12 +101,12 @@ export const companyBankAccountsColumns: ColumnDef<CompanyBankAccount>[] = [
       <div className="flex flex-col gap-0.5 text-xs">
         <div className="flex flex-col">
           <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/60">Registro</span>
-          <span className="text-muted-foreground">{row.original.createdAt}</span>
+          <span className="text-muted-foreground">{formatDateTime(row.original.createdAt)}</span>
         </div>
         {row.original.updatedAt && (
           <div className="mt-0.5 flex flex-col">
             <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/60">Actualización</span>
-            <span className="text-[11px] text-muted-foreground opacity-70">{row.original.updatedAt}</span>
+            <span className="text-[11px] text-muted-foreground opacity-70">{formatDateTime(row.original.updatedAt)}</span>
           </div>
         )}
       </div>

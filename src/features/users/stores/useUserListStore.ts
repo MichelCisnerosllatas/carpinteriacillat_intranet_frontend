@@ -94,8 +94,9 @@ const mapUserFromApi = (user: UserJoinType): User => {
     defaultBranchId: user.default_branch_id ?? null,
     branches: (user.branches ?? []).map((b) => ({ id: b.id, name: b.name, isDefault: Boolean(b.is_default) })),
 
-    createdAt: user.user_created_at_format ?? user.user_created_at,
-    updatedAt: user.user_updated_at_format ?? user.user_updated_at,
+    // Valor crudo (columna propia, hora de Perú): la UI lo formatea con '@/shared/lib/date'.
+    createdAt: user.user_created_at,
+    updatedAt: user.user_updated_at,
   }
 }
 

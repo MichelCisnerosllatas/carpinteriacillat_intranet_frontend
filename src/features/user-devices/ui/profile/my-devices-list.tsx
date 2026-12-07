@@ -11,6 +11,7 @@ import { useMyDevicesStore } from '../../stores/useMyDevicesStore'
 import { UserDevicesError } from '../user-devices-error'
 import type { UserDevice } from '../../data/schema'
 import { DeviceIcon } from './device-icon'
+import { formatDateTime } from '@/shared/lib/date'
 
 function deviceDisplayName(device: UserDevice): string {
   if (device.deviceName) return device.deviceName
@@ -24,7 +25,7 @@ function deviceSubline(device: UserDevice): string {
   if (device.deviceBrand || device.deviceModel)
     parts.push([device.deviceBrand, device.deviceModel].filter(Boolean).join(' '))
   if (device.ipAddress) parts.push(device.ipAddress)
-  if (device.lastSeenAt) parts.push(`Último acceso: ${device.lastSeenAt}`)
+  if (device.lastSeenAt) parts.push(`Último acceso: ${formatDateTime(device.lastSeenAt)}`)
   return parts.join(' · ')
 }
 

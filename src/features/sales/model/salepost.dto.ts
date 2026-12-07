@@ -15,6 +15,8 @@ export type SalePostRequestDto = {
   payment_method?: string
   currency?: string
   observation?: string
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  sale_created_at?: string
 }
 
 export type SalePostResponseDto = {

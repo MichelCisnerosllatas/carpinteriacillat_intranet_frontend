@@ -34,8 +34,8 @@ const mapFromApi = (item: SalePaymentApiItem): SalePayment => ({
   paymentDate: item.payment_date,
   paymentMethod: item.payment_method,
   observation: item.observation,
-  createdAt: item.created_at,
-  updatedAt: item.updated_at ?? '',
+  createdAt: item.salepayment_created_at ?? item.created_at,
+  updatedAt: item.salepayment_updated_at ?? item.updated_at ?? '',
 })
 
 export const useSalePaymentListStore = create<State & Action>((set, get) => ({

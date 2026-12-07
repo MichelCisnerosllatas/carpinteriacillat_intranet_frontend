@@ -14,6 +14,7 @@ import { useCompanyBankAccountListStore } from '../../stores/useCompanyBankAccou
 import { BankLogo } from '../list/bank-logo'
 import NProgress from 'nprogress'
 import { DetailRow } from './detail-row'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 export function CompanyBankAccountDetail({ id }: { id: string }) {
   const router = useRouter()
@@ -97,9 +98,9 @@ export function CompanyBankAccountDetail({ id }: { id: string }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-1">
-          <DetailRow label="Creado el" value={item.createdAt} />
+          <DetailRow label="Creado el" value={<DateTimeDetail value={item.createdAt} />} />
           <Separator />
-          <DetailRow label="Actualizado" value={item.updatedAt || null} />
+          <DetailRow label="Actualizado" value={<DateTimeDetail value={item.updatedAt} />} />
         </CardContent>
       </Card>
     </div>

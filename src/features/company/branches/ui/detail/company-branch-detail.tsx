@@ -12,6 +12,7 @@ import { cn } from '@/shared/lib/utils'
 import { getStateOption } from '@/shared/config/entity-states'
 import { useCompanyBranchListStore } from '../../stores/useCompanyBranchListStore'
 import NProgress from 'nprogress'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 export function CompanyBranchDetail({ id }: { id: string }) {
   const router = useRouter()
@@ -79,9 +80,9 @@ export function CompanyBranchDetail({ id }: { id: string }) {
       <Card>
         <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><CalendarDays className="size-4" />Registro</CardTitle></CardHeader>
         <CardContent className="flex flex-col gap-2 text-sm">
-          <div className="flex justify-between"><span className="text-muted-foreground">Creado el</span><span className="font-medium">{item.createdAt}</span></div>
+          <div className="flex justify-between"><span className="text-muted-foreground">Creado el</span><DateTimeDetail value={item.createdAt} /></div>
           <Separator />
-          <div className="flex justify-between"><span className="text-muted-foreground">Actualizado</span><span className="font-medium">{item.updatedAt || '—'}</span></div>
+          <div className="flex justify-between"><span className="text-muted-foreground">Actualizado</span><DateTimeDetail value={item.updatedAt} /></div>
         </CardContent>
       </Card>
     </div>

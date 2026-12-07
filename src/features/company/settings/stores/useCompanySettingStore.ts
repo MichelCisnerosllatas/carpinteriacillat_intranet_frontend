@@ -4,6 +4,7 @@ import type { CompanySettingApiItem } from '../model/companysettingget.dto'
 import type { CompanySettingPatchRequestDto, CompanySettingPutRequestDto } from '../model/companysettingput.dto'
 import { getStateOption } from '@/shared/config/entity-states'
 import type { CompanySetting } from '../data/schema'
+import { formatDatetime } from '@/shared/lib/utils'
 
 function mapCompanySettingFromApi(item: CompanySettingApiItem): CompanySetting {
   const state = getStateOption(item.status)
@@ -17,8 +18,8 @@ function mapCompanySettingFromApi(item: CompanySettingApiItem): CompanySetting {
     status: item.status,
     statusLabel: state.label,
     statusValue: state.value,
-    createdAt: item.created_at,
-    updatedAt: item.updated_at,
+    createdAt: item.companysetting_created_at ?? item.created_at,
+    updatedAt: item.companysetting_updated_at ?? item.updated_at,
   }
 }
 
@@ -67,7 +68,7 @@ export const useCompanySettingStore = create<State & Action>((set, get) => ({
   update: async (payload) => {
     set({ isLoading: true, isError: false, message: null })
     try {
-      const res = await companySettingsService.patch(payload)
+      const res = await companySettingsService.patch({ ...payload, companysetting_updated_at: formatDatetime() })
       if (!res.success) {
         set({ isLoading: false, isError: true, message: res.message })
         return false

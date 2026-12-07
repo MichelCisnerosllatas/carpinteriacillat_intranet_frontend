@@ -12,6 +12,7 @@ import { cn } from '@/shared/lib/utils'
 import { getSaleStatusOption, getSalePaymentStatusOption } from '../../data/data'
 import type { Sale, SaleStatus } from '../../data/schema'
 import { useCan } from '@/features/auth/hooks/usePermission'
+import { formatDateLong } from '@/shared/lib/date'
 
 export const SALE_STATUS_ICON: Record<SaleStatus, typeof CheckCircle2> = {
   GUARDADA: Clock,
@@ -66,8 +67,8 @@ export function SaleDetailHero({ item, isRefreshing, onRefresh }: SaleDetailHero
               </Badge>
             </div>
             <p className="text-muted-foreground text-xs">
-              {item.clientBusinessName ?? '—'} · Emitida el {item.issueDateFormatted ?? item.issueDate}
-              {item.dueDate && <> · Vence el {item.dueDateFormatted ?? item.dueDate}</>}
+              {item.clientBusinessName ?? '—'} · Emitida el {formatDateLong(item.issueDate)}
+              {item.dueDate && <> · Vence el {formatDateLong(item.dueDate)}</>}
               {item.proformaCode && <> · Desde proforma {item.proformaCode}</>}
               {item.sellerName && <> · Vendedor: {item.sellerName}</>}
               {item.branchName && <> · Sucursal: {item.branchName}</>}

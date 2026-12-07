@@ -3,6 +3,7 @@ import { proformaTypesService } from '../services/proforma-types.service'
 import type { ProformaTypePostRequestDto } from '../model/proformatypepost.dto'
 import type { ProformaTypePutRequestDto } from '../model/proformatypeput.dto'
 import { useProformaTypeListStore } from '@/features/proformas/types/stores/useProformaTypeListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isSubmitting: boolean
@@ -22,7 +23,7 @@ export const useProformaTypeFormStore = create<State & Action>((set) => ({
   create: async (params) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await proformaTypesService.post(params)
+      const res = await proformaTypesService.post({ ...params, proformatype_created_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
       await useProformaTypeListStore.getState().load()
       set({ isSubmitting: false })
@@ -36,7 +37,7 @@ export const useProformaTypeFormStore = create<State & Action>((set) => ({
   update: async (id, data) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await proformaTypesService.patch(id, data)
+      const res = await proformaTypesService.patch(id, { ...data, proformatype_updated_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
       await useProformaTypeListStore.getState().load()
       set({ isSubmitting: false })

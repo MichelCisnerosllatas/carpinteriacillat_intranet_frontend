@@ -7,6 +7,7 @@ import { DataTableColumnHeader } from '@/shared/ui/data-table/column-header'
 import { getVisibilityStateOption } from '@/shared/config/entity-states'
 import type { SectionItemDetail } from '../../data/schema'
 import { SectionItemDetailsRowActions } from './section-item-details-row-actions'
+import { formatDateTime } from '@/shared/lib/date'
 
 export const sectionItemDetailsColumns: ColumnDef<SectionItemDetail>[] = [
   {
@@ -98,12 +99,12 @@ export const sectionItemDetailsColumns: ColumnDef<SectionItemDetail>[] = [
       <div className="flex flex-col gap-0.5 text-xs">
         <div className="flex flex-col">
           <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/60">Registro</span>
-          <span className="text-muted-foreground">{row.original.createdAtFormatted ?? row.original.createdAt}</span>
+          <span className="text-muted-foreground">{formatDateTime(row.original.createdAt)}</span>
         </div>
         {row.original.updatedAt && (
           <div className="mt-0.5 flex flex-col">
             <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/60">Actualización</span>
-            <span className="text-[11px] text-muted-foreground opacity-70">{row.original.updatedAtFormatted ?? row.original.updatedAt}</span>
+            <span className="text-[11px] text-muted-foreground opacity-70">{formatDateTime(row.original.updatedAt)}</span>
           </div>
         )}
       </div>

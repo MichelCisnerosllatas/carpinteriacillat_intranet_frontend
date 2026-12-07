@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { companySignaturesService } from '../services/company-signatures.service'
 import { useCompanySignatureListStore } from './useCompanySignatureListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isLoading: boolean
@@ -21,7 +22,7 @@ export const useCompanySignatureDeleteStore = create<State & Action>((set) => ({
   toggleState: async (id, newStatus) => {
     set({ isLoading: true, error: null })
     try {
-      await companySignaturesService.patch(id, { status: newStatus })
+      await companySignaturesService.patch(id, { status: newStatus, companysignature_updated_at: formatDatetime() })
       await useCompanySignatureListStore.getState().load()
       return true
     } catch {
@@ -49,7 +50,7 @@ export const useCompanySignatureDeleteStore = create<State & Action>((set) => ({
   bulkToggleState: async (ids, newStatus) => {
     set({ isLoading: true, error: null })
     try {
-      await Promise.all(ids.map((id) => companySignaturesService.patch(id, { status: newStatus })))
+      await Promise.all(ids.map((id) => companySignaturesService.patch(id, { status: newStatus, companysignature_updated_at: formatDatetime() })))
       await useCompanySignatureListStore.getState().load()
       return true
     } catch {

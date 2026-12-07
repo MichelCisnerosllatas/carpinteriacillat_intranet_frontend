@@ -73,6 +73,11 @@ export type ProformaTemplateApiItem = {
   sections: PdfTemplateSections | null
   created_at: string
   updated_at: string | null
+  // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
+  pdftemplate_created_at: string | null
+  pdftemplate_created_at_formatted: string | null
+  pdftemplate_updated_at: string | null
+  pdftemplate_updated_at_formatted: string | null
 }
 
 export type ProformaTemplateJoinApiItem = ProformaTemplateApiItem & {

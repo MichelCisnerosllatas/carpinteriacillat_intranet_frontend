@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation'
 import { Loader2, Package } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
@@ -142,13 +143,11 @@ export function ProductServiceForm({ mode, id }: { mode: 'create' | 'edit'; id?:
                 <FormItem>
                   <FormLabel>Precio <span className="text-destructive">*</span></FormLabel>
                   <FormControl>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      min="0"
+                    <NumberInput
                       placeholder="0.00"
-                      value={field.value ?? ''}
-                      onChange={(e) => field.onChange(e.target.value === '' ? 0 : parseFloat(e.target.value))}
+                      value={field.value}
+                      onBlur={field.onBlur}
+                      onValueChange={(n) => field.onChange(n ?? 0)}
                     />
                   </FormControl>
                   <FormMessage />

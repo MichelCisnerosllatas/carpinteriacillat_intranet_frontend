@@ -13,6 +13,7 @@ import { cn } from '@/shared/lib/utils'
 import { Wifi, WifiOff } from 'lucide-react'
 import type { UserDevice, DevicePlatform } from '../../data/schema'
 import { Row } from './row'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -114,9 +115,9 @@ export function UserDeviceDetailSheet({ device, open, onClose }: Props) {
           <section>
             <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Sesión</p>
             <Separator className="mb-2" />
-            <Row label="Inicio de sesión" value={device.loginAt} />
-            <Row label="Último acceso" value={device.lastSeenAt} />
-            <Row label="Cierre de sesión" value={device.logoutAt} />
+            <Row label="Inicio de sesión" value={device.loginAt ? <DateTimeDetail value={device.loginAt} align="start" /> : null} />
+            <Row label="Último acceso" value={device.lastSeenAt ? <DateTimeDetail value={device.lastSeenAt} align="start" /> : null} />
+            <Row label="Cierre de sesión" value={device.logoutAt ? <DateTimeDetail value={device.logoutAt} align="start" /> : null} />
           </section>
 
         </div>

@@ -12,6 +12,7 @@ import { roleStatusBadge } from '@/features/roles/data/data'
 import { useRoleListStore } from '@/features/roles/stores/useRoleListStore'
 import NProgress from 'nprogress'
 import { useCan } from '@/features/auth/hooks/usePermission'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 interface RoleDetailProps {
   id: string
@@ -113,12 +114,12 @@ export function RoleDetail({ id }: RoleDetailProps) {
         </CardHeader>
         <CardContent className="grid sm:grid-cols-2 gap-3 text-sm">
           <div className="flex flex-col gap-3">
-            <DetailRow label="Creado el" value={role.createdAt} />
+            <DetailRow label="Creado el" value={<DateTimeDetail value={role.createdAt} />} />
           </div>
           <div className="flex flex-col gap-3">
             <DetailRow
               label={<span className="flex items-center gap-1"><RefreshCw className="size-3" /> Última actualización</span>}
-              value={role.updatedAt || '—'}
+              value={<DateTimeDetail value={role.updatedAt} />}
             />
           </div>
         </CardContent>
@@ -127,7 +128,7 @@ export function RoleDetail({ id }: RoleDetailProps) {
   )
 }
 
-function DetailRow({ label, value }: { label: React.ReactNode; value: string }) {
+function DetailRow({ label, value }: { label: React.ReactNode; value: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4">
       <span className="text-muted-foreground shrink-0">{label}</span>

@@ -18,8 +18,11 @@ export default async function SaleCreatePage({
   return (
     <>
       <Header fixed title="Realizar Venta" />
-      <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
-        <SalesBreadcrumb currentPage="Realizar Venta" />
+      {/* gap-2: la fila del título (con las pestañas) va pegada al breadcrumb. */}
+      <main className="flex flex-1 flex-col gap-2 p-4 pt-0">
+        {/* showHeader false: el título "← Realizar Venta" lo dibuja SalePosTitleBar junto con
+            las pestañas de clientes. */}
+        <SalesBreadcrumb currentPage="Realizar Venta" showHeader={false} />
         <SalePosPage key={proformaId ?? 'new'} mode="create" proformaId={proformaId} />
       </main>
     </>

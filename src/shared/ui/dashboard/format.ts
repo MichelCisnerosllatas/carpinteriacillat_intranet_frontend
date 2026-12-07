@@ -2,6 +2,8 @@
 // Todos usan la configuración regional de Perú (es-PE) para que montos, porcentajes y
 // cantidades se lean igual en toda la intranet (ej. "S/ 1,234.50").
 
+import { formatDate } from '@/shared/lib/date'
+
 export type Currency = 'PEN' | 'USD'
 
 const LOCALE = 'es-PE'
@@ -55,11 +57,8 @@ export function formatPercent(
   }).format(toNumber(value) / 100)
 }
 
-// Fecha de negocio "Y-m-d" → "18/11/2026". Se parsea a mano (no con new Date("2026-11-18"))
-// porque el navegador la interpretaría como UTC y podría mostrar el día anterior.
+// Fecha → "18/11/2026" (estándar de '@/shared/lib/date': fechas de negocio sin correrse de día,
+// timestamps UTC convertidos a Perú).
 export function formatShortDate(value: string | null | undefined): string {
-  if (!value) return '—'
-  const [year, month, day] = value.slice(0, 10).split('-')
-  if (!year || !month || !day) return value
-  return `${day}/${month}/${year}`
+  return formatDate(value)
 }

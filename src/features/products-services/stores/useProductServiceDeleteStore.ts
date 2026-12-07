@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { productsServicesService } from '../services/products-services.service'
 import { useProductServiceListStore } from './useProductServiceListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isLoading: boolean
@@ -21,7 +22,7 @@ export const useProductServiceDeleteStore = create<State & Action>((set) => ({
   toggleState: async (id, newState) => {
     set({ isLoading: true, error: null })
     try {
-      await productsServicesService.patch(id, { status: newState })
+      await productsServicesService.patch(id, { status: newState, productservice_updated_at: formatDatetime() })
       await useProductServiceListStore.getState().load()
       return true
     } catch {
@@ -49,7 +50,7 @@ export const useProductServiceDeleteStore = create<State & Action>((set) => ({
   bulkToggleState: async (ids, newState) => {
     set({ isLoading: true, error: null })
     try {
-      await Promise.all(ids.map((id) => productsServicesService.patch(id, { status: newState })))
+      await Promise.all(ids.map((id) => productsServicesService.patch(id, { status: newState, productservice_updated_at: formatDatetime() })))
       await useProductServiceListStore.getState().load()
       return true
     } catch {

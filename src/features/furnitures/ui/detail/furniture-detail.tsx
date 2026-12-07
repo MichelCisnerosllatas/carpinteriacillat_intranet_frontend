@@ -18,6 +18,7 @@ import { cn } from '@/shared/lib/utils'
 import { getStateOption } from '@/shared/config/entity-states'
 import { useFurnitureListStore } from '../../stores/useFurnitureListStore'
 import { FurnitureWebWorksCard } from '../furniture-web-works-card'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 export function FurnitureDetail({ id }: { id: string }) {
   const router  = useRouter()
@@ -207,12 +208,12 @@ export function FurnitureDetail({ id }: { id: string }) {
           <CardContent className="flex flex-col gap-2 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Creado el</span>
-              <span className="font-medium">{item.createdAt}</span>
+              <DateTimeDetail value={item.createdAt} />
             </div>
             <Separator />
             <div className="flex justify-between">
               <span className="text-muted-foreground">Actualizado</span>
-              <span className="font-medium">{item.updatedAt || '—'}</span>
+              <DateTimeDetail value={item.updatedAt} />
             </div>
           </CardContent>
         </Card>

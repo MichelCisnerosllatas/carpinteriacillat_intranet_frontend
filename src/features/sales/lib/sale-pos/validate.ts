@@ -1,6 +1,7 @@
 // src/features/sales/lib/sale-pos/validate.ts
 import { calculateLine, round2, type CartTotals } from './calculate'
 import type { CartLine, PaymentMode, PosClient, TaxConfig } from './types'
+import { RUC_LENGTH } from './document-rules'
 
 export type PosValidationInput = {
   isEdit: boolean
@@ -28,6 +29,10 @@ export function validatePosSale(input: PosValidationInput): Record<string, strin
 
   if (input.isInvoice && !input.client) {
     errors.client_id = 'La factura requiere un cliente.'
+  } else if (!input.isEdit && input.isInvoice && input.client?.document?.length !== RUC_LENGTH) {
+    // SUNAT: la factura solo se emite a un cliente con RUC. (Solo al crear: no bloquear la
+    // edición de ventas viejas registradas antes de esta regla.)
+    errors.client_id = `La factura requiere un cliente con RUC (${RUC_LENGTH} dígitos).`
   } else if (!input.client && !input.isGenericClient) {
     errors.client_id = 'Elige un cliente o "Cliente varios".'
   }
@@ -62,4 +67,33 @@ export function validatePosSale(input: PosValidationInput): Record<string, strin
   }
 
   return errors
+}
+
+/** Nombre corto de cada dato, para el aviso "Falta completar: comprobante, cliente...". */
+const FIELD_LABELS: { prefix: string; label: string }[] = [
+  { prefix: 'sale_document_type_id', label: 'comprobante' },
+  { prefix: 'issue_date', label: 'fecha' },
+  { prefix: 'client_id', label: 'cliente' },
+  { prefix: 'details', label: 'productos del carrito' },
+  { prefix: 'payment', label: 'pago' },
+]
+
+/**
+ * Resume TODOS los errores en una línea, en el orden de la pantalla (no solo el primero).
+ * Ej: { client_id, details } → "Falta completar: cliente, productos del carrito."
+ */
+export function summarizePosErrors(errors: Record<string, string>): string {
+  const keys = Object.keys(errors)
+  const labels = FIELD_LABELS.filter(({ prefix }) => keys.some((k) => k.startsWith(prefix))).map(
+    ({ label }) => label
+  )
+  return labels.length > 0
+    ? `Falta completar: ${labels.join(', ')}.`
+    : (Object.values(errors)[0] ?? '')
+}
+
+/** Primer campo con error según el orden de la pantalla (para llevar el cursor ahí). */
+export function firstPosErrorField(errors: Record<string, string>): string | null {
+  const keys = Object.keys(errors)
+  return FIELD_LABELS.find(({ prefix }) => keys.some((k) => k.startsWith(prefix)))?.prefix ?? null
 }

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { salesService } from '../services/sales.service'
 import { useSaleListStore } from './useSaleListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 import type { SaleStatus } from '../data/schema'
 
 type State = {
@@ -24,7 +25,7 @@ export const useSaleDeleteStore = create<State & Action>((set) => ({
   changeStatus: async (id, newStatus) => {
     set({ isLoading: true, error: null })
     try {
-      await salesService.patch(id, { status: newStatus })
+      await salesService.patch(id, { status: newStatus, sale_updated_at: formatDatetime() })
       await useSaleListStore.getState().load()
       return true
     } catch {

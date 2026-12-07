@@ -73,11 +73,5 @@ export function formatMoney(value: number, currency: string): string {
   return `${symbol} ${amount}`
 }
 
-/** Fecha de HOY en formato Y-m-d usando la hora local (no UTC: con `toISOString()` una venta
- * hecha de noche en Lima saldría con la fecha de mañana). */
-export function todayLocal(): string {
-  const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${now.getFullYear()}-${month}-${day}`
-}
+/** Fecha de HOY (Perú) en formato Y-m-d — ver '@/shared/lib/date'. */
+export { todayLocal } from '@/shared/lib/date'

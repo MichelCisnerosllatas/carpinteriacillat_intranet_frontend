@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { Loader2, PackagePlus } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import {
   Dialog,
   DialogContent,
@@ -159,16 +160,11 @@ export function ProductServiceQuickCreateDialog({
                       Precio <span className="text-destructive">*</span>
                     </FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        min="0"
+                      <NumberInput
                         placeholder="0.00"
-                        value={field.value ?? ''}
-                        onFocus={(e) => e.target.select()}
-                        onChange={(e) =>
-                          field.onChange(e.target.value === '' ? 0 : parseFloat(e.target.value))
-                        }
+                        value={field.value}
+                        onBlur={field.onBlur}
+                        onValueChange={(n) => field.onChange(n ?? 0)}
                       />
                     </FormControl>
                     <FormMessage />

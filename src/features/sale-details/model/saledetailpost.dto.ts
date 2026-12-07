@@ -10,6 +10,8 @@ export type SaleDetailPostRequestDto = {
   quantity: number
   unit_price: number
   order?: number
+  /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */
+  saledetail_created_at?: string
 }
 
 export type SaleDetailPostResponseDto = {

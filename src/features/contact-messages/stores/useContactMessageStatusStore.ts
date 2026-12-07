@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { contactMessagesService } from '../services/contact-messages.service'
 import { useContactMessageListStore } from './useContactMessageListStore'
 import type { ContactMessageStatus } from '../data/schema'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isSubmitting: boolean
@@ -20,7 +21,7 @@ export const useContactMessageStatusStore = create<State & Action>((set) => ({
   updateStatus: async (id, status) => {
     set({ isSubmitting: true, error: null })
     try {
-      const res = await contactMessagesService.patchStatus(id, { status })
+      const res = await contactMessagesService.patchStatus(id, { status, contactmessage_updated_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message }); return false }
       await useContactMessageListStore.getState().load()
       set({ isSubmitting: false })
@@ -34,7 +35,7 @@ export const useContactMessageStatusStore = create<State & Action>((set) => ({
   bulkUpdateStatus: async (ids, status) => {
     set({ isSubmitting: true, error: null })
     try {
-      await Promise.all(ids.map((id) => contactMessagesService.patchStatus(id, { status })))
+      await Promise.all(ids.map((id) => contactMessagesService.patchStatus(id, { status, contactmessage_updated_at: formatDatetime() })))
       await useContactMessageListStore.getState().load()
       set({ isSubmitting: false })
       return true

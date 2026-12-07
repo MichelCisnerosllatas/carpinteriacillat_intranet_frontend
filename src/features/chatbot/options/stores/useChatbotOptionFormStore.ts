@@ -3,6 +3,7 @@ import { chatbotOptionsService } from '../services/chatbot-options.service'
 import type { ChatbotOptionPostRequestDto } from '../model/chatbotoptionpost.dto'
 import type { ChatbotOptionPutRequestDto } from '../model/chatbotoptionput.dto'
 import { useChatbotOptionListStore } from './useChatbotOptionListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isSubmitting: boolean
@@ -22,7 +23,7 @@ export const useChatbotOptionFormStore = create<State & Action>((set) => ({
   create: async (params) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await chatbotOptionsService.post(params)
+      const res = await chatbotOptionsService.post({ ...params, chatbotoption_created_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
       useChatbotOptionListStore.getState().setForceReload(true)
       set({ isSubmitting: false })
@@ -36,7 +37,7 @@ export const useChatbotOptionFormStore = create<State & Action>((set) => ({
   update: async (id, params) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await chatbotOptionsService.put(id, params)
+      const res = await chatbotOptionsService.put(id, { ...params, chatbotoption_updated_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
       useChatbotOptionListStore.getState().setForceReload(true)
       set({ isSubmitting: false })

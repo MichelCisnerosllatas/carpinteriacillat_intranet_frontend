@@ -1,3 +1,4 @@
+import { formatDate, formatDateTime, formatTime } from '@/shared/lib/date'
 import type { ChatbotConversationStatus } from '../model/chatbotconversationget.dto'
 
 export const CHATBOT_CONVERSATION_STATUSES: { value: ChatbotConversationStatus; label: string; badge: string }[] = [
@@ -13,23 +14,9 @@ export const getChatbotConversationStatus = (value: string) =>
 export const visitorDisplayName = (visitor: { id: number; name: string | null }) =>
   visitor.name?.trim() || `Visitante anónimo #${visitor.id}`
 
-/**
- * Fecha de la API ("2026-11-14 10:30:00" o ISO) → "14/11/2026, 10:30". Devuelve '—' si viene null
- * o no se puede leer.
- */
-export const formatChatDate = (value: string | null | undefined, withTime = true) => {
-  if (!value) return '—'
-  const date = new Date(value.includes('T') ? value : value.replace(' ', 'T'))
-  if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString('es-PE', withTime
-    ? { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }
-    : { day: '2-digit', month: '2-digit', year: 'numeric' })
-}
+/** Fecha de la API → "14/11/2026 10:30 AM" (o solo la fecha). Estándar de '@/shared/lib/date'. */
+export const formatChatDate = (value: string | null | undefined, withTime = true) =>
+  withTime ? formatDateTime(value) : formatDate(value)
 
-/** Solo la hora ("10:30") para las burbujas del hilo. */
-export const formatChatTime = (value: string | null | undefined) => {
-  if (!value) return ''
-  const date = new Date(value.includes('T') ? value : value.replace(' ', 'T'))
-  if (Number.isNaN(date.getTime())) return ''
-  return date.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })
-}
+/** Solo la hora ("10:30 AM") para las burbujas del hilo. */
+export const formatChatTime = (value: string | null | undefined) => formatTime(value)

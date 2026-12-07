@@ -9,4 +9,9 @@ export type SalePaymentApiItem = {
   observation: string | null
   created_at: string
   updated_at: string | null
+  // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
+  salepayment_created_at: string | null
+  salepayment_created_at_formatted: string | null
+  salepayment_updated_at: string | null
+  salepayment_updated_at_formatted: string | null
 }

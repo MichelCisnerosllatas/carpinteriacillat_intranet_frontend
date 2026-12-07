@@ -14,6 +14,7 @@ import { useUserListStore } from '@/features/users/stores/useUserListStore'
 import NProgress from 'nprogress'
 import { useCan } from '@/features/auth/hooks/usePermission'
 import { DetailRow } from './detail-row'
+import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
 interface UserDetailProps {
   id: string
@@ -146,12 +147,12 @@ export function UserDetail({ id }: UserDetailProps) {
           </CardHeader>
           <CardContent className="grid sm:grid-cols-2 gap-3 text-sm">
             <div className="flex flex-col gap-3">
-              <DetailRow label="Creado el" value={user.createdAt} />
+              <DetailRow label="Creado el" value={<DateTimeDetail value={user.createdAt} />} />
             </div>
             <div className="flex flex-col gap-3">
               <DetailRow
                 label={<span className="flex items-center gap-1"><RefreshCw className="size-3" /> Última actualización</span>}
-                value={user.updatedAt}
+                value={<DateTimeDetail value={user.updatedAt} />}
               />
             </div>
           </CardContent>

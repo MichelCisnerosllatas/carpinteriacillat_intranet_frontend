@@ -4,6 +4,7 @@ import type { ClientPostRequestDto } from '../model/clientpost.dto'
 import type { ClientPutRequestDto } from '../model/clientput.dto'
 import type { ClientApiItem } from '../model/client-api-item.dto'
 import { useClientListStore } from '@/features/clients/stores/useClientListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isSubmitting: boolean
@@ -25,7 +26,7 @@ export const useClientFormStore = create<State & Action>((set) => ({
   create: async (params) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await clientsService.post(params)
+      const res = await clientsService.post({ ...params, client_created_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return null }
       await useClientListStore.getState().load()
       set({ isSubmitting: false })
@@ -39,7 +40,7 @@ export const useClientFormStore = create<State & Action>((set) => ({
   update: async (id, data) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await clientsService.patch(id, data)
+      const res = await clientsService.patch(id, { ...data, client_updated_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
       await useClientListStore.getState().load()
       set({ isSubmitting: false })

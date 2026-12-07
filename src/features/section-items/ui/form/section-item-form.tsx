@@ -10,6 +10,7 @@ import { FormSkeleton } from '@/shared/ui/form-skeleton'
 import { Alert, AlertTitle, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
@@ -599,10 +600,11 @@ export function SectionItemForm({ mode, id }: { mode: 'create' | 'edit'; id?: st
                     <FormItem className="max-w-[180px]">
                       <FormLabel>Valoración</FormLabel>
                       <FormControl>
-                        <Input
-                          type="number" step="0.1" min={0} max={9.9} placeholder="4.8"
-                          value={field.value ?? ''}
-                          onChange={(e) => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
+                        <NumberInput
+                          decimals={1} placeholder="4.8"
+                          value={field.value}
+                          onBlur={field.onBlur}
+                          onValueChange={(n) => field.onChange(n ?? undefined)}
                         />
                       </FormControl>
                       <FormMessage />
@@ -632,10 +634,11 @@ export function SectionItemForm({ mode, id }: { mode: 'create' | 'edit'; id?: st
                       <FormItem>
                         <FormLabel>Latitud</FormLabel>
                         <FormControl>
-                          <Input
-                            type="number" step="any" placeholder="-3.7891234"
-                            value={field.value ?? ''}
-                            onChange={(e) => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
+                          <NumberInput
+                            decimals={8} allowNegative placeholder="-3.7891234"
+                            value={field.value}
+                            onBlur={field.onBlur}
+                            onValueChange={(n) => field.onChange(n ?? undefined)}
                           />
                         </FormControl>
                         <FormMessage />
@@ -645,10 +648,11 @@ export function SectionItemForm({ mode, id }: { mode: 'create' | 'edit'; id?: st
                       <FormItem>
                         <FormLabel>Longitud</FormLabel>
                         <FormControl>
-                          <Input
-                            type="number" step="any" placeholder="-73.2456789"
-                            value={field.value ?? ''}
-                            onChange={(e) => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
+                          <NumberInput
+                            decimals={8} allowNegative placeholder="-73.2456789"
+                            value={field.value}
+                            onBlur={field.onBlur}
+                            onValueChange={(n) => field.onChange(n ?? undefined)}
                           />
                         </FormControl>
                         <FormMessage />

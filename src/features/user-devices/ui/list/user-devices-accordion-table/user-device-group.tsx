@@ -34,6 +34,7 @@ import type { UserDevice, DevicePlatform } from '../../../data/schema'
 import type { UserGroup } from './types'
 import { UserAvatar } from './user-avatar'
 import { DeviceIcon } from './device-icon'
+import { formatDateTime } from '@/shared/lib/date'
 
 // ─── Helpers visuales ────────────────────────────────────────────────────────
 
@@ -299,9 +300,9 @@ export function UserDeviceGroup({ group }: { group: UserGroup }) {
                     {/* Acceso */}
                     <td className="px-3 py-2.5">
                       <div className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-                        <span>{device.loginAt}</span>
+                        <span>{formatDateTime(device.loginAt)}</span>
                         {device.lastSeenAt && (
-                          <span className="text-[10px]">Último: {device.lastSeenAt}</span>
+                          <span className="text-[10px]">Último: {formatDateTime(device.lastSeenAt)}</span>
                         )}
                       </div>
                     </td>

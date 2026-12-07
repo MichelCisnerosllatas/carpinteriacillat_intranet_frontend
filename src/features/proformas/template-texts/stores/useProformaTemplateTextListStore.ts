@@ -28,8 +28,8 @@ const mapFromApi = (item: ProformaTemplateTextApiItem): ProformaTemplateText => 
   content: item.content,
   visible: !!item.visible,
   order: item.order,
-  createdAt: item.created_at,
-  updatedAt: item.updated_at ?? '',
+  createdAt: item.pdftemplatetext_created_at ?? item.created_at,
+  updatedAt: item.pdftemplatetext_updated_at ?? item.updated_at ?? '',
 })
 
 export const useProformaTemplateTextListStore = create<State & Action>((set, get) => ({

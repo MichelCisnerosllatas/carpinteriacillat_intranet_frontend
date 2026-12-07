@@ -42,8 +42,8 @@ const mapFromApi = (item: SaleDetailApiItem): SaleDetail => ({
   tax: item.tax !== null ? Number(item.tax) : null,
   total: Number(item.total),
   order: item.order,
-  createdAt: item.created_at,
-  updatedAt: item.updated_at ?? '',
+  createdAt: item.saledetail_created_at ?? item.created_at,
+  updatedAt: item.saledetail_updated_at ?? item.updated_at ?? '',
 })
 
 export const useSaleDetailListStore = create<State & Action>((set, get) => ({

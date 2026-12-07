@@ -4,6 +4,7 @@ import type { ProductServicePostRequestDto } from '../model/productservicepost.d
 import type { ProductServicePutRequestDto } from '../model/productserviceput.dto'
 import type { ProductServiceApiItem } from '../model/product-service-api-item.dto'
 import { useProductServiceListStore } from '@/features/products-services/stores/useProductServiceListStore'
+import { formatDatetime } from '@/shared/lib/utils'
 
 type State = {
   isSubmitting: boolean
@@ -26,7 +27,7 @@ export const useProductServiceFormStore = create<State & Action>((set) => ({
   create: async (params) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await productsServicesService.post(params)
+      const res = await productsServicesService.post({ ...params, productservice_created_at: formatDatetime() })
       if (!res.success) {
         set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null })
         return null
@@ -47,7 +48,7 @@ export const useProductServiceFormStore = create<State & Action>((set) => ({
   update: async (id, data) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
-      const res = await productsServicesService.patch(id, data)
+      const res = await productsServicesService.patch(id, { ...data, productservice_updated_at: formatDatetime() })
       if (!res.success) {
         set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null })
         return false

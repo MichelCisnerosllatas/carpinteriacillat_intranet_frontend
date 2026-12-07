@@ -8,6 +8,8 @@ import { z } from 'zod'
 import { Loader2, Wallet } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
+import { toDateKey, todayLocal } from '@/shared/lib/date'
 import { Textarea } from '@/shared/ui/textarea'
 import {
   Dialog,
@@ -66,7 +68,8 @@ export function SalePaymentFormDialog({
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { amount: 0, payment_date: new Date().toISOString().slice(0, 10), payment_method: '', observation: '' },
+    // Hoy en hora de Perú — `toISOString()` daba la fecha UTC (pasadas las 7 pm, la de mañana).
+    defaultValues: { amount: 0, payment_date: todayLocal(), payment_method: '', observation: '' },
   })
 
   useEffect(() => {
@@ -74,7 +77,7 @@ export function SalePaymentFormDialog({
     if (editingPayment) {
       form.reset({
         amount: editingPayment.amount,
-        payment_date: editingPayment.paymentDate.slice(0, 10),
+        payment_date: toDateKey(editingPayment.paymentDate),
         // Pagos antiguos pueden tener texto libre ("Contado") — si no está en la lista se deja
         // vacío para obligar a elegir uno válido al guardar.
         payment_method: METHOD_VALUES.includes(editingPayment.paymentMethod ?? '')
@@ -83,7 +86,7 @@ export function SalePaymentFormDialog({
         observation: editingPayment.observation ?? '',
       })
     } else {
-      form.reset({ amount: 0, payment_date: new Date().toISOString().slice(0, 10), payment_method: '', observation: '' })
+      form.reset({ amount: 0, payment_date: todayLocal(), payment_method: '', observation: '' })
     }
   }, [open, editingPayment])
 
@@ -136,13 +139,11 @@ export function SalePaymentFormDialog({
                       Monto <span className="text-destructive">*</span>
                     </FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        min="0.01"
+                      <NumberInput
                         autoFocus
-                        value={field.value ?? ''}
-                        onChange={(e) => field.onChange(e.target.value === '' ? 0 : parseFloat(e.target.value))}
+                        value={field.value}
+                        onBlur={field.onBlur}
+                        onValueChange={(n) => field.onChange(n ?? 0)}
                       />
                     </FormControl>
                     <FormMessage />

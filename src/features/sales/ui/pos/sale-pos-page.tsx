@@ -7,8 +7,12 @@ import { Card, CardContent } from '@/shared/ui/card'
 import { IconButton } from '@/shared/ui/icon-button'
 import { AlertError } from '@/widgets/alerts_components'
 import { SalePaymentsSection } from '@/features/sale-payments'
-import { useSalePos, useSalePosShortcuts } from '../../hooks'
+import { useSalePos, useSalePosShortcuts, useSaleTabs, useSaleTabsShortcuts } from '../../hooks'
 import { useSalePosStore } from '../../stores/useSalePosStore'
+import { useSaleTabsStore } from '../../stores/useSaleTabsStore'
+import { cn } from '@/shared/lib/utils'
+import { SalePosTitleBar } from './tabs/sale-pos-title-bar'
+import { PendingSalesNotice } from './tabs/pending-sales-notice'
 import { CartTable } from './cart-table'
 import { ClientField } from './client-field'
 import { MobileTotalBar } from './mobile-total-bar'
@@ -35,7 +39,23 @@ interface SalePosPageProps {
  * Al emitir: modal de confirmación → toast (con "Ver") + pantalla limpia + tira "Última venta".
  */
 export function SalePosPage({ mode, id, proformaId }: SalePosPageProps) {
-  const sale = useSalePos({ mode, id, proformaId })
+  const showTabs = mode === 'create'
+  // Al emitir una venta nueva se cierra la pestaña de ese cliente.
+  const sale = useSalePos({
+    mode,
+    id,
+    proformaId,
+    onCreated: () => useSaleTabsStore.getState().closeActiveTab(),
+    // Falta algo al emitir: el cursor va al primer dato que falta.
+    onInvalid: (field) => {
+      if (field === 'client_id') focusClient()
+      else if (field === 'details') focusProductSearch()
+      else window.scrollTo({ top: 0, behavior: 'smooth' })
+    },
+  })
+  // Pestañas (un cliente por pestaña). Va DESPUÉS de useSalePos: ver comentario en useSaleTabs.
+  const tabs = useSaleTabs({ enabled: showTabs, openForProforma: Boolean(proformaId) })
+  const activeTabId = useSaleTabsStore((s) => s.activeTabId)
   const { proforma, currency, addProduct, addFreeLine, clearProforma } = useSalePosStore()
 
   const clientInputRef = useRef<HTMLInputElement>(null)
@@ -46,7 +66,13 @@ export function SalePosPage({ mode, id, proformaId }: SalePosPageProps) {
   // Importar una proforma requiere poder ver proformas (ver ROLES_Y_PERMISOS.md)
   const canViewProformas = useCan('proformas.view')
 
-  const focusClient = () => clientInputRef.current?.focus()
+  // "Cliente" = primero el N° de documento (DNI/RUC + Enter). Si está desactivado ("Cliente
+  // varios"), el nombre.
+  const focusClient = () => {
+    const documentInput = document.getElementById('pos-client-document') as HTMLInputElement | null
+    if (documentInput && !documentInput.disabled) documentInput.focus()
+    else clientInputRef.current?.focus()
+  }
   const focusProductSearch = () => productInputRef.current?.focus()
 
   // Al crear, el cursor arranca en "Cliente" (primer dato que se pide en caja).
@@ -61,7 +87,23 @@ export function SalePosPage({ mode, id, proformaId }: SalePosPageProps) {
     window.setTimeout(focusClient, 50)
   }, [sale.lastSale?.id])
 
+  // Al cambiar de pestaña: los errores en rojo eran del otro cliente, y el cursor va a "Cliente".
+  // (El ref evita que corra al abrir la pantalla: solo en cambios de pestaña.)
+  const previousTabRef = useRef(activeTabId)
+  useEffect(() => {
+    if (!showTabs || previousTabRef.current === activeTabId) return
+    previousTabRef.current = activeTabId
+    sale.clearErrors()
+    window.setTimeout(focusClient, 50)
+  }, [activeTabId])
+
   const anyModalOpen = clientModalOpen || productModalOpen || proformaModalOpen
+
+  useSaleTabsShortcuts({
+    enabled: showTabs && !anyModalOpen,
+    onNewTab: tabs.openNewTab,
+    onSelectTab: tabs.selectTabByIndex,
+  })
 
   useSalePosShortcuts({
     enabled: !anyModalOpen,
@@ -106,115 +148,136 @@ export function SalePosPage({ mode, id, proformaId }: SalePosPageProps) {
   )
 
   return (
-    // pb-24 en móvil: deja espacio para la barra inferior fija con el total.
-    <div className="grid grid-cols-1 gap-4 pb-24 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:pb-0 xl:grid-cols-[minmax(0,1fr)_380px]">
-      <div className="flex min-w-0 flex-col gap-4">
-        <SaleHeaderCard
-          documentTypes={sale.formData.documentTypes}
-          currencies={sale.formData.currencies}
-          onSelectDocumentType={sale.selectDocumentType}
-          documentNumber={sale.documentNumber}
-          errorFor={sale.errorFor}
-          clientSlot={
-            <ClientField
-              inputRef={clientInputRef}
-              allowGeneric={!sale.isInvoice}
-              modalOpen={clientModalOpen}
-              onModalOpenChange={setClientModalOpen}
-              onPicked={focusProductSearch}
-              error={sale.errorFor('client_id')}
-              trailing={proformaButton}
-            />
-          }
-          proformaSlot={
-            proforma && (
-              <ProformaChip
-                code={proforma.code}
-                // Al editar no se puede desvincular (el backend no acepta proforma_id en el PUT).
-                onRemove={sale.isEdit ? undefined : clearProforma}
+    <div className="flex flex-col gap-3">
+      {/* Título + pestañas + botón "+" (solo al crear; al editar el título lo pone la página). */}
+      {showTabs && (
+        <SalePosTitleBar
+          onNewTab={tabs.openNewTab}
+          onCloseTab={(tabId) => void tabs.closeTab(tabId)}
+        />
+      )}
+
+      {/* Al entrar: "Tienes N ventas sin terminar" (de una visita anterior). */}
+      {showTabs && tabs.pendingNames.length > 0 && (
+        <PendingSalesNotice
+          names={tabs.pendingNames}
+          onContinue={tabs.dismissPendingNotice}
+          onDiscardAll={() => void tabs.discardAllTabs()}
+        />
+      )}
+
+      {/* pb-24 en móvil: deja espacio para la barra inferior fija con el total. */}
+      <div className="grid grid-cols-1 gap-4 pb-24 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:pb-0 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <SaleHeaderCard
+            documentTypes={sale.formData.documentTypes}
+            currencies={sale.formData.currencies}
+            onSelectDocumentType={sale.selectDocumentType}
+            documentNumber={sale.documentNumber}
+            errorFor={sale.errorFor}
+            clientSlot={
+              <ClientField
+                inputRef={clientInputRef}
+                isInvoice={sale.isInvoice}
+                checkOtherTabs={showTabs}
+                modalOpen={clientModalOpen}
+                onModalOpenChange={setClientModalOpen}
+                onPicked={focusProductSearch}
+                error={sale.errorFor('client_id')}
+                trailing={proformaButton}
               />
-            )
-          }
+            }
+            proformaSlot={
+              proforma && (
+                <ProformaChip
+                  code={proforma.code}
+                  // Al editar no se puede desvincular (el backend no acepta proforma_id en el PUT).
+                  onRemove={sale.isEdit ? undefined : clearProforma}
+                />
+              )
+            }
+          />
+
+          <Card className="py-4">
+            <CardContent className="flex flex-col gap-4 px-4 sm:px-6">
+              <ProductSearchField
+                inputRef={productInputRef}
+                modalOpen={productModalOpen}
+                onModalOpenChange={setProductModalOpen}
+                onAdd={addProduct}
+                onAddFreeLine={handleAddFreeLine}
+              />
+
+              <CartTable
+                currency={currency}
+                taxConfig={sale.taxConfig}
+                errorFor={sale.errorFor}
+                focusProductSearch={focusProductSearch}
+              />
+
+              {/* key: tras emitir, la nota vuelve a quedar plegada. */}
+              <SaleNoteField key={sale.lastSale?.id ?? 0} error={sale.errorFor('observation')} />
+
+              {/* Los atajos solo tienen sentido con teclado físico. */}
+              <div className="hidden lg:block">
+                <ShortcutsHint showProforma={!sale.isEdit} showTabs={showTabs} />
+              </div>
+            </CardContent>
+          </Card>
+
+          {sale.serverError && (
+            <AlertError title="No se pudo guardar la venta" message={sale.serverError} />
+          )}
+
+          {/* Edición: los pagos de una venta ya existente se gestionan con su sección propia. Va a
+            la izquierda para no alargar el resumen sticky. */}
+          {sale.isEdit && sale.editSale && (
+            <SalePaymentsSection
+              saleId={sale.editSale.id}
+              readOnly={false}
+              amountPaid={sale.editSale.amountPaid}
+              balance={sale.editSale.balance}
+              currency={sale.editSale.currency}
+            />
+          )}
+        </div>
+
+        {/* Sticky solo en escritorio; top-20 = debajo del header fijo (h-16) + margen.
+          Con pestañas, top-32 = header + barra de pestañas (también sticky) + margen. */}
+        <div className={cn('lg:sticky', showTabs ? 'lg:top-32' : 'lg:top-20')}>
+          <SummaryPanel
+            isEdit={sale.isEdit}
+            canChooseSeller={sale.canChooseSeller}
+            sellerId={sale.sellerId}
+            documentTypeName={sale.documentType?.name ?? null}
+            documentNumber={sale.documentNumber}
+            totals={sale.totals}
+            taxConfig={sale.taxConfig}
+            paidNow={sale.paidNow}
+            balance={sale.balance}
+            errorFor={sale.errorFor}
+            isSubmitting={sale.isSubmitting}
+            onEmit={() => void sale.submit(true)}
+            onSaveDraft={sale.isEdit ? () => void sale.submit(false) : undefined}
+            lastSale={sale.lastSale}
+          />
+        </div>
+
+        <MobileTotalBar
+          total={sale.totals.total}
+          currency={currency}
+          isSubmitting={sale.isSubmitting}
+          onEmit={() => void sale.submit(true)}
         />
 
-        <Card className="py-4">
-          <CardContent className="flex flex-col gap-4 px-4 sm:px-6">
-            <ProductSearchField
-              inputRef={productInputRef}
-              modalOpen={productModalOpen}
-              onModalOpenChange={setProductModalOpen}
-              onAdd={addProduct}
-              onAddFreeLine={handleAddFreeLine}
-            />
-
-            <CartTable
-              currency={currency}
-              taxConfig={sale.taxConfig}
-              errorFor={sale.errorFor}
-              focusProductSearch={focusProductSearch}
-            />
-
-            {/* key: tras emitir, la nota vuelve a quedar plegada. */}
-            <SaleNoteField key={sale.lastSale?.id ?? 0} error={sale.errorFor('observation')} />
-
-            {/* Los atajos solo tienen sentido con teclado físico. */}
-            <div className="hidden lg:block">
-              <ShortcutsHint showProforma={!sale.isEdit} />
-            </div>
-          </CardContent>
-        </Card>
-
-        {sale.serverError && (
-          <AlertError title="No se pudo guardar la venta" message={sale.serverError} />
-        )}
-
-        {/* Edición: los pagos de una venta ya existente se gestionan con su sección propia. Va a
-            la izquierda para no alargar el resumen sticky. */}
-        {sale.isEdit && sale.editSale && (
-          <SalePaymentsSection
-            saleId={sale.editSale.id}
-            readOnly={false}
-            amountPaid={sale.editSale.amountPaid}
-            balance={sale.editSale.balance}
-            currency={sale.editSale.currency}
+        {!sale.isEdit && (
+          <ProformaImportModal
+            open={proformaModalOpen}
+            onOpenChange={setProformaModalOpen}
+            onSelect={(pid) => void sale.importProforma(pid)}
           />
         )}
       </div>
-
-      {/* Sticky solo en escritorio; top-20 = debajo del header fijo (h-16) + margen. */}
-      <div className="lg:sticky lg:top-20">
-        <SummaryPanel
-          isEdit={sale.isEdit}
-          canChooseSeller={sale.canChooseSeller}
-          sellerId={sale.sellerId}
-          documentTypeName={sale.documentType?.name ?? null}
-          documentNumber={sale.documentNumber}
-          totals={sale.totals}
-          taxConfig={sale.taxConfig}
-          paidNow={sale.paidNow}
-          balance={sale.balance}
-          errorFor={sale.errorFor}
-          isSubmitting={sale.isSubmitting}
-          onEmit={() => void sale.submit(true)}
-          onSaveDraft={sale.isEdit ? () => void sale.submit(false) : undefined}
-          lastSale={sale.lastSale}
-        />
-      </div>
-
-      <MobileTotalBar
-        total={sale.totals.total}
-        currency={currency}
-        isSubmitting={sale.isSubmitting}
-        onEmit={() => void sale.submit(true)}
-      />
-
-      {!sale.isEdit && (
-        <ProformaImportModal
-          open={proformaModalOpen}
-          onOpenChange={setProformaModalOpen}
-          onSelect={(pid) => void sale.importProforma(pid)}
-        />
-      )}
     </div>
   )
 }

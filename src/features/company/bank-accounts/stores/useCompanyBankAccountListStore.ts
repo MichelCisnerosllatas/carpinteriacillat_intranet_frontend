@@ -44,8 +44,8 @@ const mapFromApi = (item: CompanyBankAccountApiItem): CompanyBankAccount => {
     order: item.order ?? 1,
     status: item.status,
     statusLabel: stateOpt.label,
-    createdAt: item.created_at,
-    updatedAt: item.updated_at ?? '',
+    createdAt: item.companybankaccount_created_at ?? item.created_at,
+    updatedAt: item.companybankaccount_updated_at ?? item.updated_at ?? '',
   }
 }
 

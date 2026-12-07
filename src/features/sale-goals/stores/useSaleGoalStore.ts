@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { saleGoalsService } from '../services/sale-goals.service'
 import type { SaleGoalApiItem } from '../model/salegoal.dto'
+import { formatDatetime } from '@/shared/lib/utils'
 
 /** Montos por mes: índice 0 = enero … 11 = diciembre. Se guardan como texto porque son lo que
  * el usuario escribe en los inputs (vacío = sin meta). */
@@ -110,6 +111,9 @@ export const useSaleGoalStore = create<State & Action>((set, get) => ({
         currency,
         user_id: userId,
         goals: amounts.map((a, i) => ({ month: i + 1, amount: a.trim() === '' ? null : Number(a) })),
+        // Upsert: el backend usa una u otra según cree o actualice cada mes.
+        salegoal_created_at: formatDatetime(),
+        salegoal_updated_at: formatDatetime(),
       })
       if (!res.success) {
         set({ savingKey: null, error: res.message, fieldErrors: res.errors ?? null })

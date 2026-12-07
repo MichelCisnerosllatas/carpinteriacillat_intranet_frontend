@@ -1,7 +1,7 @@
 // src/features/sales/ui/pos/payment-box.tsx
 'use client'
 
-import { Input } from '@/shared/ui/input'
+import { NumberInput } from '@/shared/ui/number-input'
 import { Label } from '@/shared/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { cn } from '@/shared/lib/utils'
@@ -90,16 +90,12 @@ export function PaymentBox({ total, currency, paidNow, balance, errorFor }: Paym
           <Label htmlFor="pos-payment-amount" className="text-xs">
             Monto del adelanto
           </Label>
-          <Input
+          <NumberInput
             id="pos-payment-amount"
-            type="number"
-            step="0.01"
-            min="0"
             value={paymentAmount}
             className="tabular-nums"
             aria-invalid={Boolean(errorFor('payments', true)) || undefined}
-            onFocus={(e) => e.target.select()}
-            onChange={(e) => setPaymentAmount(parseFloat(e.target.value) || 0)}
+            onValueChange={(n) => setPaymentAmount(n ?? 0)}
           />
         </div>
       )}

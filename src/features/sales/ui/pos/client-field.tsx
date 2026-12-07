@@ -2,7 +2,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { Search, UserPlus, Users } from 'lucide-react'
+import { AlertCircle, Search, UserPlus, Users } from 'lucide-react'
 import { IconButton } from '@/shared/ui/icon-button'
 import { Label } from '@/shared/ui/label'
 import {
@@ -12,7 +12,10 @@ import {
 } from '@/features/clients'
 import type { ClientApiItem, ClientJoinApiItem } from '@/features/clients/model/clientget.dto'
 import { useSalePosStore } from '../../stores/useSalePosStore'
+import { useClientDocumentLookup } from '../../hooks/useClientDocumentLookup'
+import { useConfirmClientInTabs } from '../../hooks/useConfirmClientInTabs'
 import { AutocompleteInput } from './autocomplete-input'
+import { ClientDocumentField } from './client-document-field'
 import { FieldError } from './field-error'
 import { useCan } from '@/features/auth/hooks/usePermission'
 
@@ -24,8 +27,8 @@ const MAX_RESULTS = 8
 
 interface ClientFieldProps {
   inputRef: RefObject<HTMLInputElement | null>
-  /** Factura (code "01") no admite "Cliente varios". */
-  allowGeneric: boolean
+  /** Factura (code "01"): no admite "Cliente varios" y el documento debe ser RUC (11 dígitos). */
+  isInvoice: boolean
   modalOpen: boolean
   onModalOpenChange: (open: boolean) => void
   /** Se llama después de elegir un cliente — la pantalla mueve el foco al buscador de productos. */
@@ -34,18 +37,28 @@ interface ClientFieldProps {
   disabled?: boolean
   /** Botones extra al lado de la lupa (ej. "Importar proforma"). */
   trailing?: ReactNode
+  /** true al CREAR (hay pestañas): avisa si el cliente ya tiene una venta en otra pestaña. */
+  checkOtherTabs?: boolean
 }
 
-/** Campo "Cliente": autocompletado por nombre o RUC/DNI + lupa que abre el buscador completo. */
+/**
+ * Campo "Cliente":
+ *   [DNI / RUC ⏎] [Nombre del cliente...] [🔍] [👤+] [extra]
+ * - DNI/RUC + Enter: busca el cliente exacto en la base de datos (useClientDocumentLookup).
+ * - Nombre: autocompletado por nombre o documento.
+ * - Lupa: buscador completo. 👤+: registrar cliente nuevo.
+ * Lo elegido se guarda en `useSalePosStore.client`.
+ */
 export function ClientField({
   inputRef,
-  allowGeneric,
+  isInvoice,
   modalOpen,
   onModalOpenChange,
   onPicked,
   error,
   disabled,
   trailing,
+  checkOtherTabs = false,
 }: ClientFieldProps) {
   const { client, isGenericClient, setClient, setGenericClient } = useSalePosStore()
   const { options, load, setForceReload } = useClientSelectStore()
@@ -56,6 +69,12 @@ export function ClientField({
   // true cuando la selección se soltó porque el usuario está escribiendo: en ese caso NO se debe
   // borrar lo que escribió (solo se borra al limpiar la venta completa).
   const typingRef = useRef(false)
+  // "Cliente varios" solo con Boleta.
+  const allowGeneric = !isInvoice
+  // Antes de elegir un cliente: ¿ya está en otra pestaña? (pregunta "Ir a esa / Usar aquí").
+  const confirmClient = useConfirmClientInTabs(checkOtherTabs)
+  // N° de documento + Enter → busca el cliente. Si lo encuentra, el cursor pasa a productos.
+  const documentLookup = useClientDocumentLookup({ isInvoice, onFound: onPicked, confirmClient })
 
   useEffect(() => {
     void load()
@@ -89,7 +108,12 @@ export function ClientField({
     return showGeneric ? [{ kind: 'generic' }, ...matches] : matches
   }, [options, query, allowGeneric, client?.name])
 
-  const pickClient = (c: { id: number; business_name: string; document_number: string | null }) => {
+  const pickClient = async (c: {
+    id: number
+    business_name: string
+    document_number: string | null
+  }) => {
+    if (!(await confirmClient({ id: c.id, name: c.business_name }))) return
     setClient({ id: c.id, name: c.business_name, document: c.document_number })
     onPicked()
   }
@@ -99,7 +123,7 @@ export function ClientField({
   const handleSelectedFromDialog = (selected: ClientApiItem) => {
     setForceReload(true)
     void load()
-    pickClient(selected)
+    void pickClient(selected)
   }
 
   const handlePick = (option: ClientOption) => {
@@ -107,7 +131,7 @@ export function ClientField({
       setGenericClient()
       onPicked()
     } else {
-      pickClient(option.client)
+      void pickClient(option.client)
     }
   }
 
@@ -116,65 +140,84 @@ export function ClientField({
       <Label htmlFor="pos-client">
         Cliente <span className="text-muted-foreground text-xs font-normal">(F3)</span>
       </Label>
-      <div className="flex gap-2">
-        <AutocompleteInput<ClientOption>
-          id="pos-client"
-          inputRef={inputRef}
-          query={query}
-          onQueryChange={(value) => {
-            setQuery(value)
-            // Si había algo elegido y el usuario vuelve a escribir, se suelta la selección.
-            if (client || isGenericClient) {
-              typingRef.current = true
-              setClient(null)
-            }
-          }}
-          items={items}
-          getKey={(o) => (o.kind === 'generic' ? 'generic' : o.client.id)}
-          renderItem={(o) =>
-            o.kind === 'generic' ? (
-              <span className="flex items-center gap-2 font-medium">
-                <Users className="size-4" />
-                {GENERIC_LABEL}
-                <span className="text-muted-foreground text-xs font-normal">(sin datos, solo boleta)</span>
-              </span>
-            ) : (
-              <span className="flex flex-col">
-                <span className="font-medium">{o.client.business_name}</span>
-                <span className="text-muted-foreground text-xs">
-                  {o.client.document_number ?? 'Sin documento'}
+      {/* Móvil: documento arriba y nombre abajo. Desde sm: todo en una fila. */}
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <ClientDocumentField
+          value={documentLookup.value}
+          status={documentLookup.status}
+          isInvoice={isInvoice}
+          // Con "Cliente varios" no hay documento que buscar.
+          disabled={disabled || isGenericClient}
+          onChange={documentLookup.onChange}
+          onSearch={() => void documentLookup.search()}
+        />
+        <div className="flex min-w-0 flex-1 gap-2">
+          <AutocompleteInput<ClientOption>
+            id="pos-client"
+            inputRef={inputRef}
+            query={query}
+            onQueryChange={(value) => {
+              setQuery(value)
+              // Si había algo elegido y el usuario vuelve a escribir, se suelta la selección.
+              if (client || isGenericClient) {
+                typingRef.current = true
+                setClient(null)
+              }
+            }}
+            items={items}
+            getKey={(o) => (o.kind === 'generic' ? 'generic' : o.client.id)}
+            renderItem={(o) =>
+              o.kind === 'generic' ? (
+                <span className="flex items-center gap-2 font-medium">
+                  <Users className="size-4" />
+                  {GENERIC_LABEL}
+                  <span className="text-muted-foreground text-xs font-normal">
+                    (sin datos, solo boleta)
+                  </span>
                 </span>
-              </span>
-            )
-          }
-          onPick={handlePick}
-          placeholder="Nombre o RUC/DNI del cliente..."
-          emptyText="No se encontró. Usa la lupa para crear uno nuevo."
-          openOnFocus
-          disabled={disabled}
-          invalid={Boolean(error)}
-        />
-        <IconButton
-          label="Buscar cliente"
-          className="shrink-0"
-          disabled={disabled}
-          onClick={() => onModalOpenChange(true)}
-          icon={<Search />}
-        />
-        {/* Atajo directo para registrar un cliente sin pasar por el buscador. */}
-        {canCreateClient && (
+              ) : (
+                <span className="flex flex-col">
+                  <span className="font-medium">{o.client.business_name}</span>
+                  <span className="text-muted-foreground text-xs">
+                    {o.client.document_number ?? 'Sin documento'}
+                  </span>
+                </span>
+              )
+            }
+            onPick={handlePick}
+            placeholder="Nombre o RUC/DNI del cliente..."
+            emptyText="No se encontró. Usa la lupa para crear uno nuevo."
+            openOnFocus
+            disabled={disabled}
+            invalid={Boolean(error)}
+          />
           <IconButton
-            label="Nuevo cliente"
+            label="Buscar cliente"
             className="shrink-0"
             disabled={disabled}
-            onClick={() => setQuickCreateOpen(true)}
-            icon={<UserPlus />}
+            onClick={() => onModalOpenChange(true)}
+            icon={<Search />}
           />
-        )}
-        {trailing}
+          {/* Atajo directo para registrar un cliente sin pasar por el buscador. */}
+          {canCreateClient && (
+            <IconButton
+              label="Nuevo cliente"
+              className="shrink-0"
+              disabled={disabled}
+              onClick={() => setQuickCreateOpen(true)}
+              icon={<UserPlus />}
+            />
+          )}
+          {trailing}
+        </div>
       </div>
-      {client?.document && (
-        <span className="text-muted-foreground text-xs">Documento: {client.document}</span>
+
+      {/* Error de la búsqueda por documento (no existe, dígitos incompletos...). */}
+      {documentLookup.error && (
+        <p className="text-destructive flex items-center gap-1.5 text-xs font-medium">
+          <AlertCircle className="size-3.5 shrink-0" />
+          {documentLookup.error}
+        </p>
       )}
       <FieldError message={error} />
 
