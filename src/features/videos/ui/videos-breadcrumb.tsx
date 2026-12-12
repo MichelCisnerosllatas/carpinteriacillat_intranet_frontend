@@ -1,0 +1,30 @@
+import Link from 'next/link'
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/shared/ui/breadcrumb'
+import { BackButton } from '@/shared/ui/back-button'
+
+interface VideosBreadcrumbProps {
+  currentPage: string
+  showHeader?: boolean
+}
+
+export function VideosBreadcrumb({ currentPage, showHeader = true }: VideosBreadcrumbProps) {
+  return (
+    <div className="flex flex-col gap-4">
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem><BreadcrumbLink asChild><Link href="/">Inicio</Link></BreadcrumbLink></BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem><BreadcrumbLink asChild><Link href="/videos">Banco de videos</Link></BreadcrumbLink></BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem><BreadcrumbPage>{currentPage}</BreadcrumbPage></BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+      {showHeader && (
+        <div className="flex items-center gap-3">
+          <BackButton fallbackHref="/videos" label="Volver al banco de videos" />
+          <h2 className="text-xl font-semibold tracking-tight">{currentPage}</h2>
+        </div>
+      )}
+    </div>
+  )
+}

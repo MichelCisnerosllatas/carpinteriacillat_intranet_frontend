@@ -50,9 +50,19 @@ const PER_PAGE_STANDALONE = 24
 export function SectionImagesTable({ idSection, canDelete = true, canAdd = false, canReorder = false }: SectionImagesTableProps = {}) {
   const router = useRouter()
   const {
-    items, meta, filters, hasLoaded, isInitialLoading, isFetching, isError, message,
+    items: storeItems, meta, filters, loadedFilters, hasLoaded, isInitialLoading, isFetching, isError, message,
     load, reset, setCurrentItem,
   } = useSectionImageListStore()
+
+  // El store es compartido con el hero de Servicios, el carrusel y `/section-images`: embebida en
+  // una sección, la tabla usa SOLO las fotos de esa sección (antes se agrupaba todo lo que hubiera
+  // en memoria y debajo de las fotos del banner aparecían los servicios del hero).
+  const items = useMemo(
+    () => (idSection != null ? storeItems.filter((i) => i.idSection === idSection) : storeItems),
+    [storeItems, idSection]
+  )
+  // Embebida: lo que hay en el store todavía no es de esta sección (se está cargando)
+  const isOtherSectionLoaded = idSection != null && loadedFilters?.id_section !== idSection
   const { toggleState, deleteItem, bulkToggleState, bulkDeleteItems } = useSectionImageDeleteStore()
   const { isSubmitting: isReordering, confirm: confirmReorder } = useSectionImageReorderStore()
   const perPage = idSection != null ? PER_PAGE_EMBEDDED : PER_PAGE_STANDALONE
@@ -369,6 +379,13 @@ export function SectionImagesTable({ idSection, canDelete = true, canAdd = false
           void load({ id_section: idSection ?? undefined, per_page: perPage })
         }}
       />
+    )
+  }
+
+  // Mientras llega la respuesta de ESTA sección no se muestran las fotos de la anterior
+  if (isOtherSectionLoaded) {
+    return (
+      <CircleProgressIndicatorPage/>
     )
   }
 

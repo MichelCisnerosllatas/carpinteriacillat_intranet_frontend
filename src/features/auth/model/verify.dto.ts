@@ -84,7 +84,7 @@ export type SessionCompanyDTO = {
   business_name: string             // razón social
   trade_name: string | null         // nombre comercial
   tax_id: string | null             // RUC
-  logo_url: string | null           // URL lista para <img>
+  logo_url: string | null           // ruta relativa del storage → pasar por buildImageUrl()
 }
 
 // Filtro de sucursales: qué datos puede VER (ventas, proformas, dashboard, reportes)

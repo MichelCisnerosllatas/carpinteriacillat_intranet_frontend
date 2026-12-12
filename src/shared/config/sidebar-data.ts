@@ -3,6 +3,7 @@ import {
   Bot,
   BriefcaseBusiness,
   ChartColumn,
+  Clapperboard,
   Handshake,
   Inbox,
   Lightbulb,
@@ -11,6 +12,7 @@ import {
   Building2,
   CreditCard,
   FileChartColumn,
+  FileCog,
   FileCheck,
   FileStack,
   KeyRound,
@@ -19,7 +21,6 @@ import {
   FileText,
   FileType,
   Folder,
-  FolderOpen,
   Hammer,
   HandCoins,
   HardDrive,
@@ -170,76 +171,99 @@ export const sidebarData: SidebarData = {
       title: 'Dashboard',
       items: DASHBOARD_ACCORDIONS,
     },
+    // ── Mismo orden, grupos y nombres que config/permissions.php del backend ──────────────
+    // Cada título es ÚNICO en todo el menú: así el buscador (Ctrl+K) no muestra opciones repetidas.
     {
-      title: 'General',
+      title: 'Reportes',
       items: [
         {
-          // Reportes: una página por reporte (sin tabs de navegación). Para ver un hijo hace falta
-          // `reports.view` (permiso del acordeón) Y el permiso del reporte (permiso del hijo).
-          // route-permissions.ts exige los dos también al entrar directo por URL.
+          // Una página por reporte. Para ver un hijo hace falta `reports.view` (permiso del acordeón)
+          // Y el permiso del reporte (permiso del hijo). route-permissions.ts exige los dos también
+          // al entrar directo por URL.
           title: 'Reportes',
           icon: FileChartColumn,
           permission: 'reports.view',
           items: [
-            { title: 'Ventas',                url: '/reports/ventas',     permission: 'report_sales_register.view', icon: Receipt },
-            { title: 'Clientes',              url: '/reports/clientes',   permission: 'report_sales_by_client.view', icon: Users2 },
-            { title: 'Productos y servicios', url: '/reports/productos',  permission: 'report_sales_by_product.view', icon: Package },
-            // "Pagos y cobranzas" = dos páginas independientes (el sidebar solo tiene 2 niveles, por eso
-            // van seguidas; el breadcrumb muestra el grupo). Cada una pide el permiso de SU reporte.
-            { title: 'Pagos recibidos',       url: '/reports/pagos',      permission: 'report_payments.view', icon: Wallet },
-            { title: 'Cuentas por cobrar',    url: '/reports/cuentas-por-cobrar', permission: 'report_receivables.view', icon: HandCoins },
-            { title: 'Proformas',             url: '/reports/proformas',  permission: 'report_proformas.view', icon: FileStack },
-            { title: 'Mensajes',              url: '/reports/mensajes',   permission: 'report_contact_messages.view', icon: MessagesSquare },
-            { title: 'Vendedores',            url: '/reports/vendedores', permission: 'report_sales_by_seller.view', icon: UserRound },
+            { title: 'Reporte de ventas',             url: '/reports/ventas',             permission: 'report_sales_register.view', icon: Receipt },
+            { title: 'Reporte de clientes',           url: '/reports/clientes',           permission: 'report_sales_by_client.view', icon: Users2 },
+            { title: 'Reporte de productos',          url: '/reports/productos',          permission: 'report_sales_by_product.view', icon: Package },
+            { title: 'Reporte de pagos',              url: '/reports/pagos',              permission: 'report_payments.view', icon: Wallet },
+            { title: 'Reporte de cuentas por cobrar', url: '/reports/cuentas-por-cobrar', permission: 'report_receivables.view', icon: HandCoins },
+            { title: 'Reporte de proformas',          url: '/reports/proformas',          permission: 'report_proformas.view', icon: FileStack },
+            { title: 'Reporte de mensajes',           url: '/reports/mensajes',           permission: 'report_contact_messages.view', icon: MessagesSquare },
+            { title: 'Reporte de vendedores',         url: '/reports/vendedores',         permission: 'report_sales_by_seller.view', icon: UserRound },
           ],
         },
       ],
     },
     {
-      title: 'Tipos',
+      title: 'Ventas',
       items: [
-        {
-          title: 'Catálogo de Tipos',
-          icon: FolderOpen,
-          items: [
-            { title: 'Colores',      url: '/typecolors', permission: 'type_colors.view', icon: Palette },
-            { title: 'Documentos',   url: '/typedocs', permission: 'type_docs.view', icon: FileText },
-            
-            { title: 'Maderas',      url: '/typewoods', permission: 'type_woods.view', icon: Layers },
-            { title: 'Tipografías',  url: '/typefonts', permission: 'type_fonts.view', icon: Type },
-          ],
-        },
+        { title: 'Ventas',                  url: '/sales', permission: 'sales.view', icon: Receipt },
+        { title: 'Clientes',                url: '/clients', permission: 'clients.view', icon: Users2 },
+        { title: 'Productos y Servicios',   url: '/products-services', permission: 'products_services.view', icon: Package },
+        { title: 'Tipos de Comprobante',    url: '/sale-document-types', permission: 'sale_document_types.view', icon: FileType },
+        { title: 'Configurar metas',        url: '/sale-goals', permission: 'sale_goals.view', icon: Target },
+        { title: 'Configuración de Ventas', url: '/sale-settings', permission: 'sale_settings.view', icon: Settings2 },
       ],
     },
     {
+      title: 'Proformas',
+      items: [
+        { title: 'Proformas',         url: '/proformas', permission: 'proformas.view', icon: FileStack },
+        { title: 'Plantillas',        url: '/proforma-templates', permission: 'proforma_templates.view', icon: FileText },
+        { title: 'Tipos de Proforma', url: '/proforma-types', permission: 'proforma_types.view', icon: FileType },
+        // Fuentes de letra de las plantillas PDF.
+        { title: 'Tipografías',       url: '/typefonts', permission: 'type_fonts.view', icon: Type },
+      ],
+    },
+    {
+      // Catálogo interno de muebles (base de los productos y servicios).
+      title: 'Catálogo de muebles',
+      items: [
+        { title: 'Muebles',           url: '/furnitures', permission: 'furnitures.view', icon: Sofa },
+        { title: 'Categorías',        url: '/categories', permission: 'categories.view', icon: Tag },
+        { title: 'Maderas',           url: '/typewoods', permission: 'type_woods.view', icon: Layers },
+        { title: 'Colores',           url: '/typecolors', permission: 'type_colors.view', icon: Palette },
+        { title: 'Banco de imágenes', url: '/images', permission: 'images.view', icon: ImageIcon },
+        { title: 'Banco de videos',   url: '/videos', permission: 'videos.view', icon: Clapperboard },
+      ],
+    },
+    {
+      // Lo que escriben los clientes y visitantes (no es diseño de la web).
+      title: 'Atención al cliente',
+      items: [
+        { title: 'Mensajes de Contacto',       url: '/contact-messages', permission: 'contact_messages.view', icon: MessagesSquare },
+        { title: 'Conversaciones del chatbot', url: '/chatbot/conversations', permission: 'chatbot_conversations.view', icon: Bot },
+        { title: 'Visitantes del chatbot',     url: '/chatbot/visitors', permission: 'chatbot_visitors.view', icon: UserRound },
+        { title: 'Testimonios',                url: '/testimony', permission: 'testimonies.view', icon: Quote },
+      ],
+    },
+    {
+      // Solo el diseño y el contenido de la web pública.
       title: 'Sitio Web',
       items: [
-        { title: 'Navegaciones',       url: '/navigations', permission: 'navigations.view', icon: Navigation2 },
-        { title: 'Footer del Sitio',   url: '/footer', permission: 'footer.view', icon: PanelBottom },
-        { title: 'Alertas del sitio',  url: '/web-alerts', permission: 'web_alerts.view', icon: Megaphone },
-        { title: 'Mensajes de Contacto', url: '/contact-messages', permission: 'contact_messages.view', icon: MessagesSquare },
+        { title: 'Navegaciones',      url: '/navigations', permission: 'navigations.view', icon: Navigation2 },
+        { title: 'Footer del Sitio',  url: '/footer', permission: 'footer.view', icon: PanelBottom },
+        { title: 'Alertas del sitio', url: '/web-alerts', permission: 'web_alerts.view', icon: Megaphone },
         {
-          title: 'Secciones',
-          icon: Sofa,
+          title: 'Secciones de la web',
+          icon: Rows3,
           items: [
-            { title: 'Secciones', url: '/sections', permission: 'sections.view', icon: Rows3 },
-            { title: 'Sec. Imágenes',   url: '/section-images', permission: 'section_images.view', icon: ImageIcon },
+            { title: 'Secciones',          url: '/sections', permission: 'sections.view', icon: Rows3 },
+            { title: 'Sec. Imágenes',      url: '/section-images', permission: 'section_images.view', icon: ImageIcon },
             { title: 'Botones de Sección', url: '/section-buttons', permission: 'section_buttons.view', icon: MousePointerClick },
             { title: 'Items de Sección',   url: '/section-items', permission: 'section_items.view', icon: LayoutList },
-            { title: 'Testimonios',        url: '/testimony', permission: 'testimonies.view', icon: Quote },
-            { title: 'Tipos de Sección',    url: '/typesections', permission: 'type_sections.view', icon: LayoutGrid },
+            { title: 'Tipos de Sección',   url: '/typesections', permission: 'type_sections.view', icon: LayoutGrid },
           ],
         },
         {
-          // ChatBot del sitio público: DISEÑO (Configuración, Opciones de inicio) separado de la
-          // DATA que generan los clientes (Conversaciones, Visitantes).
+          // Diseño del chatbot. Sus conversaciones y visitantes están en "Atención al cliente".
           title: 'ChatBot',
           icon: Bot,
           items: [
-            { title: 'Configuración',      url: '/chatbot/settings', permission: 'chatbot_settings.view', icon: Settings2 },
-            { title: 'Opciones de inicio', url: '/chatbot/options', permission: 'chatbot_options.view', icon: ListOrdered },
-            { title: 'Conversaciones',     url: '/chatbot/conversations', permission: 'chatbot_conversations.view', icon: MessagesSquare },
-            { title: 'Visitantes',         url: '/chatbot/visitors', permission: 'chatbot_visitors.view', icon: UserRound },
+            { title: 'Configuración del chatbot', url: '/chatbot/settings', permission: 'chatbot_settings.view', icon: Settings2 },
+            { title: 'Opciones de inicio',        url: '/chatbot/options', permission: 'chatbot_options.view', icon: ListOrdered },
           ],
         },
         {
@@ -253,95 +277,43 @@ export const sidebarData: SidebarData = {
       ],
     },
     {
-      title: 'Gestión Documentaria',
+      title: 'Empresa',
       items: [
-        {
-          // Catálogo de la web. Clientes y Productos y Servicios están en el grupo "Ventas".
-          title: 'Catálogo',
-          icon: Sofa,
-          items: [
-            { title: 'Muebles',               url: '/furnitures', permission: 'furnitures.view', icon: Sofa },
-            { title: 'Categorías',            url: '/categories', permission: 'categories.view', icon: Tag },
-            { title: 'Imágenes',              url: '/images', permission: 'images.view', icon: ImageIcon },
-          ],
-        },
-        {
-          title: 'Proformas',
-          icon: FileStack,
-          items: [
-            { title: 'Proformas',           url: '/proformas', permission: 'proformas.view', icon: FileStack },
-            { title: 'Plantillas',          url: '/proforma-templates', permission: 'proforma_templates.view', icon: FileText },
-            { title: 'Tipos de Proforma',   url: '/proforma-types', permission: 'proforma_types.view', icon: FileType },
-          ],
-        },
-        {
-          title: 'Datos de la Empresa',
-          icon: Building2,
-          items: [
-            { title: 'Configuración',    url: '/company-settings', permission: 'company_settings.view', icon: Settings2 },
-            { title: 'Sucursales',       url: '/company-branches', permission: 'company_branches.view', icon: Building2 },
-            { title: 'Cuentas Bancarias', url: '/company-bank-accounts', permission: 'company_bank_accounts.view', icon: CreditCard },
-            { title: 'Firmas',           url: '/company-signatures', permission: 'company_signatures.view', icon: PenTool },
-            { title: 'Contactos',        url: '/company-contacts', permission: 'company_contacts.view', icon: Phone },
-            { title: 'Redes Sociales',   url: '/company-social-networks', permission: 'company_social_networks.view', icon: Share2 },
-          ],
-        },
+        { title: 'Datos generales',    url: '/company-settings', permission: 'company_settings.view', icon: Building2 },
+        { title: 'Sucursales',         url: '/company-branches', permission: 'company_branches.view', icon: Building2 },
+        { title: 'Cuentas Bancarias',  url: '/company-bank-accounts', permission: 'company_bank_accounts.view', icon: CreditCard },
+        { title: 'Firmas',             url: '/company-signatures', permission: 'company_signatures.view', icon: PenTool },
+        { title: 'Contactos',          url: '/company-contacts', permission: 'company_contacts.view', icon: Phone },
+        { title: 'Redes Sociales',     url: '/company-social-networks', permission: 'company_social_networks.view', icon: Share2 },
+        // DNI, RUC...: los usan clientes, personas y usuarios.
+        { title: 'Tipos de documento', url: '/typedocs', permission: 'type_docs.view', icon: FileText },
       ],
     },
     {
-      title: 'Ventas',
-      items: [
-        { title: 'Ventas',                  url: '/sales', permission: 'sales.view', icon: Receipt },
-        { title: 'Clientes',                url: '/clients', permission: 'clients.view', icon: Users2 },
-        { title: 'Productos y Servicios',   url: '/products-services', permission: 'products_services.view', icon: Package },
-        { title: 'Tipos de Comprobante',   url: '/sale-document-types', permission: 'sale_document_types.view', icon: FileType },
-        { title: 'Metas de venta',          url: '/sale-goals', permission: 'sale_goals.view', icon: Target },
-        { title: 'Configuración de Ventas', url: '/sale-settings', permission: 'sale_settings.view', icon: Settings2 },
-      ],
-    },
-    {
-      title: 'Administracion',
+      title: 'Administración',
       items: [
         {
-          title: 'Gestion Usuario',
+          title: 'Gestión de Usuarios',
           icon: ShieldCheck,
           items: [
-            { title: 'Usuarios',     url: '/users', permission: 'users.view', icon: UserCog },
-            { title: 'Roles',        url: '/roles', permission: 'roles.view', icon: ShieldCheck },
-            { title: 'Dispositivos', url: '/user-devices', permission: 'user_devices.view', icon: Smartphone },
+            { title: 'Usuarios',       url: '/users', permission: 'users.view', icon: UserCog },
+            { title: 'Roles',          url: '/roles', permission: 'roles.view', icon: ShieldCheck },
+            { title: 'Dispositivos',   url: '/user-devices', permission: 'user_devices.view', icon: Smartphone },
             { title: 'Accesos Google', url: '/google-access-requests', permission: 'google_access.view', icon: ShieldCheck },
-            // Antes estaba en Dashboard (/dashboard/staff-access); ahora es una página administrativa.
-            // Conserva su permiso dashboard_staff.view y sus widgets dashboard_staff.*.
+            // Estadísticas de inicios de sesión: conserva su permiso dashboard_staff.view y sus widgets.
             { title: 'Accesos del personal', url: '/administration/staff-access', permission: 'dashboard_staff.view', icon: KeyRound },
           ],
         },
         {
-          title: 'Servidor',
+          title: 'Archivos del servidor',
           icon: HardDrive,
           items: [
-            { title: 'Imágenes',  url: '/images/storage', permission: 'storage_images.view', icon: ImageIcon },
-            { title: 'Carpetas',  url: '/storage/folders', permission: 'storage_folders.view', icon: Folder },
+            { title: 'Explorador de imágenes', url: '/images/storage', permission: 'storage_images.view', icon: ImageIcon },
+            { title: 'Carpetas y archivos',    url: '/storage/folders', permission: 'storage_folders.view', icon: Folder },
+            // Límites de subida de videos e imágenes (y los del servidor, solo lectura).
+            { title: 'Configuración de archivos', url: '/media-settings', permission: 'media_settings.view', icon: FileCog },
           ],
         },
-        // {
-        //   title: 'Auth',
-        //   icon: ShieldCheck,
-        //   items: [
-        //     { title: 'Sign In', url: '/sign-in' },
-        //     { title: 'Sign Up', url: '/sign-up' },
-        //   ],
-        // },
-        // {
-        //   title: 'Errors',
-        //   icon: Bug,
-        //   items: [
-        //     { title: 'Unauthorized',          url: '/errors/401', icon: Lock },
-        //     { title: 'Forbidden',             url: '/errors/403', icon: UserX },
-        //     { title: 'Not Found',             url: '/errors/404', icon: FileX },
-        //     { title: 'Internal Server Error', url: '/errors/500', icon: ServerOff },
-        //     { title: 'Maintenance',           url: '/errors/503', icon: Construction },
-        //   ],
-        // },
       ],
     },
     {

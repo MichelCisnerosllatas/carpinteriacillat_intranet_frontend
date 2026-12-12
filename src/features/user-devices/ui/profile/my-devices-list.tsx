@@ -30,7 +30,7 @@ function deviceSubline(device: UserDevice): string {
 }
 
 export function MyDevicesList() {
-  const { devices, hasLoaded, isLoading, isError, message, isRevoking, load, revoke } = useMyDevicesStore()
+  const { devices, hasLoaded, isLoading, isError, message, isRevoking, load, revoke, logoutOthers } = useMyDevicesStore()
 
   useEffect(() => { void load() }, [])
 
@@ -79,6 +79,22 @@ export function MyDevicesList() {
     else toastError('Error', 'No se pudo cerrar la sesión. Intenta nuevamente.')
   }
 
+  // Cierra todas las sesiones menos la de este navegador (sigues conectado aquí).
+  const handleLogoutOthers = async () => {
+    const confirmed = await swalConfirm({
+      title: '¿Cerrar las demás sesiones?',
+      text: 'Se cerrarán todas tus sesiones en otros celulares y navegadores. Esta sesión seguirá abierta.',
+      confirmText: 'Sí, cerrar las demás',
+      cancelText: 'Cancelar',
+      danger: true,
+    })
+    if (!confirmed) return
+
+    const ok = await logoutOthers()
+    if (ok) toastSuccess('Listo', 'Se cerraron tus demás sesiones.')
+    else toastError('Error', 'No se pudieron cerrar las demás sesiones. Intenta nuevamente.')
+  }
+
   const active   = devices.filter((d) => d.isActive)
   const inactive = devices.filter((d) => !d.isActive)
 
@@ -86,10 +102,23 @@ export function MyDevicesList() {
     <div className="flex flex-col gap-6">
       {active.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h3 className="text-sm font-semibold text-foreground">
-            Sesiones activas
-            <Badge variant="outline" className="ml-2 text-xs">{active.length}</Badge>
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-foreground">
+              Sesiones activas
+              <Badge variant="outline" className="ml-2 text-xs">{active.length}</Badge>
+            </h3>
+            {/* Solo tiene sentido si hay más de una sesión abierta */}
+            {active.length > 1 && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => void handleLogoutOthers()}
+              >
+                Cerrar las demás sesiones
+              </Button>
+            )}
+          </div>
           <div className="flex flex-col gap-2">
             {active.map((device) => (
               <div

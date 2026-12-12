@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { type ColumnDef } from '@tanstack/react-table'
-import { ImageOff, Images, SplitSquareHorizontal } from 'lucide-react'
+import { ImageOff, Images, SplitSquareHorizontal, Clapperboard } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 import { Checkbox } from '@/shared/ui/checkbox'
@@ -114,6 +114,9 @@ export const webWorksColumns: ColumnDef<WebWork>[] = [
         <span className="flex items-center gap-1" title="Fotos de galería"><Images className="size-3.5" />{row.original.imagesCount}</span>
         {row.original.typeworkKey === RESTORATION_KEY && (
           <span className="flex items-center gap-1" title="Pares Antes/Después"><SplitSquareHorizontal className="size-3.5" />{row.original.pairsCount} par(es)</span>
+        )}
+        {row.original.videosCount > 0 && (
+          <span className="flex items-center gap-1" title="Videos"><Clapperboard className="size-3.5" />{row.original.videosCount} video(s)</span>
         )}
       </div>
     ),

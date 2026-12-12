@@ -4,18 +4,18 @@ import { ModuleDownloadIndicator } from '@/widgets/header/module-download-indica
 import { ImagesGrid } from '@/features/images/ui/list/images-grid'
 import { ImagesHeaderActions } from '@/features/images/ui/list/images-header-actions'
 
-export const metadata: Metadata = { title: 'Imágenes' }
+export const metadata: Metadata = { title: 'Banco de imágenes' }
 
 export default function ImagesPage() {
   return (
     <>
-      <Header fixed title="Gestión de Imágenes">
+      <Header fixed title="Banco de imágenes">
         <ModuleDownloadIndicator route="/images" />
       </Header>
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Imágenes</h2>
+            <h2 className="text-2xl font-bold tracking-tight">Banco de imágenes</h2>
             <p className="text-muted-foreground">Gestiona las imágenes registradas en el sistema</p>
           </div>
           <ImagesHeaderActions />

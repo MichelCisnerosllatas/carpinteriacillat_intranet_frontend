@@ -18,6 +18,9 @@ const ABSOLUTE_URL_RE = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i
  * Por eso primero se detecta si `path` YA es absoluta (empieza con un esquema tipo
  * "http://", "https://" o protocolo-relativo "//") y, de ser así, se devuelve tal cual, sin
  * tocarla. Solo se antepone `IMAGE_BASE_URL` cuando de verdad es una ruta relativa.
+ *
+ * `IMAGE_BASE_URL` ya termina en "/storage/", así que si la ruta llega con ese prefijo
+ * ("storage/images/x.jpg" o "/storage/...") se quita para no duplicarlo.
  */
 export const buildImageUrl = (path?: string | null): string | null => {
   if (!path) return null
@@ -27,5 +30,6 @@ export const buildImageUrl = (path?: string | null): string | null => {
 
   if (ABSOLUTE_URL_RE.test(trimmed)) return trimmed
 
-  return `${IMAGE_BASE_URL.replace(/\/$/, '')}/${trimmed.replace(/^\//, '')}`
+  const relative = trimmed.replace(/^\/+/, '').replace(/^storage\//i, '')
+  return `${IMAGE_BASE_URL.replace(/\/$/, '')}/${relative}`
 }

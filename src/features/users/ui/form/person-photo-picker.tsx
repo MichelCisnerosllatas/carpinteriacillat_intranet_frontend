@@ -11,9 +11,12 @@ import { getImageUrl } from '@/features/images/lib/image-url'
 const MAX_SIZE_MB = 5
 
 interface PersonPhotoPickerProps {
-  /** URL absoluta/relativa ya resuelta de la foto actual (o null si no tiene). */
+  /**
+   * Valor crudo de la foto (ruta relativa del storage, o URL externa) o null si no tiene.
+   * Se resuelve con `getImageUrl` solo para mostrarla.
+   */
   value: string | null
-  onChange: (url: string | null) => void
+  onChange: (path: string | null) => void
   /** Usado para las iniciales del fallback y el alt de la imagen. */
   name: string
   disabled?: boolean
@@ -22,14 +25,15 @@ interface PersonPhotoPickerProps {
 /**
  * Selector de foto de persona: avatar grande que, al hacer clic, abre directamente el selector
  * de archivos del sistema (sin pasar por la galería del módulo de imágenes) y sube la foto de
- * inmediato. Entrega la URL ya resuelta — `persons.person_photo_url` es una columna de texto
- * simple, sin relación con la tabla `images`.
+ * inmediato. Entrega la ruta relativa (`image_patch`) — `persons.person_photo_url` es una columna
+ * de texto simple, sin relación con la tabla `images`; cada front le antepone su base de storage.
  */
 export function PersonPhotoPicker({ value, onChange, name, disabled = false }: PersonPhotoPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [isUploading, setIsUploading] = useState(false)
 
   const displayName = name.trim() || 'Usuario'
+  const previewSrc = value ? getImageUrl(value) : ''
 
   const handleFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
@@ -51,7 +55,7 @@ export function PersonPhotoPicker({ value, onChange, name, disabled = false }: P
         image_alt: baseName,
       })
       if (res.success && res.data) {
-        onChange(getImageUrl(res.data.image_patch))
+        onChange(res.data.image_patch || null)
       } else {
         toastError('Error al subir la foto', res.message)
       }
@@ -77,7 +81,7 @@ export function PersonPhotoPicker({ value, onChange, name, disabled = false }: P
           className="group relative block rounded-full outline-none disabled:cursor-not-allowed"
         >
           <Avatar className="size-24 border-2 border-border shadow-sm transition-opacity group-hover:opacity-75 sm:size-28">
-            <AvatarImage src={value ?? undefined} alt={displayName} className="object-cover" />
+            <AvatarImage src={previewSrc || undefined} alt={displayName} className="object-cover" />
             <AvatarFallback className="text-xl font-semibold">{getInitials(displayName)}</AvatarFallback>
           </Avatar>
 

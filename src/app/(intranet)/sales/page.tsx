@@ -21,7 +21,7 @@ export default function SalesPage() {
           {/* Solo si tiene permiso de crear ventas (ver ROLES_Y_PERMISOS.md) */}
           <Can permission="sales.create">
             <Button asChild className="space-x-1">
-              <Link href="/sales/create">
+              <Link href="/sales/create?new=1">
                 <ReceiptText size={18} />
                 <span>Nueva Venta</span>
               </Link>

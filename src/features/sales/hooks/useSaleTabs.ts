@@ -1,11 +1,15 @@
 // src/features/sales/hooks/useSaleTabs.ts
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 import { swalConfirm } from '@/shared/lib/swal'
 import { toastInfo, toastWarning } from '@/shared/lib/toast'
 import { useAuthStore } from '@/features/auth/stores/auth.store'
 import { SaleTabsStorage } from '../storage/sale-tabs.storage'
+import { SaleTabsNoticeStorage } from '../storage/sale-tabs-notice.storage'
+// Directo (no por el index de lib/sale-tabs): usa SweetAlert, solo navegador.
+import { confirmPendingSales } from '../lib/sale-tabs/confirm-pending-sales'
 import { useSalePosStore } from '../stores/useSalePosStore'
 import { useSaleTabsStore } from '../stores/useSaleTabsStore'
 import {
@@ -23,6 +27,8 @@ type Options = {
   enabled: boolean
   /** true si se entró con `?proforma=` ("Convertir en venta"): la proforma va a una pestaña nueva. */
   openForProforma: boolean
+  /** true si se entró con `?new=1` (botón "Nueva venta" del listado): arranca en una pestaña vacía. */
+  startNew: boolean
 }
 
 /**
@@ -32,16 +38,17 @@ type Options = {
  * IMPORTANTE: llamar DESPUÉS de `useSalePos` en el componente. Así su efecto de arranque corre
  * después del `reset()` de useSalePos y no se pisa la venta restaurada.
  */
-export function useSaleTabs({ enabled, openForProforma }: Options) {
+export function useSaleTabs({ enabled, openForProforma, startNew }: Options) {
+  const router = useRouter()
   const userId = useAuthStore((state) => state.session?.user.id ?? null)
   const hydrated = useSaleTabsStore((state) => state.hydrated && state.userId === userId)
-  // Aviso "Tienes N ventas sin terminar" (vacío = no hay o ya se cerró). Vive en el store.
-  const pendingNames = useSaleTabsStore((state) => state.pendingNames)
+  // true mientras el modal "Tienes N ventas sin terminar" espera respuesta.
+  const noticeOpenRef = useRef(false)
 
   // Arranque: lee lo guardado del usuario y lo pone en pantalla.
   //  1) descarta las pestañas abandonadas (más de 7 días sin cambios)
   //  2) las ventas de otro día pasan a fecha de hoy
-  //  3) restaura y avisa si quedaron ventas sin terminar
+  //  3) restaura y, si quedaron ventas sin terminar, pregunta qué hacer (modal, 1 vez por sesión)
   useEffect(() => {
     if (!enabled || !userId) return
 
@@ -49,11 +56,10 @@ export function useSaleTabs({ enabled, openForProforma }: Options) {
     const notExpired = saved ? dropExpiredTabs(saved) : null
     const refreshed = notExpired?.data ? refreshOldIssueDates(notExpired.data) : null
 
-    // Ventas con datos (cliente, productos u observación) → aviso arriba del formulario.
-    const namesWithData = (refreshed?.data.tabs ?? [])
+    // Ventas con datos (cliente, productos u observación) → se listan en el modal.
+    const pendingSales = (refreshed?.data.tabs ?? [])
       .filter((tab) => hasDraftContent(tab.draft))
-      .map((tab) => getTabTitle(tab.draft))
-    useSaleTabsStore.getState().setPendingNames(namesWithData)
+      .map((tab) => ({ title: getTabTitle(tab.draft), itemsCount: tab.draft.lines.length }))
 
     // Si se viene a convertir una proforma, lo que ya haya cargado en pantalla (o lo que cargue
     // en un momento) debe ir a una pestaña NUEVA, sin pisar a los clientes en cola.
@@ -61,7 +67,34 @@ export function useSaleTabs({ enabled, openForProforma }: Options) {
 
     const store = useSaleTabsStore.getState()
     store.hydrate(userId, refreshed?.data ?? null)
-    if (incoming) store.openNewTab(incoming, { ignoreLimit: true })
+
+    // ¿Primera vez que entra en esta sesión del navegador? Se marca aunque no haya pendientes:
+    // las ventas que deje a medias DURANTE la sesión ya las conoce (las ve en las pestañas).
+    const firstVisit = !SaleTabsNoticeStorage.wasSeen(userId)
+    SaleTabsNoticeStorage.markSeen(userId)
+
+    if (incoming) {
+      // Convertir proforma: ya se sabe qué quiere hacer, no se pregunta.
+      store.openNewTab(incoming, { ignoreLimit: true })
+    } else if (noticeOpenRef.current) {
+      // El modal ya está abierto esperando respuesta (en desarrollo React corre este efecto dos
+      // veces): no se hace nada más, la elección del usuario decide.
+    } else if (firstVisit && pendingSales.length > 0) {
+      noticeOpenRef.current = true
+      void confirmPendingSales(pendingSales).then((choice) => {
+        noticeOpenRef.current = false
+        const tabsStore = useSaleTabsStore.getState()
+        if (choice === 'new') tabsStore.openBlankTab()
+        if (choice === 'discard') tabsStore.discardAll()
+        // 'continue': se queda todo como se restauró.
+      })
+    } else if (startNew) {
+      // Viene del botón "Nueva venta" (y ya vio el aviso): directo a una pestaña en blanco.
+      store.openBlankTab()
+    }
+
+    // Se quita `?new=1` de la URL: si refresca (F5) no debe volver a saltar a una pestaña vacía.
+    if (startNew) router.replace('/sales/create')
 
     if (notExpired && notExpired.dropped > 0) {
       toastInfo(
@@ -119,29 +152,10 @@ export function useSaleTabs({ enabled, openForProforma }: Options) {
     close(tabId)
   }
 
-  /** Aviso → "Continuar": solo se cierra el aviso. */
-  const dismissPendingNotice = () => useSaleTabsStore.getState().setPendingNames([])
-
-  /** Aviso → "Descartar todas": pregunta y deja una sola venta en blanco. */
-  const discardAllTabs = async () => {
-    const ok = await swalConfirm({
-      title: '¿Descartar todas las ventas sin terminar?',
-      text: 'Se borrarán los clientes y productos de todas las pestañas. No se puede deshacer.',
-      confirmText: 'Sí, descartar',
-      danger: true,
-    })
-    if (!ok) return
-    // discardAll también cierra el aviso (pendingNames = []).
-    useSaleTabsStore.getState().discardAll()
-  }
-
   return {
     hydrated,
     openNewTab,
     selectTabByIndex,
     closeTab,
-    pendingNames,
-    dismissPendingNotice,
-    discardAllTabs,
   }
 }

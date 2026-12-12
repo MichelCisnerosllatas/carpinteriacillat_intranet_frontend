@@ -79,7 +79,7 @@ export function SaleDetailHero({ item, isRefreshing, onRefresh }: SaleDetailHero
           {canCreate && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="outline" size="sm" onClick={() => goTo('/sales/create')}>
+                <Button variant="outline" size="sm" onClick={() => goTo('/sales/create?new=1')}>
                   <FilePlus className="mr-1 size-4" />
                   Nueva
                 </Button>

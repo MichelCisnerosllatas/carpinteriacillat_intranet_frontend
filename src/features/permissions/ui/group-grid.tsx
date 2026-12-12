@@ -13,7 +13,7 @@ type GroupGridProps = {
   editor: PermissionEditor
 }
 
-/** Cuadrícula de cards. Los sub-grupos (ej. "Catálogo de Tipos") ocupan toda la fila. */
+/** Cuadrícula de cards. Los sub-grupos (ej. "Secciones de la web") ocupan toda la fila. */
 export function GroupGrid({ nodes, icon, editor }: GroupGridProps) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">

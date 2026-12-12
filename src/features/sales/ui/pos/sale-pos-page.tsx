@@ -12,7 +12,6 @@ import { useSalePosStore } from '../../stores/useSalePosStore'
 import { useSaleTabsStore } from '../../stores/useSaleTabsStore'
 import { cn } from '@/shared/lib/utils'
 import { SalePosTitleBar } from './tabs/sale-pos-title-bar'
-import { PendingSalesNotice } from './tabs/pending-sales-notice'
 import { CartTable } from './cart-table'
 import { ClientField } from './client-field'
 import { MobileTotalBar } from './mobile-total-bar'
@@ -30,6 +29,8 @@ interface SalePosPageProps {
   id?: string
   /** `/sales/create?proforma={id}` — precarga esa proforma al entrar. */
   proformaId?: number | null
+  /** `/sales/create?new=1` — botón "Nueva venta": arranca en una pestaña vacía. */
+  startNew?: boolean
 }
 
 /**
@@ -38,8 +39,8 @@ interface SalePosPageProps {
  * Derecha: resumen sticky (solo escritorio) con ficha rápida, totales, pago y "Emitir venta".
  * Al emitir: modal de confirmación → toast (con "Ver") + pantalla limpia + tira "Última venta".
  */
-export function SalePosPage({ mode, id, proformaId }: SalePosPageProps) {
-  const showTabs = mode === 'create'
+export function SalePosPage({ mode, id, proformaId, startNew = false }: SalePosPageProps) {
+  const showTabs = mode === 'create';
   // Al emitir una venta nueva se cierra la pestaña de ese cliente.
   const sale = useSalePos({
     mode,
@@ -52,9 +53,17 @@ export function SalePosPage({ mode, id, proformaId }: SalePosPageProps) {
       else if (field === 'details') focusProductSearch()
       else window.scrollTo({ top: 0, behavior: 'smooth' })
     },
-  })
+  });
+
+
   // Pestañas (un cliente por pestaña). Va DESPUÉS de useSalePos: ver comentario en useSaleTabs.
-  const tabs = useSaleTabs({ enabled: showTabs, openForProforma: Boolean(proformaId) })
+  // El aviso "Tienes N ventas sin terminar" es un modal que abre useSaleTabs al entrar.
+  const tabs = useSaleTabs({
+    enabled: showTabs,
+    openForProforma: Boolean(proformaId),
+    startNew,
+  });
+
   const activeTabId = useSaleTabsStore((s) => s.activeTabId)
   const { proforma, currency, addProduct, addFreeLine, clearProforma } = useSalePosStore()
 
@@ -63,8 +72,9 @@ export function SalePosPage({ mode, id, proformaId }: SalePosPageProps) {
   const [clientModalOpen, setClientModalOpen] = useState(false)
   const [productModalOpen, setProductModalOpen] = useState(false)
   const [proformaModalOpen, setProformaModalOpen] = useState(false)
+  
   // Importar una proforma requiere poder ver proformas (ver ROLES_Y_PERMISOS.md)
-  const canViewProformas = useCan('proformas.view')
+  const canViewProformas = useCan('proformas.view');
 
   // "Cliente" = primero el N° de documento (DNI/RUC + Enter). Si está desactivado ("Cliente
   // varios"), el nombre.
@@ -154,15 +164,6 @@ export function SalePosPage({ mode, id, proformaId }: SalePosPageProps) {
         <SalePosTitleBar
           onNewTab={tabs.openNewTab}
           onCloseTab={(tabId) => void tabs.closeTab(tabId)}
-        />
-      )}
-
-      {/* Al entrar: "Tienes N ventas sin terminar" (de una visita anterior). */}
-      {showTabs && tabs.pendingNames.length > 0 && (
-        <PendingSalesNotice
-          names={tabs.pendingNames}
-          onContinue={tabs.dismissPendingNotice}
-          onDiscardAll={() => void tabs.discardAllTabs()}
         />
       )}
 

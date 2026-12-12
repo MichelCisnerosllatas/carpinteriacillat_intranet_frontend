@@ -10,6 +10,7 @@
 
 import { useEffect, useState } from 'react'
 import apiClient from '@/shared/api/apiClient'
+import { buildImageUrl } from '@/shared/lib/images/buildImageUrl'
 
 /** Una foto de galería de un trabajo (solo lo que usa esta carpeta). */
 export type GroupedWebWorkImage = {
@@ -43,6 +44,16 @@ type WebWorkListResponse = {
   data: GroupedWebWork[]
 }
 
+/**
+ * La API manda `url` como ruta relativa del storage: se resuelve aquí para que las fotos
+ * automáticas y el selector reciban una URL cargable (las absolutas se dejan igual).
+ */
+const resolveWorkUrls = (w: GroupedWebWork): GroupedWebWork => ({
+  ...w,
+  cover: w.cover ? { ...w.cover, url: buildImageUrl(w.cover.url) ?? '' } : null,
+  images: (w.images ?? []).map((img) => ({ ...img, url: buildImageUrl(img.url) ?? '' })),
+})
+
 /** Endpoint del listado de trabajos (intranet). */
 const WEB_WORK_LIST_URL = '/v1/intranet/web-work'
 
@@ -69,7 +80,7 @@ export function useWebWorkList(enabled = true, state?: number) {
         })
         .then(({ data }) => {
           if (cancelled) return
-          if (data.success) setWorks(data.data ?? [])
+          if (data.success) setWorks((data.data ?? []).map(resolveWorkUrls))
           else setIsError(true)
         })
         .catch(() => { if (!cancelled) setIsError(true) })

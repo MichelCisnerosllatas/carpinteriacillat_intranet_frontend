@@ -69,6 +69,7 @@ export const mapWebWorkFromApi = (item: WebWorkApiItem): WebWork => {
     stateValue: item.webwork_state,
     imagesCount: item.images_count ?? item.images?.length ?? 0,
     pairsCount: item.pairs_count ?? item.pairs?.length ?? 0,
+    videosCount: item.videos_count ?? item.videos?.length ?? 0,
     testimoniesCount: item.testimonies_count ?? 0,
     ratingAvg: toNumberOrNull(item.rating_avg),
     images: (item.images ?? []).map((img) => ({
@@ -87,6 +88,22 @@ export const mapWebWorkFromApi = (item: WebWorkApiItem): WebWork => {
       visible: p.webworkpair_state === 1,
       before: p.before ? { idImage: p.before.id_image, url: p.before.url, name: p.before.name ?? '' } : null,
       after: p.after ? { idImage: p.after.id_image, url: p.after.url, name: p.after.name ?? '' } : null,
+    })),
+    videos: (item.videos ?? []).map((v) => ({
+      id: v.id_web_work_video,
+      idVideo: v.id_video,
+      name: v.video ? (v.video.video_title?.trim() || v.video.video_name) : `Video #${v.id_video}`,
+      caption: v.webworkvideo_caption,
+      order: v.webworkvideo_order,
+      visible: v.webworkvideo_state === 1,
+      videoActive: v.video ? v.video.video_state === 1 : false,
+      video: v.video ? {
+        source: v.video.video_source,
+        externalId: v.video.video_external_id,
+        url: v.video.video_url,
+        patch: v.video.video_patch,
+        posterUrl: v.video.poster_url,
+      } : null,
     })),
     // Valor crudo (columna propia, hora de Perú): la UI lo formatea con '@/shared/lib/date'.
     createdAt: item.webwork_created_at ?? item.created_at ?? '',

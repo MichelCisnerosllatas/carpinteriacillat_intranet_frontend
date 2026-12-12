@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { videoRefSchema } from '@/features/videos/data/schema'
 
 export const webWorkStatusSchema = z.union([z.literal('visible'), z.literal('hidden')])
 export type WebWorkStatus = z.infer<typeof webWorkStatusSchema>
@@ -30,6 +31,20 @@ export const webWorkPairSchema = z.object({
 })
 export type WebWorkPair = z.infer<typeof webWorkPairSchema>
 
+/** Video del trabajo. `video` = lo necesario para reproducirlo (ver VideoRef en features/videos). */
+export const webWorkVideoSchema = z.object({
+  id: z.number(),
+  idVideo: z.number(),
+  name: z.string(),
+  caption: z.string().nullable(),
+  order: z.number().nullable(),
+  visible: z.boolean(),
+  /** false = el video está inactivo en el banco (no sale en la web aunque esté visible aquí). */
+  videoActive: z.boolean(),
+  video: videoRefSchema.nullable(),
+})
+export type WebWorkVideo = z.infer<typeof webWorkVideoSchema>
+
 /** Trabajo de la galería normalizado para la UI (ver mapWebWorkFromApi en useWebWorkListStore). */
 export const webWorkSchema = z.object({
   id: z.number(),
@@ -59,11 +74,13 @@ export const webWorkSchema = z.object({
   stateValue: z.number(),
   imagesCount: z.number(),
   pairsCount: z.number(),
+  videosCount: z.number(),
   testimoniesCount: z.number(),
   ratingAvg: z.number().nullable(),
   /** Solo vienen en show / include=media; si no, arreglo vacío. */
   images: z.array(webWorkImageSchema),
   pairs: z.array(webWorkPairSchema),
+  videos: z.array(webWorkVideoSchema),
   createdAt: z.string(),
   updatedAt: z.string(),
 })

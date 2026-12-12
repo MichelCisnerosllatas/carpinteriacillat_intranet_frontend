@@ -52,4 +52,10 @@ export const userDevicesService = {
     )
     return data
   },
+
+  // POST /v1/intranet/auth/logout-others → { success, message }
+  logoutOthers: async (): Promise<MyDeviceRevokeResponseDto> => {
+    const { data } = await apiClient.post<MyDeviceRevokeResponseDto>(USER_DEVICES_ENDPOINTS.v1.logoutOthers)
+    return data
+  },
 }

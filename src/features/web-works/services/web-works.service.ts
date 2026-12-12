@@ -1,5 +1,6 @@
 import apiClient from '@/shared/api/apiClient'
 import { WEB_WORKS_ENDPOINTS } from './web-works.endpoint'
+import { resolveWebWorkUrls } from '../lib/resolve-web-work-urls'
 import type {
   WebWorkListRequestDto,
   WebWorkListResponseDto,
@@ -16,7 +17,7 @@ export const webWorksService = {
       Object.entries(param).filter(([, v]) => v !== undefined && v !== null && v !== '')
     )
     const { data } = await apiClient.get<WebWorkListResponseDto>(WEB_WORKS_ENDPOINTS.v1.get, { params })
-    return data
+    return { ...data, data: (data.data ?? []).map(resolveWebWorkUrls) }
   },
 
   /**
@@ -32,12 +33,12 @@ export const webWorksService = {
     const { data } = await apiClient.get<WebWorkListResponseDto>(WEB_WORKS_ENDPOINTS.v1.get, {
       params: { page: 1, per_page: 100 },
     })
-    return data
+    return { ...data, data: (data.data ?? []).map(resolveWebWorkUrls) }
   },
 
   getById: async (id: number): Promise<WebWorkGetByIdResponseDto> => {
     const { data } = await apiClient.get<WebWorkGetByIdResponseDto>(WEB_WORKS_ENDPOINTS.v1.getById(id))
-    return data
+    return data.data ? { ...data, data: resolveWebWorkUrls(data.data) } : data
   },
 
   /** Estilos distintos ya usados en otros trabajos (sugerencias del campo "Estilo"). */
@@ -48,17 +49,17 @@ export const webWorksService = {
 
   post: async (param: WebWorkPostRequestDto): Promise<WebWorkPostResponseDto> => {
     const { data } = await apiClient.post<WebWorkPostResponseDto>(WEB_WORKS_ENDPOINTS.v1.post, param)
-    return data
+    return data.data ? { ...data, data: resolveWebWorkUrls(data.data) } : data
   },
 
   put: async (id: number, param: WebWorkPutRequestDto): Promise<WebWorkPutResponseDto> => {
     const { data } = await apiClient.put<WebWorkPutResponseDto>(WEB_WORKS_ENDPOINTS.v1.put(id), param)
-    return data
+    return data.data ? { ...data, data: resolveWebWorkUrls(data.data) } : data
   },
 
   patch: async (id: number, param: Partial<WebWorkPutRequestDto>): Promise<WebWorkPutResponseDto> => {
     const { data } = await apiClient.patch<WebWorkPutResponseDto>(WEB_WORKS_ENDPOINTS.v1.patch(id), param)
-    return data
+    return data.data ? { ...data, data: resolveWebWorkUrls(data.data) } : data
   },
 
   delete: async (id: number): Promise<boolean> => {

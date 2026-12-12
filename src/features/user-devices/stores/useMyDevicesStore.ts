@@ -15,6 +15,8 @@ type State = {
 type Action = {
   load: (isActive?: 0 | 1) => Promise<boolean>
   revoke: (id: number) => Promise<boolean>
+  /** Cierra todas las sesiones menos la de este navegador y recarga la lista. */
+  logoutOthers: () => Promise<boolean>
   reset: () => void
 }
 
@@ -110,6 +112,19 @@ export const useMyDevicesStore = create<State & Action>((set, get) => ({
       return true
     } catch {
       set({ isRevoking: null })
+      return false
+    }
+  },
+
+  logoutOthers: async () => {
+    try {
+      const response = await userDevicesService.logoutOthers()
+      if (!response.success) return false
+
+      // Después de cerrar, solo debería quedar activa la sesión actual.
+      await get().load()
+      return true
+    } catch {
       return false
     }
   },

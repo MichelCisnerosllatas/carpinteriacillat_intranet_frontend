@@ -7,6 +7,7 @@ import {
   createEmptyTab,
   createInitialTabsData,
   findTabWithClient,
+  hasDraftContent,
   type SaleDraft,
   type SaleTab,
   type SaleTabsData,
@@ -32,8 +33,6 @@ type State = {
   hydrated: boolean
   tabs: SaleTab[]
   activeTabId: string
-  /** Aviso "Tienes N ventas sin terminar": nombres de esas ventas (vacío = sin aviso). */
-  pendingNames: string[]
 }
 
 type Action = {
@@ -48,7 +47,11 @@ type Action = {
   closeActiveTab: () => void
   /** "Descartar todas": borra todas las ventas en curso y deja una "Nueva venta" en blanco. */
   discardAll: () => void
-  setPendingNames: (names: string[]) => void
+  /**
+   * "Empezar venta nueva": deja activa una pestaña en blanco. Si ya hay una vacía la reutiliza
+   * (no se llenan de "Nueva venta" repetidas); si no, abre otra (aunque ya haya 8).
+   */
+  openBlankTab: () => void
   /** ¿Este cliente ya tiene una venta abierta en OTRA pestaña? (null si no). */
   findOtherTabWithClient: (clientId: number) => SaleTab | null
   /** Todas las pestañas con la activa al día (lo que se guarda en localStorage). */
@@ -79,7 +82,6 @@ export const useSaleTabsStore = create<State & Action>((set, get) => ({
   hydrated: false,
   tabs: initial.tabs,
   activeTabId: initial.activeTabId,
-  pendingNames: [],
 
   hydrate: (userId, data) => {
     const next = data ?? createInitialTabsData()
@@ -147,10 +149,18 @@ export const useSaleTabsStore = create<State & Action>((set, get) => ({
     const fresh = createInitialTabsData()
     useSalePosStore.getState().loadDraft(fresh.tabs[0].draft)
     // El guardado automático escribe esto en localStorage (las ventas viejas desaparecen).
-    set({ tabs: fresh.tabs, activeTabId: fresh.activeTabId, pendingNames: [] })
+    set({ tabs: fresh.tabs, activeTabId: fresh.activeTabId })
   },
 
-  setPendingNames: (names) => set({ pendingNames: names }),
+  openBlankTab: () => {
+    // La activa se lee de la mesa (su copia en `tabs` puede estar vieja).
+    if (!hasDraftContent(useSalePosStore.getState().getDraft())) return // ya está en una vacía
+
+    const { tabs, activeTabId } = get()
+    const blank = tabs.find((tab) => tab.id !== activeTabId && !hasDraftContent(tab.draft))
+    if (blank) get().switchTab(blank.id)
+    else get().openNewTab(undefined, { ignoreLimit: true })
+  },
 
   // Las otras pestañas tienen su venta al día en `tabs` (solo la activa vive en la mesa, y esa
   // se excluye), así que basta con buscar ahí.

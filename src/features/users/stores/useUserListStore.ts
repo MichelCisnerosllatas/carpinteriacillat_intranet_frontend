@@ -83,6 +83,7 @@ const mapUserFromApi = (user: UserJoinType): User => {
     documentNumber: user.person?.person_numdoc ?? '-',
 
     photoUrl: user.person?.photo_url ? getImageUrl(user.person.photo_url) : null,
+    photoPath: user.person?.photo_url || null,
 
     status,
     statusLabel: status === 'active' ? 'Activo' : 'Inactivo',

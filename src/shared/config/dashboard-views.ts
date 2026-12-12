@@ -79,19 +79,20 @@ function page(
 export const DASHBOARD_GROUPS: DashboardGroup[] = [
   {
     key: 'commercial',
-    title: 'Comercial',
+    // Nombres ÚNICOS en todo el menú (no chocan con los módulos Ventas, Proformas, Clientes...).
+    title: 'Indicadores comerciales',
     url: '/dashboard/commercial',
     permission: 'dashboard_commercial.view',
     pages: [
       page('commercial', 'sales', 'Resumen de ventas', 'Total vendido, ventas realizadas y evolución del año', 'dashboard_commercial_sales.view'),
-      page('commercial', 'goals', 'Metas de ventas', 'Meta, vendido, faltante y cumplimiento por mes y vendedor', 'dashboard_commercial_goals.view'),
-      page('commercial', 'products', 'Productos y servicios', 'Qué se vende, cuánto y en qué categorías', 'dashboard_commercial_products.view'),
-      page('commercial', 'customers', 'Clientes', 'Compradores distintos, nuevos, recurrentes y principales clientes', 'dashboard_commercial_customers.view'),
+      page('commercial', 'goals', 'Cumplimiento de metas', 'Meta, vendido, faltante y cumplimiento por mes y vendedor', 'dashboard_commercial_goals.view'),
+      page('commercial', 'products', 'Análisis de productos', 'Qué se vende, cuánto y en qué categorías', 'dashboard_commercial_products.view'),
+      page('commercial', 'customers', 'Análisis de clientes', 'Compradores distintos, nuevos, recurrentes y principales clientes', 'dashboard_commercial_customers.view'),
     ],
   },
   {
     key: 'proformas',
-    title: 'Proformas',
+    title: 'Indicadores de proformas',
     url: '/dashboard/proformas',
     permission: 'dashboard_proformas.view',
     pages: [
@@ -102,14 +103,14 @@ export const DASHBOARD_GROUPS: DashboardGroup[] = [
   },
   {
     key: 'customer-service',
-    title: 'Atención al cliente',
+    title: 'Indicadores de atención',
     url: '/dashboard/customer-service',
     // La key se conserva del módulo anterior "Mensajes y opiniones" para no perder asignaciones.
     permission: 'dashboard_messages.view',
     pages: [
       page('customer-service', 'summary', 'Resumen de atención', 'Solicitudes recibidas, pendientes y tasa de atención', 'dashboard_messages_summary.view'),
-      page('customer-service', 'contacts', 'Mensajes de contacto', 'Mensajes del sitio web: recibidos, atendidos y pendientes', 'dashboard_messages_contacts.view'),
-      page('customer-service', 'chatbot', 'Conversaciones del chatbot', 'Conversaciones iniciadas, estados y opciones consultadas', 'dashboard_messages_chatbot.view'),
+      page('customer-service', 'contacts', 'Análisis de mensajes', 'Mensajes del sitio web: recibidos, atendidos y pendientes', 'dashboard_messages_contacts.view'),
+      page('customer-service', 'chatbot', 'Análisis del chatbot', 'Conversaciones iniciadas, estados y opciones consultadas', 'dashboard_messages_chatbot.view'),
       page('customer-service', 'satisfaction', 'Satisfacción del cliente', 'Valoración media, distribución de estrellas y testimonios', 'dashboard_messages_satisfaction.view'),
     ],
   },

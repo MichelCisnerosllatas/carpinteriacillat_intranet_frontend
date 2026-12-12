@@ -5,6 +5,7 @@ import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
+import { buildImageUrl } from '@/shared/lib/images/buildImageUrl'
 import { useAuthStore } from '@/features/auth/stores/auth.store'
 import type { ProfileDto } from '../../model/profile.dto'
 import { Row } from './row'
@@ -34,7 +35,7 @@ export function OrganizationTab({ profile }: { profile: ProfileDto }) {
           <div className="flex items-center gap-3 rounded-lg border p-3">
             {profile.company?.logo_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={profile.company.logo_url} alt="Logo" className="size-10 rounded-md bg-white object-contain" />
+              <img src={buildImageUrl(profile.company.logo_url) ?? undefined} alt="Logo" className="size-10 rounded-md bg-white object-contain" />
             ) : (
               <span className="flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <Building2 className="size-5" />

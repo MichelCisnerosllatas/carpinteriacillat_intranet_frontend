@@ -3,16 +3,23 @@
 import { useEffect, useState } from 'react'
 import { sectionItemsService } from '@/features/section-items/services/sectionitems.service'
 import type { SectionItemApiItem } from '@/features/section-items/model/sectionitemget.dto'
+import { isPhotoItem } from './photo-items'
 
-/** Items de cada sección: { [idSection]: items ordenados por sectionitem_order }. */
+/** Items de cada sección que llevan fotos: { [idSection]: items ordenados por sectionitem_order }. */
 export type SectionItemsMap = Record<number, SectionItemApiItem[]>
 
-/** Pide los items (activos) de UNA sección. Si falla, devuelve [] para no romper la pantalla. */
+/**
+ * Pide los items (activos) de UNA sección y deja solo los que llevan fotos (ver photo-items.ts):
+ * así las estadísticas del banner de Inicio no aparecen como grupos vacíos en el tab Imágenes.
+ * Si falla, devuelve [] para no romper la pantalla.
+ */
 async function fetchSectionItems(idSection: number): Promise<SectionItemApiItem[]> {
   try {
     const res = await sectionItemsService.getForSelect(idSection)
     if (!res.success) return []
-    return [...res.data].sort((a, b) => (a.sectionitem_order ?? 0) - (b.sectionitem_order ?? 0))
+    return res.data
+      .filter(isPhotoItem)
+      .sort((a, b) => (a.sectionitem_order ?? 0) - (b.sectionitem_order ?? 0))
   } catch {
     return []
   }

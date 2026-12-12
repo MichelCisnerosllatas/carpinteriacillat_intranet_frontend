@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { sectionItemsService } from '@/features/section-items/services/sectionitems.service'
 import type { SectionItemApiItem } from '@/features/section-items/model/sectionitemget.dto'
+import { isPhotoItem } from '../../lib/photo-items'
 
 // El <Select> de shadcn (Radix) no acepta value="", por eso "none" representa "sin item".
 const NONE = 'none'
@@ -60,6 +61,10 @@ export function SectionImageItemSelect({
     onSelectedItemChange?.(options.find((o) => o.id_section_item === value) ?? null)
   }, [value, options])
 
+  // Solo los items que llevan fotos (no estadísticas, pasos, etc.). El que ya tiene la foto se
+  // mantiene aunque sea de otro tipo, para que al editarla no se pierda su valor.
+  const visibleOptions = options.filter((o) => isPhotoItem(o) || o.id_section_item === value)
+
   if (loading) {
     return (
       <div className="flex h-9 items-center gap-2 rounded-md border px-3 text-sm text-muted-foreground">
@@ -85,7 +90,7 @@ export function SectionImageItemSelect({
       </SelectTrigger>
       <SelectContent>
         <SelectItem value={NONE}>Ninguno (foto general de la sección)</SelectItem>
-        {options.map((o) => (
+        {visibleOptions.map((o) => (
           <SelectItem key={o.id_section_item} value={String(o.id_section_item)}>
             {itemLabel(o)}{o.sectionitem_state !== 1 && ' (oculto)'}
           </SelectItem>

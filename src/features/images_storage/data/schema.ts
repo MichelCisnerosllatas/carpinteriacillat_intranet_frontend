@@ -1,3 +1,4 @@
+import { buildImageUrl } from '@/shared/lib/images/buildImageUrl'
 import type { StorageFileItem, DbImageRecord } from '../model/storage.dto'
 
 export type StorageFileStatus = 'registered' | 'orphan'
@@ -32,6 +33,8 @@ export function enrichStorageFile(file: StorageFileItem, dbRecords: DbImageRecor
 
   return {
     ...file,
+    // La API manda `url` como ruta relativa del storage → URL cargable (img, lightbox, descarga)
+    url: buildImageUrl(file.url) ?? buildImageUrl(file.path) ?? '',
     filename,
     folder,
     ext,

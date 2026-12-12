@@ -10,7 +10,7 @@ export default function ChatbotVisitorsPage() {
       <Header fixed title="Visitantes del ChatBot" />
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Visitantes</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Visitantes del chatbot</h2>
           <p className="text-muted-foreground">Quién usó el chatbot del sitio web (anónimos o con datos de contacto)</p>
         </div>
         <ChatbotVisitorsTable />

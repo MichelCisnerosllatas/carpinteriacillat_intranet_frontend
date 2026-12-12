@@ -32,8 +32,10 @@ export const userSchema = z.object({
   typeDocName: z.string(),
   documentNumber: z.string(),
 
-  // Foto
+  // Foto: `photoUrl` resuelta para <img>; `photoPath` = valor crudo de la API (ruta relativa
+  // del storage o URL externa), el que se reenvía al backend al editar.
   photoUrl: z.string().nullable(),
+  photoPath: z.string().nullable(),
 
   // Estado y rol
   status: userStatusSchema,

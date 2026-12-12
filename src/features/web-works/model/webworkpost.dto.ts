@@ -24,6 +24,17 @@ export type WebWorkPairInputDto = {
   webworkpair_state: number
 }
 
+/**
+ * Video del trabajo en el body de POST/PUT (contrato de videos §4). Con `id_web_work_video`
+ * (solo en update) → se actualiza esa fila; sin él → se crea. Orden = índice + 1.
+ */
+export type WebWorkVideoInputDto = {
+  id_web_work_video?: number
+  id_video: number
+  webworkvideo_caption: string | null
+  webworkvideo_state: number
+}
+
 /** Campos comunes del trabajo (POST/PUT). */
 export type WebWorkBaseBodyDto = {
   id_typework: number
@@ -49,6 +60,8 @@ export type WebWorkBaseBodyDto = {
   images?: WebWorkImageInputDto[]
   /** Misma semántica que `images`. Con elementos solo se acepta si el tipo es `restoration`. */
   pairs?: WebWorkPairInputDto[]
+  /** Misma semántica que `images` (sincroniza: crea / actualiza / borra las que no vienen). */
+  videos?: WebWorkVideoInputDto[]
 }
 
 export type WebWorkPostRequestDto = WebWorkBaseBodyDto & {

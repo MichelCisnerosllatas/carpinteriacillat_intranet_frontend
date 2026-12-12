@@ -2,16 +2,18 @@
 'use client'
 
 // Formulario de Trabajo de la galería (crear / editar). Todo se guarda en UN solo POST/PUT:
-// datos del trabajo + fotos de galería (`images`) + pares Antes/Después (`pairs`, solo restauración).
+// datos del trabajo + fotos de galería (`images`) + pares Antes/Después (`pairs`, solo restauración)
+// + videos (`videos`, del banco de videos).
 // Tarjetas:
 //   a) Datos del trabajo        b) Mueble relacionado (opcional, rellena campos vacíos)
 //   c) Portada y fotos          d) Pares Antes / Después (solo si el tipo es `restoration`)
+//   e) Videos
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { ClipboardList, Images, Loader2, Sofa, SplitSquareHorizontal } from 'lucide-react'
+import { Clapperboard, ClipboardList, Images, Loader2, Sofa, SplitSquareHorizontal } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { NumberInput } from '@/shared/ui/number-input'
@@ -44,6 +46,10 @@ import { WebWorksError } from '../web-works-error'
 import { FormGroupTitle } from './form-group-title'
 import { WebWorkPhotosField } from './web-work-photos-field'
 import { WebWorkPairsField } from './web-work-pairs-field/web-work-pairs-field'
+import { WebWorkVideosField } from './web-work-videos-field/web-work-videos-field'
+import { AddVideoDialog } from './web-work-videos-field/add-video-dialog'
+import { bankVideoToFormValue, webWorkVideoToFormValue } from './web-work-videos-field/to-video-form-value'
+import type { VideoApiItem } from '@/features/videos/model/videoget.dto'
 import {
   webWorkFormSchema, WEB_WORK_FORM_DEFAULTS,
   type WebWorkFormValues, type WebWorkPhotoFormValue,
@@ -94,6 +100,7 @@ const toFormValues = (item: WebWorkApiItem): WebWorkFormValues => ({
     webworkpair_caption: p.webworkpair_caption ?? '',
     visible: p.webworkpair_state === 1,
   })),
+  videos: (item.videos ?? []).map(webWorkVideoToFormValue),
 })
 
 interface WebWorkFormProps {
@@ -122,6 +129,7 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
   const [coverPreview, setCoverPreview]     = useState<string | null>(null)
   const [showCategoryCreate, setShowCategoryCreate] = useState(false)
   const [showWoodCreate, setShowWoodCreate]         = useState(false)
+  const [showAddVideo, setShowAddVideo]             = useState(false)
   const prefilledFurniture = useRef(false)
 
   const form = useForm<WebWorkFormValues>({
@@ -131,6 +139,7 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
 
   const photos = useFieldArray({ control: form.control, name: 'images', keyName: 'key' })
   const pairs  = useFieldArray({ control: form.control, name: 'pairs', keyName: 'key' })
+  const videos = useFieldArray({ control: form.control, name: 'videos', keyName: 'key' })
 
   const typeOptions = useMemo<TypeOption[]>(() => {
     const list: TypeOption[] = activeTypes.map((t) => ({ id_typework: t.id_typework, typework_key: t.typework_key, typework_name: t.typework_name }))
@@ -255,6 +264,18 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
     toastSuccess('Fotos agregadas', `${toAdd.length} foto(s) del mueble agregadas a la galería.`)
   }
 
+  // ── Videos ──────────────────────────────────────────────────────────────────
+
+  /** Video creado (link / archivo) o elegido del banco → se agrega al final (sin duplicar). */
+  const handleAddVideo = (item: VideoApiItem) => {
+    if (form.getValues('videos').some((v) => v.id_video === item.id_video)) {
+      toastInfo('Ya está en la lista', 'Ese video ya es parte del trabajo.')
+      return
+    }
+    videos.append(bankVideoToFormValue(item))
+    toastSuccess('Video agregado', 'Se guardará en el trabajo al presionar «Guardar».')
+  }
+
   // ── Tipo ────────────────────────────────────────────────────────────────────
 
   const handleTypeChange = async (value: number) => {
@@ -320,6 +341,13 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
           webworkpair_state: p.visible ? 1 : 0,
         })),
       } : {}),
+      // Siempre se manda (igual que `images`): la API sincroniza según este arreglo. Orden = índice + 1.
+      videos: values.videos.map((v) => ({
+        ...(v.id_web_work_video ? { id_web_work_video: v.id_web_work_video } : {}),
+        id_video: v.id_video,
+        webworkvideo_caption: textOrNull(v.webworkvideo_caption),
+        webworkvideo_state: v.visible ? 1 : 0,
+      })),
     }
 
     const success = isEdit
@@ -546,6 +574,14 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
           </Card>
         )}
 
+        {/* ── e) Videos ── */}
+        <Card>
+          <CardContent className="pt-6 flex flex-col gap-4">
+            <FormGroupTitle icon={Clapperboard} title="Videos" description="Se muestran en el detalle del trabajo, en este orden. Los videos quedan guardados en el banco de videos." />
+            <WebWorkVideosField videos={videos} onAddClick={() => setShowAddVideo(true)} disabled={isSubmitting} />
+          </CardContent>
+        </Card>
+
         <Separator />
         {error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
         <div className="flex items-center justify-end gap-3">
@@ -561,6 +597,12 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
         open={showCategoryCreate}
         onOpenChange={setShowCategoryCreate}
         onCreated={(item) => form.setValue('id_category', item.id_category, { shouldValidate: true, shouldDirty: true })}
+      />
+      <AddVideoDialog
+        open={showAddVideo}
+        onOpenChange={setShowAddVideo}
+        onAdd={handleAddVideo}
+        existingIds={videos.fields.map((v) => v.id_video)}
       />
       <TypeWoodQuickCreateDialog
         open={showWoodCreate}

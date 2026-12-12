@@ -6,12 +6,12 @@ import {
   StorageGallery,
 } from '@/features/images_storage/ui/gallery/storage-gallery/storage-gallery'
 
-export const metadata: Metadata = { title: 'Almacenamiento — Imágenes' }
+export const metadata: Metadata = { title: 'Explorador de imágenes' }
 
 export default function ImageStoragePage() {
   return (
     <>
-      <Header fixed title="Almacenamiento del Servidor">
+      <Header fixed title="Explorador de imágenes">
         <ModuleDownloadIndicator route="/images/storage" />
       </Header>
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">

@@ -4,6 +4,7 @@ import { TokenStorage } from './token.storage'
 import { AuthSessionStorage } from './session.storage'
 import type { AuthSession } from '@/features/auth/model/session.type'
 import { CookieStorage } from '@/shared/config/cookie.storage'
+import { SessionFlagsStorage } from '@/shared/config/session-flags.storage'
 import { ActiveBranchStorage } from './active-branch.storage'
 
 export const AuthStorage = {
@@ -34,5 +35,7 @@ export const AuthStorage = {
     CookieStorage.remove('auth_role')
     ActiveBranchStorage.clear()
     AuthSessionStorage.clear()
+    // Avisos "ya visto" de esta sesión (ej. ventas sin terminar): al volver a entrar se muestran.
+    SessionFlagsStorage.clearAll()
   },
 }

@@ -15,7 +15,7 @@ export default function TypeDocsPage() {
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Documentos</h2>
+            <h2 className="text-2xl font-bold tracking-tight">Tipos de documento</h2>
             <p className="text-muted-foreground">Tipos de documento de identidad</p>
           </div>
           {/* Solo si tiene permiso de crear (ver ROLES_Y_PERMISOS.md) */}

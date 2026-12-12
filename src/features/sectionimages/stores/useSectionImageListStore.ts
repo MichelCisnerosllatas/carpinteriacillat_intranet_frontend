@@ -17,6 +17,12 @@ type State = {
   links: LinksPaginationType | null
   meta: MetaPaginationType | null
   filters: SectionImageListRequestDto
+  /**
+   * Filtros con los que se cargaron los `items` que hay AHORA en el store (null = nada cargado).
+   * `filters` cambia apenas empieza un load(); este solo cuando llega su respuesta. Sirve para saber
+   * si las fotos en memoria son de la sección que se está viendo o restos de otra (store compartido).
+   */
+  loadedFilters: SectionImageListRequestDto | null
   currentItem: SectionImage | null
   /** false = load() reutiliza los datos ya cargados (hasLoaded) en vez de pedirlos de nuevo. Por defecto true: la pantalla vuelve a pedir la lista cada vez que se entra a la ruta. */
   forceReload: boolean
@@ -31,6 +37,12 @@ type Action = {
 }
 
 const defaultFilters: SectionImageListRequestDto = { page: 1, per_page: 10, search: '', state: undefined }
+
+/**
+ * Número de la última petición de load(). Gana siempre la ÚLTIMA: si llega la respuesta de una
+ * anterior (ej. la del hero de Servicios cuando ya se entró al banner de Inicio), se descarta.
+ */
+let latestLoadId = 0
 
 /** Convierte una foto del API (endpoint _join) al tipo SectionImage que usa la UI. */
 export const mapSectionImageFromApi = (item: SectionImageJoinApiItem): SectionImage => {
@@ -69,7 +81,7 @@ export const mapSectionImageFromApi = (item: SectionImageJoinApiItem): SectionIm
 export const useSectionImageListStore = create<State & Action>((set, get) => ({
   hasLoaded: false, isInitialLoading: false, isFetching: false,
   isError: false, message: null, items: [], links: null, meta: null,
-  filters: defaultFilters, currentItem: null,
+  filters: defaultFilters, loadedFilters: null, currentItem: null,
   forceReload: true,
 
   setForceReload: (value) => set({ forceReload: value }),
@@ -90,26 +102,32 @@ export const useSectionImageListStore = create<State & Action>((set, get) => ({
   },
 
   load: async (params = {}) => {
-    if (get().isFetching) return false
     if (!get().forceReload && get().hasLoaded) return true
+    // Antes: "si ya hay una petición en curso, no hagas nada". Con el store compartido eso perdía
+    // la carga de la sección nueva y dejaba las fotos de la anterior. Ahora gana la última.
+    const loadId = ++latestLoadId
     const nextFilters = { ...get().filters, ...params }
     set({ filters: nextFilters, isFetching: true })
     try {
       const response = await sectionImagesService.getList(nextFilters)
+      if (loadId !== latestLoadId) return false // llegó tarde: ya hay una petición más nueva
       if (!response.success) throw new Error(response.message)
+      const appliedFilters = { ...nextFilters, page: response.meta?.current_page ?? nextFilters.page, per_page: response.meta?.per_page ?? nextFilters.per_page }
       set({
         hasLoaded: true, isInitialLoading: false, isFetching: false, isError: false,
         message: response.message,
         items: response.data.map(mapSectionImageFromApi),
         links: response.links, meta: response.meta,
-        filters: { ...nextFilters, page: response.meta?.current_page ?? nextFilters.page, per_page: response.meta?.per_page ?? nextFilters.per_page },
+        filters: appliedFilters,
+        loadedFilters: appliedFilters,
       })
       return true
     } catch (error: any) {
+      if (loadId !== latestLoadId) return false
       set({ hasLoaded: true, isInitialLoading: false, isFetching: false, isError: true, message: error?.response?.data?.message ?? error?.message ?? 'Error al cargar.' })
       return false
     }
   },
 
-  reset: () => set({ hasLoaded: false, isInitialLoading: false, isFetching: false, isError: false, message: null, items: [], links: null, meta: null, filters: defaultFilters }),
+  reset: () => set({ hasLoaded: false, isInitialLoading: false, isFetching: false, isError: false, message: null, items: [], links: null, meta: null, filters: defaultFilters, loadedFilters: null }),
 }))

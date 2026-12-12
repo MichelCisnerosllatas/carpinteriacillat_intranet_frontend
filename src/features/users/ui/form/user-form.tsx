@@ -155,7 +155,8 @@ export function UserForm({ mode, id }: UserFormProps) {
       form.reset({
         person_name:           resolvedUser.firstName,
         person_lastname:       resolvedUser.lastName,
-        person_photo_url:      resolvedUser.photoUrl ?? null,
+        // Valor crudo (ruta relativa): el picker lo resuelve solo para mostrarlo
+        person_photo_url:      resolvedUser.photoPath ?? null,
         id_tipodoc:            resolvedUser.idTypeDoc ?? 0,
         person_numdoc:         resolvedUser.documentNumber === '-' ? '' : resolvedUser.documentNumber,
         email:                 resolvedUser.email,

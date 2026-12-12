@@ -23,8 +23,9 @@ export { WebWorksError } from './ui/web-works-error'
 
 // Datos y tipos
 export { WEB_WORK_STATES, getWebWorkStateOption, RESTORATION_KEY, getTypeWorkBadge } from './data/data'
-export type { WebWork, WebWorkImage, WebWorkPair } from './data/schema'
+export type { WebWork, WebWorkImage, WebWorkPair, WebWorkVideo } from './data/schema'
 export type {
   WebWorkApiItem, WebWorkImageApiItem, WebWorkPairApiItem, WebWorkImageRefApi,
+  WebWorkVideoApiItem, WebWorkVideoRefApi,
   WebWorkListRequestDto, WebWorkListResponseDto,
 } from './model/webworkget.dto'

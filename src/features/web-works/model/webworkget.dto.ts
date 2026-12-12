@@ -1,7 +1,11 @@
 import type { LinksPaginationType } from '@/shared/type/linksPagination.type'
 import type { MetaPaginationType } from '@/shared/type/metaPagination.type'
+import type { VideoSource } from '@/features/videos/model/videoget.dto'
 
-/** Imagen resumida que manda la API (portada, foto antes/después). `url` ya viene absoluta. */
+/**
+ * Imagen resumida que manda la API (portada, foto antes/después). `url` llega como ruta relativa
+ * del storage; `webWorksService` la resuelve con `buildImageUrl` (ver lib/resolve-web-work-urls.ts).
+ */
 export type WebWorkImageRefApi = {
   id_image: number
   url: string | null
@@ -38,6 +42,35 @@ export type WebWorkPairApiItem = {
   webworkpair_created_at_formatted?: string | null
   webworkpair_updated_at?: string | null
   webworkpair_updated_at_formatted?: string | null
+}
+
+/** Video resumido dentro de `videos[].video` (contrato de videos §4). */
+export type WebWorkVideoRefApi = {
+  id_video: number
+  video_name: string
+  video_title: string | null
+  video_source: VideoSource
+  video_external_id: string | null
+  video_url: string | null
+  /** Ruta RELATIVA (solo file) → `buildVideoUrl`. */
+  video_patch: string | null
+  /** Póster: ruta relativa de imagen; `webWorksService` la resuelve con `buildImageUrl`. */
+  poster_url: string | null
+  video_state: number
+}
+
+/** Video del trabajo (`web_work_videos`). */
+export type WebWorkVideoApiItem = {
+  id_web_work_video: number
+  id_video: number
+  webworkvideo_caption: string | null
+  webworkvideo_order: number | null
+  webworkvideo_state: number
+  webworkvideo_created_at?: string | null
+  webworkvideo_created_at_formatted?: string | null
+  webworkvideo_updated_at?: string | null
+  webworkvideo_updated_at_formatted?: string | null
+  video: WebWorkVideoRefApi | null
 }
 
 /** `WebWorkResource` tal cual lo manda la API (ver contrato). */
@@ -78,9 +111,12 @@ export type WebWorkApiItem = {
   images?: WebWorkImageApiItem[]
   /** Solo en show, en create/update y en el listado con `include=media`. */
   pairs?: WebWorkPairApiItem[]
+  /** Mismas condiciones que `images` (contrato de videos §4). */
+  videos?: WebWorkVideoApiItem[]
 
   images_count?: number
   pairs_count?: number
+  videos_count?: number
   testimonies_count?: number
   rating_avg?: number | null
 }

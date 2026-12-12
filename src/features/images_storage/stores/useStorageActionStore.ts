@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { buildImageUrl } from '@/shared/lib/images/buildImageUrl'
 import { storageService } from '../services/storage.service'
 import type { VerifyResult, BulkDeleteMode, EnrichedStorageFile } from '../data/schema'
 
@@ -32,7 +33,7 @@ export const useStorageActionStore = create<State & Action>((set) => ({
       const result: VerifyResult = {
         path,
         existsOnDisk: res.data?.exists ?? false,
-        diskUrl:      res.data?.url ?? '',
+        diskUrl:      buildImageUrl(res.data?.url) ?? '',
         dbRecord:     knownDbRecord,
       }
       set({ verifyResult: result, isVerifying: false })
