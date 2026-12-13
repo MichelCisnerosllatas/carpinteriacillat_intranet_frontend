@@ -1,8 +1,8 @@
 'use client'
 
-// Videos del trabajo: agregar (link / subir / banco), arrastrar para ordenar, pie, visible/oculto y
+// Videos del trabajo: agregar varios (Local / Galería / Link), arrastrar para ordenar, pie, visible/oculto y
 // quitar. El arreglo vive en el formulario padre (useFieldArray de `videos`); el orden = orden en la web.
-// El diálogo «Agregar video» lo monta el padre FUERA del <form> (ver web-work-form.tsx).
+// El diálogo «Agregar videos» (AddVideosDialog) lo monta el padre FUERA del <form> (ver web-work-form.tsx).
 
 import { useState } from 'react'
 import {
@@ -22,7 +22,7 @@ type VideosArray = UseFieldArrayReturn<WebWorkFormValues, 'videos', 'key'>
 
 interface WebWorkVideosFieldProps {
   videos: VideosArray
-  /** Abre el diálogo «Agregar video» (vive fuera del <form>). */
+  /** Abre el diálogo «Agregar videos» (vive fuera del <form>). */
   onAddClick: () => void
   disabled?: boolean
 }
@@ -47,13 +47,13 @@ export function WebWorkVideosField({ videos, onAddClick, disabled }: WebWorkVide
   return (
     <div className="flex flex-col gap-3">
       <Button type="button" variant="outline" size="sm" className="w-fit" onClick={onAddClick} disabled={disabled}>
-        <Plus className="mr-1 size-4" />Agregar video
+        <Plus className="mr-1 size-4" />Agregar videos
       </Button>
 
       {fields.length === 0 ? (
         <div className="flex min-h-[90px] flex-col items-center justify-center gap-1 rounded-md border border-dashed text-center text-xs text-muted-foreground">
           <Film className="size-5" />
-          Todavía no hay videos. Pega un link de YouTube, sube un archivo o elige uno del banco.
+          Todavía no hay videos. Súbelos desde tu equipo, elígelos del banco o pega un link.
         </div>
       ) : (
         <>

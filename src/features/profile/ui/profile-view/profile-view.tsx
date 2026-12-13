@@ -11,8 +11,9 @@ import { getImageUrl } from '@/features/images/lib/image-url'
 import { useProfileStore } from '../../stores/useProfileStore'
 import { ProfilePhotoField } from '../profile-photo-field'
 import { PersonalTab } from './personal-tab'
-import { SecurityTab } from './security-tab'
-import { OrganizationTab } from './organization-tab'
+// import { SecurityTab } from './securityTab/security-tab'
+import { OrganizationTab } from './orgnizationTab'
+import { SecurityTab } from './securityTab'
 
 /**
  * "Mi perfil" del usuario autenticado.
@@ -55,7 +56,7 @@ export function ProfileView() {
     <div className="flex flex-col gap-4">
       {/* ── Cabecera ─────────────────────────────────────────────── */}
       <Card>
-        <CardContent className="flex flex-col items-center gap-4 pt-6 text-center sm:flex-row sm:text-start">
+        <CardContent className="flex flex-col items-center gap-4  text-center sm:flex-row sm:text-start">
           <ProfilePhotoField photo={photo} fullName={fullName} editable={isEditing} />
           <div className="grid min-w-0 flex-1 gap-1">
             <h3 className="truncate text-xl font-semibold">{fullName}</h3>

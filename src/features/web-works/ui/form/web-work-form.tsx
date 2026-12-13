@@ -6,7 +6,8 @@
 // + videos (`videos`, del banco de videos).
 // Tarjetas:
 //   a) Datos del trabajo        b) Mueble relacionado (opcional, rellena campos vacíos)
-//   c) Portada y fotos          d) Pares Antes / Después (solo si el tipo es `restoration`)
+//   c) Fotos (la primera visible es la portada → `id_image`)
+//   d) Pares Antes / Después (solo si el tipo es `restoration`)
 //   e) Videos
 
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -35,19 +36,21 @@ import { CategorySelect, CategoryQuickCreateDialog } from '@/features/categories
 import { TypeWoodSelect, TypeWoodQuickCreateDialog } from '@/features/typewoods'
 import { Can } from '@/features/auth/ui/can'
 import { FurnitureSelect, furnituresService } from '@/features/furnitures'
-import { ImageSelect } from '@/features/images/ui/image-select'
+import { AddImagesDialog } from '@/features/images/ui/picker/add-images-dialog/add-images-dialog'
 import { getImageUrl, getImageDisplayName } from '@/features/images/lib/image-url'
+import type { ImageApiItem } from '@/features/images/model/imageget.dto'
+import { AddVideosDialog } from '@/features/videos/ui/picker/add-videos-dialog/add-videos-dialog'
 import { webWorksService } from '../../services/web-works.service'
 import { useWebWorkFormStore } from '../../stores/useWebWorkFormStore'
 import { RESTORATION_KEY } from '../../data/data'
+import { getCoverImageId, putCoverFirst } from '../../lib/web-work-cover'
 import type { WebWorkApiItem } from '../../model/webworkget.dto'
 import type { WebWorkBaseBodyDto } from '../../model/webworkpost.dto'
 import { WebWorksError } from '../web-works-error'
 import { FormGroupTitle } from './form-group-title'
-import { WebWorkPhotosField } from './web-work-photos-field'
+import { WebWorkPhotosField } from './web-work-photos-field/web-work-photos-field'
 import { WebWorkPairsField } from './web-work-pairs-field/web-work-pairs-field'
 import { WebWorkVideosField } from './web-work-videos-field/web-work-videos-field'
-import { AddVideoDialog } from './web-work-videos-field/add-video-dialog'
 import { bankVideoToFormValue, webWorkVideoToFormValue } from './web-work-videos-field/to-video-form-value'
 import type { VideoApiItem } from '@/features/videos/model/videoget.dto'
 import {
@@ -80,15 +83,28 @@ const toFormValues = (item: WebWorkApiItem): WebWorkFormValues => ({
   webwork_price_approx: item.webwork_price_approx != null ? String(item.webwork_price_approx) : '',
   webwork_state: item.webwork_state,
   id_furniture: item.id_furniture,
-  id_image: item.id_image,
-  images: (item.images ?? []).map((img) => ({
-    id_web_work_image: img.id_web_work_image,
-    id_image: img.id_image,
-    url: img.url,
-    name: img.name ?? `Imagen #${img.id_image}`,
-    webworkimage_caption: img.webworkimage_caption ?? '',
-    visible: img.webworkimage_state === 1,
-  })),
+  // La portada pasa a ser la foto 1 (trabajos guardados cuando la portada era aparte)
+  images: putCoverFirst<WebWorkPhotoFormValue>(
+    (item.images ?? []).map((img) => ({
+      id_web_work_image: img.id_web_work_image,
+      id_image: img.id_image,
+      url: img.url,
+      name: img.name ?? `Imagen #${img.id_image}`,
+      webworkimage_caption: img.webworkimage_caption ?? '',
+      visible: img.webworkimage_state === 1,
+    })),
+    item.id_image,
+    () => item.cover
+      ? {
+          id_web_work_image: null,
+          id_image: item.cover.id_image,
+          url: item.cover.url,
+          name: item.cover.name ?? `Imagen #${item.cover.id_image}`,
+          webworkimage_caption: '',
+          visible: true,
+        }
+      : null,
+  ),
   pairs: (item.pairs ?? []).map((p) => ({
     id_web_work_pair: p.id_web_work_pair,
     id_image_before: p.before?.id_image ?? null,
@@ -126,10 +142,10 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
   const [styles, setStyles]                 = useState<string[]>([])
   const [furniture, setFurniture]           = useState<FurnitureDetail | null>(null)
   const [loadingFurniture, setLoadingFurniture] = useState(false)
-  const [coverPreview, setCoverPreview]     = useState<string | null>(null)
   const [showCategoryCreate, setShowCategoryCreate] = useState(false)
   const [showWoodCreate, setShowWoodCreate]         = useState(false)
-  const [showAddVideo, setShowAddVideo]             = useState(false)
+  const [showAddPhotos, setShowAddPhotos]           = useState(false)
+  const [showAddVideos, setShowAddVideos]           = useState(false)
   const prefilledFurniture = useRef(false)
 
   const form = useForm<WebWorkFormValues>({
@@ -148,7 +164,6 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
   }, [activeTypes, loadedType])
 
   const watchedType = form.watch('id_typework')
-  const watchedCover = form.watch('id_image')
   const watchedFurniture = form.watch('id_furniture')
   const selectedType = typeOptions.find((t) => t.id_typework === watchedType) ?? null
   const isRestoration = selectedType?.typework_key === RESTORATION_KEY
@@ -264,16 +279,41 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
     toastSuccess('Fotos agregadas', `${toAdd.length} foto(s) del mueble agregadas a la galería.`)
   }
 
+  // ── Fotos ───────────────────────────────────────────────────────────────────
+
+  /** Imágenes subidas o elegidas del banco (diálogo «Agregar fotos») → al final, sin duplicar. */
+  const handleAddPhotos = (items: ImageApiItem[]) => {
+    const existing = new Set(form.getValues('images').map((i) => i.id_image))
+    const toAdd: WebWorkPhotoFormValue[] = items
+      .filter((item) => !existing.has(item.id_image) && existing.add(item.id_image))
+      .map((item) => ({
+        id_web_work_image: null,
+        id_image: item.id_image,
+        url: getImageUrl(item.image_patch),
+        name: getImageDisplayName(item),
+        webworkimage_caption: '',
+        visible: true,
+      }))
+    if (toAdd.length === 0) { toastInfo('Sin fotos nuevas', 'Esas fotos ya son parte del trabajo.'); return }
+    photos.append(toAdd)
+    toastSuccess(
+      toAdd.length === 1 ? 'Foto agregada' : `${toAdd.length} fotos agregadas`,
+      'Se guardarán en el trabajo al presionar «Guardar».',
+    )
+  }
+
   // ── Videos ──────────────────────────────────────────────────────────────────
 
-  /** Video creado (link / archivo) o elegido del banco → se agrega al final (sin duplicar). */
-  const handleAddVideo = (item: VideoApiItem) => {
-    if (form.getValues('videos').some((v) => v.id_video === item.id_video)) {
-      toastInfo('Ya está en la lista', 'Ese video ya es parte del trabajo.')
-      return
-    }
-    videos.append(bankVideoToFormValue(item))
-    toastSuccess('Video agregado', 'Se guardará en el trabajo al presionar «Guardar».')
+  /** Videos subidos, elegidos del banco o creados con link (diálogo «Agregar videos») → al final, sin duplicar. */
+  const handleAddVideos = (items: VideoApiItem[]) => {
+    const existing = new Set(form.getValues('videos').map((v) => v.id_video))
+    const toAdd = items.filter((item) => !existing.has(item.id_video) && existing.add(item.id_video))
+    if (toAdd.length === 0) { toastInfo('Sin videos nuevos', 'Esos videos ya son parte del trabajo.'); return }
+    videos.append(toAdd.map(bankVideoToFormValue))
+    toastSuccess(
+      toAdd.length === 1 ? 'Video agregado' : `${toAdd.length} videos agregados`,
+      'Se guardarán en el trabajo al presionar «Guardar».',
+    )
   }
 
   // ── Tipo ────────────────────────────────────────────────────────────────────
@@ -313,7 +353,8 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
       id_furniture: values.id_furniture,
       id_category: values.id_category,
       id_typewood: values.id_typewood,
-      id_image: values.id_image,
+      // Portada = primera foto visible (null si no hay)
+      id_image: getCoverImageId(values.images),
       webwork_title: values.webwork_title.trim(),
       webwork_description: textOrNull(values.webwork_description),
       webwork_style: textOrNull(values.webwork_style),
@@ -371,7 +412,7 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
         <div className={FLUID_GRID}>
           {/* ── a) Datos del trabajo ── */}
           <Card>
-            <CardContent className="pt-6 flex flex-col gap-4">
+            <CardContent className="flex flex-col gap-4">
               <FormGroupTitle icon={ClipboardList} title="Datos del trabajo" description="Lo que se muestra en la Galería de la web." />
 
               <FormField control={form.control} name="id_typework" render={({ field }) => (
@@ -504,7 +545,7 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
           <div className="flex flex-col gap-4">
             {/* ── b) Mueble relacionado ── */}
             <Card>
-              <CardContent className="pt-6 flex flex-col gap-4">
+              <CardContent className="flex flex-col gap-4">
                 <FormGroupTitle icon={Sofa} title="Mueble relacionado (opcional)" description="Si el trabajo corresponde a un mueble del catálogo. Al elegirlo se completan los campos vacíos." />
                 <FormField control={form.control} name="id_furniture" render={({ field }) => (
                   <FormItem>
@@ -523,51 +564,21 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
                 )}
               </CardContent>
             </Card>
-
-            {/* ── c.1) Portada ── */}
-            <Card>
-              <CardContent className="pt-6 flex flex-col gap-4">
-                <FormGroupTitle icon={Images} title="Portada" description="Opcional: sin portada, la web usa la primera foto de la galería." />
-                <FormField control={form.control} name="id_image" render={({ field }) => (
-                  <FormItem>
-                    <FormControl>
-                      <ImageSelect
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        onSelectedChange={(item) => setCoverPreview(item ? getImageUrl(item.image_patch) : null)}
-                        placeholder="Seleccionar portada del banco"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                {watchedCover != null && coverPreview && (
-                  <div className="aspect-[4/3] w-full max-w-sm overflow-hidden rounded-md border bg-muted">
-                    <img src={coverPreview} alt="Portada" className="h-full w-full object-cover" />
-                  </div>
-                )}
-              </CardContent>
-            </Card>
           </div>
         </div>
 
-        {/* ── c.2) Fotos de galería ── */}
+        {/* ── c) Fotos (la primera visible es la portada) ── */}
         <Card>
-          <CardContent className="pt-6 flex flex-col gap-4">
-            <FormGroupTitle icon={Images} title="Fotos de galería" description="Se muestran en el detalle del trabajo, en este orden." />
-            <WebWorkPhotosField
-              photos={photos}
-              coverId={watchedCover}
-              onUseAsCover={({ id_image }) => form.setValue('id_image', id_image, { shouldDirty: true })}
-              disabled={isSubmitting}
-            />
+          <CardContent className="flex flex-col gap-4">
+            <FormGroupTitle icon={Images} title="Fotos" description="Se muestran en el detalle del trabajo, en este orden. La primera foto visible es la portada." />
+            <WebWorkPhotosField photos={photos} onAddClick={() => setShowAddPhotos(true)} disabled={isSubmitting} />
           </CardContent>
         </Card>
 
         {/* ── d) Pares Antes / Después (solo restauración) ── */}
         {isRestoration && (
           <Card>
-            <CardContent className="pt-6 flex flex-col gap-4">
+            <CardContent className="flex flex-col gap-4">
               <FormGroupTitle icon={SplitSquareHorizontal} title="Pares Antes / Después" description="Cada par necesita una foto «Antes» y una «Después». Se muestran en el comparador «Restauración» y en el detalle." />
               <WebWorkPairsField pairs={pairs} disabled={isSubmitting} />
             </CardContent>
@@ -576,9 +587,9 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
 
         {/* ── e) Videos ── */}
         <Card>
-          <CardContent className="pt-6 flex flex-col gap-4">
+          <CardContent className="flex flex-col gap-4">
             <FormGroupTitle icon={Clapperboard} title="Videos" description="Se muestran en el detalle del trabajo, en este orden. Los videos quedan guardados en el banco de videos." />
-            <WebWorkVideosField videos={videos} onAddClick={() => setShowAddVideo(true)} disabled={isSubmitting} />
+            <WebWorkVideosField videos={videos} onAddClick={() => setShowAddVideos(true)} disabled={isSubmitting} />
           </CardContent>
         </Card>
 
@@ -598,11 +609,22 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
         onOpenChange={setShowCategoryCreate}
         onCreated={(item) => form.setValue('id_category', item.id_category, { shouldValidate: true, shouldDirty: true })}
       />
-      <AddVideoDialog
-        open={showAddVideo}
-        onOpenChange={setShowAddVideo}
-        onAdd={handleAddVideo}
+      {/* POST /image y POST /video también aceptan web_works.create|update (ver ROLES_Y_PERMISOS.md) */}
+      <AddImagesDialog
+        open={showAddPhotos}
+        onOpenChange={setShowAddPhotos}
+        onConfirm={handleAddPhotos}
+        existingIds={photos.fields.map((p) => p.id_image)}
+        title="Agregar fotos al trabajo"
+        uploadPermissions={['images.create', 'web_works.create', 'web_works.update']}
+      />
+      <AddVideosDialog
+        open={showAddVideos}
+        onOpenChange={setShowAddVideos}
+        onConfirm={handleAddVideos}
         existingIds={videos.fields.map((v) => v.id_video)}
+        title="Agregar videos al trabajo"
+        createPermissions={['videos.create', 'web_works.create', 'web_works.update']}
       />
       <TypeWoodQuickCreateDialog
         open={showWoodCreate}

@@ -8,18 +8,18 @@ import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { VisibilityToggle } from '@/shared/ui/visibility-toggle'
-import type { WebWorkFormValues } from './web-work-form.schema'
+import type { WebWorkFormValues } from '../web-work-form.schema'
 
 interface SortablePhotoCardProps {
   sortableId: string
   index: number
+  /** Es la portada del trabajo (la primera foto visible). */
   isCover: boolean
-  onUseAsCover: () => void
   onRemove: () => void
   disabled?: boolean
 }
 
-export function SortablePhotoCard({ sortableId, index, isCover, onUseAsCover, onRemove, disabled }: SortablePhotoCardProps) {
+export function SortablePhotoCard({ sortableId, index, isCover, onRemove, disabled }: SortablePhotoCardProps) {
   const { control, register, watch } = useFormContext<WebWorkFormValues>()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: sortableId })
   const url = watch(`images.${index}.url`)
@@ -32,6 +32,7 @@ export function SortablePhotoCard({ sortableId, index, isCover, onUseAsCover, on
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
         'flex flex-col gap-2 rounded-lg border bg-card p-2 shadow-sm',
+        isCover && 'border-amber-500 ring-1 ring-amber-500/40',
         isDragging && 'z-50 opacity-75 shadow-md',
         !visible && 'opacity-70',
       )}
@@ -44,7 +45,7 @@ export function SortablePhotoCard({ sortableId, index, isCover, onUseAsCover, on
         <div
           {...attributes}
           {...listeners}
-          title="Arrastra para ordenar"
+          title="Arrastra para ordenar (la primera foto es la portada)"
           className="absolute left-1 top-1 flex size-7 cursor-grab touch-none items-center justify-center rounded bg-black/60 text-white active:cursor-grabbing"
         >
           <GripVertical className="size-4" />
@@ -55,25 +56,18 @@ export function SortablePhotoCard({ sortableId, index, isCover, onUseAsCover, on
         <span className="pointer-events-none absolute bottom-1 left-1 rounded bg-black/70 px-1.5 text-[11px] font-medium text-white">{index + 1}</span>
         {isCover && (
           <span className="pointer-events-none absolute bottom-1 right-1 flex items-center gap-0.5 rounded bg-amber-500 px-1.5 text-[11px] font-medium text-white">
-            <Star className="size-3" />Portada
+            <Star className="size-3 fill-current" />Portada
           </span>
         )}
       </div>
 
       <Input placeholder="Pie de foto (opcional)" maxLength={150} className="h-8 text-xs" disabled={disabled} {...register(`images.${index}.webworkimage_caption`)} />
 
-      <div className="flex items-center justify-between gap-2">
-        <Controller
-          control={control}
-          name={`images.${index}.visible`}
-          render={({ field }) => <VisibilityToggle checked={field.value} onCheckedChange={field.onChange} disabled={disabled} />}
-        />
-        {!isCover && (
-          <button type="button" onClick={onUseAsCover} disabled={disabled} className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground" title="Usar como portada">
-            <Star className="size-3" />Portada
-          </button>
-        )}
-      </div>
+      <Controller
+        control={control}
+        name={`images.${index}.visible`}
+        render={({ field }) => <VisibilityToggle checked={field.value} onCheckedChange={field.onChange} disabled={disabled} />}
+      />
     </div>
   )
 }

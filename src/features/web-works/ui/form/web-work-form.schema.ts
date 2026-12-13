@@ -74,8 +74,7 @@ export const webWorkFormSchema = z.object({
   webwork_price_approx: z.string().refine((v) => v.trim() === '' || (Number.isFinite(Number(v)) && Number(v) >= 0), 'Debe ser un número mayor o igual a 0.'),
   webwork_state:        z.number(),
   id_furniture:         z.number().nullable(),
-  /** Portada (opcional: sin portada la web usa la primera foto). */
-  id_image:             z.number().nullable(),
+  // Sin `id_image`: la portada es la primera foto visible de `images` (ver lib/web-work-cover.ts)
   images:               z.array(webWorkPhotoFormSchema),
   pairs:                z.array(webWorkPairFormSchema),
   videos:               z.array(webWorkVideoFormSchema),
@@ -101,7 +100,6 @@ export const WEB_WORK_FORM_DEFAULTS: WebWorkFormValues = {
   webwork_price_approx: '',
   webwork_state: 1,
   id_furniture: null,
-  id_image: null,
   images: [],
   pairs: [],
   videos: [],
