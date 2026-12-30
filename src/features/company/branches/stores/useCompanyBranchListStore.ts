@@ -38,6 +38,7 @@ const mapFromApi = (item: CompanyBranchApiItem): CompanyBranch => {
     id: item.id,
     name: item.name,
     address: item.address,
+    sunatCode: item.sunat_code ?? '0000',
     schedule: item.schedule,
     latitude: item.latitude,
     longitude: item.longitude,

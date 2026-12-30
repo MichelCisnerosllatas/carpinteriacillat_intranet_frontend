@@ -21,19 +21,23 @@ interface PaymentBoxProps {
   currency: string
   paidNow: number
   balance: number
+  /** false = sin permiso `sales.payments`: la venta se emite "Sin pago". */
+  canCollect: boolean
   errorFor: (key: string, prefix?: boolean) => string | undefined
 }
 
 /** Cobro al emitir: condición y método en una sola fila; el monto solo se pide en "Adelanto". */
-export function PaymentBox({ total, currency, paidNow, balance, errorFor }: PaymentBoxProps) {
+export function PaymentBox({ total, currency, paidNow, balance, canCollect, errorFor }: PaymentBoxProps) {
   const {
-    paymentMode,
+    paymentMode: selectedMode,
     paymentAmount,
     paymentMethod,
     setPaymentMode,
     setPaymentAmount,
     setPaymentMethod,
   } = useSalePosStore()
+
+  const paymentMode = canCollect ? selectedMode : 'none'
 
   const handleMode = (mode: PaymentMode) => {
     setPaymentMode(mode)
@@ -42,11 +46,15 @@ export function PaymentBox({ total, currency, paidNow, balance, errorFor }: Paym
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div id="pos-payment" className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-2">
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label className="text-xs">Condición</Label>
-          <Select value={paymentMode} onValueChange={(v) => handleMode(v as PaymentMode)}>
+          <Select
+            value={paymentMode}
+            onValueChange={(v) => handleMode(v as PaymentMode)}
+            disabled={!canCollect}
+          >
             <SelectTrigger className="w-full">
               <SelectValue />
             </SelectTrigger>
@@ -84,6 +92,11 @@ export function PaymentBox({ total, currency, paidNow, balance, errorFor }: Paym
         </div>
       </div>
       <FieldError message={errorFor('payment_method')} />
+      {!canCollect && (
+        <p className="text-muted-foreground text-xs">
+          No tienes permiso para registrar pagos: la venta se emitirá sin pago.
+        </p>
+      )}
 
       {paymentMode === 'partial' && (
         <div className="flex flex-col gap-1.5">

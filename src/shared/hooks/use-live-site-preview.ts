@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
 import { usePreviewStore } from '@/shared/stores/preview-store'
 import type { PreviewPayload } from '@/widgets/landing-preview/landing-preview.types'
@@ -8,6 +8,9 @@ import type { PreviewPayload } from '@/widgets/landing-preview/landing-preview.t
 // postMessage al iframe — no hay ningún request de red de por medio (a diferencia de
 // use-live-style-preview.ts, que sí le pega a un endpoint), así que no hace falta cola de
 // pendientes ni AbortController: el único trabajo es no saturar de mensajes en cada tecla.
+//
+// Devuelve `sendNow()`: manda el payload al momento, para cambios que no pasan por
+// react-hook-form (ej. un archivo elegido, ver footer-visibility-form.tsx).
 export function useLiveSitePreview<T extends FieldValues>(
   form: UseFormReturn<T>,
   toPreviewPayload: (values: T) => PreviewPayload,
@@ -49,4 +52,9 @@ export function useLiveSitePreview<T extends FieldValues>(
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  return useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current)
+    postPreview(toPreviewPayloadRef.current(form.getValues()))
+  }, [form, postPreview])
 }

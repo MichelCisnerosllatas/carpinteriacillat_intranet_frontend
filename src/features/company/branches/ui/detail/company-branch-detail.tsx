@@ -42,6 +42,7 @@ export function CompanyBranchDetail({ id }: { id: string }) {
             <div className="flex flex-1 flex-col gap-1">
               <h3 className="text-lg font-semibold">{item.name}</h3>
               {item.address && <p className="text-sm text-muted-foreground">{item.address}</p>}
+              <p className="text-sm text-muted-foreground">Código SUNAT: {item.sunatCode}</p>
               <Badge variant="outline" className={cn('mt-1 w-fit text-xs', stateOpt.badge)}>{stateOpt.label}</Badge>
             </div>
             {/* Solo si tiene permiso de editar */}

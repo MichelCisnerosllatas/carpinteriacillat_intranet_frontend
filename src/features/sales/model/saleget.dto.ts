@@ -13,6 +13,8 @@ export type SaleListRequestDto = {
   search?: string
   status?: SaleStatusApi
   payment_status?: SalePaymentStatusApi
+  /** Estado en SUNAT, uno o varios (ver data/billing.ts). */
+  billing_status?: string[]
   client_id?: number
   /** Filtrar por vendedor — el backend solo lo respeta con `sales.view_all`. */
   user_id?: number

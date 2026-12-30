@@ -10,6 +10,8 @@ import { cn } from '@/shared/lib/utils'
 import { SalePaymentsSection } from '@/features/sale-payments'
 import { useSaleDetailPage } from '../../hooks'
 import { formatSaleCurrency } from '../../data/data'
+import { BillingStatusCard } from '../billing/billing-status-card'
+import { SaleNotesSection } from '../notes/sale-notes-section'
 import { SaleDetailHero } from './sale-detail-hero'
 import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
@@ -34,6 +36,12 @@ export function SaleDetail({ id }: { id: string }) {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-3">
       <SaleDetailHero item={item} isRefreshing={isFetching} onRefresh={() => void handleRefresh()} />
+
+      {/* Respuesta de SUNAT: verde aceptado, rojo rechazado, ámbar por revisar */}
+      <BillingStatusCard sale={item} onDone={() => void handleRefresh()} />
+
+      {/* Solo puede tener notas si SUNAT la recibió */}
+      {item.billing.files && <SaleNotesSection saleId={item.id} />}
 
       {/* Cliente / emisión / documento — franja compacta, secundaria */}
       <Card className="overflow-hidden py-0">

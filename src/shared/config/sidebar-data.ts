@@ -14,6 +14,10 @@ import {
   FileChartColumn,
   FileCog,
   FileCheck,
+  FileCheck2,
+  FileMinus2,
+  FilePlus2,
+  FileX2,
   FileStack,
   KeyRound,
   MessageSquareQuote,
@@ -200,6 +204,18 @@ export const sidebarData: SidebarData = {
       title: 'Ventas',
       items: [
         { title: 'Ventas',                  url: '/sales', permission: 'sales.view', icon: Receipt },
+        {
+          // Facturación electrónica (SUNAT). Tiene su propio permiso: vender no da derecho a facturar.
+          title: 'Facturación',
+          icon: FileCheck2,
+          permission: 'billing.view',
+          items: [
+            { title: 'Ventas facturadas', url: '/billing/accepted', permission: 'billing.view', icon: FileCheck2 },
+            { title: 'Ventas anuladas',   url: '/billing/voided', permission: 'billing.view', icon: FileX2 },
+            { title: 'Notas de crédito',  url: '/billing/credit-notes', permission: 'billing.view', icon: FileMinus2 },
+            { title: 'Notas de débito',   url: '/billing/debit-notes', permission: 'billing.view', icon: FilePlus2 },
+          ],
+        },
         { title: 'Clientes',                url: '/clients', permission: 'clients.view', icon: Users2 },
         { title: 'Productos y Servicios',   url: '/products-services', permission: 'products_services.view', icon: Package },
         { title: 'Tipos de Comprobante',    url: '/sale-document-types', permission: 'sale_document_types.view', icon: FileType },

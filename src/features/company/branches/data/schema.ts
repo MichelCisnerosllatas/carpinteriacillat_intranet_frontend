@@ -7,6 +7,8 @@ export const companyBranchSchema = z.object({
   id: z.number(),
   name: z.string(),
   address: z.string(),
+  /** Código de establecimiento en SUNAT (0000 = domicilio fiscal). */
+  sunatCode: z.string(),
   schedule: z.string().nullable(),
   latitude: z.number().nullable(),
   longitude: z.number().nullable(),

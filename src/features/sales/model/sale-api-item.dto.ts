@@ -38,6 +38,30 @@ export type SalePaymentApiItem = {
   updated_at: string | null
 }
 
+/** Archivos del comprobante electrónico: enlace para abrirlo, o null si todavía no se guardó. */
+export type SaleBillingFilesApi = Partial<
+  Record<'pdf_a4' | 'pdf_ticket_80' | 'xml' | 'cdr_xml' | 'cdr_zip' | 'zip' | 'qr', string | null>
+>
+
+// Bloque `billing`: estado de la venta en SUNAT (ver SaleBillingBlock.php en el backend).
+export type SaleBillingApiBlock = {
+  /** 'no_enviado', 'aceptado', 'rechazado'... (ver data/billing.ts). */
+  status: string
+  label: string
+  tone: 'success' | 'danger' | 'warning' | 'neutral'
+  /** Lo que respondió SUNAT, o por qué no se pudo enviar. */
+  message: string | null
+  sent_at: string | null
+  sunat_code: string | null
+  observations: string[]
+  files: SaleBillingFilesApi | null
+  can_send: boolean
+  can_correct: boolean
+  can_void: boolean
+  can_check: boolean
+  can_create_note: boolean
+}
+
 // Item plano — devuelto por GET /sales (sin relaciones). A diferencia de proformas, sales NO
 // tiene motor de PDF ni campos de plantilla/firma/lugar de emisión/atención — ver sales.md.
 export type SaleApiItem = {
@@ -77,6 +101,8 @@ export type SaleApiItem = {
   payment_status: SalePaymentStatusApi
   currency: string
   status: SaleStatusApi
+  /** Opcional por si el backend aún no lo manda. */
+  billing?: SaleBillingApiBlock
   observation: string | null
   // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
   sale_created_at: string | null
@@ -92,6 +118,7 @@ export type SaleJoinApiItem = SaleApiItem & {
   client: {
     id: number
     business_name: string
+    document_number?: string | null
   } | null
   sale_document_type: {
     id: number

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Button } from '@/shared/ui/button'
 import { Can } from '@/features/auth/ui/can'
 import { Tags } from 'lucide-react'
+import { SeriesSection } from '@/features/sale-document-types/ui/series/series-section'
 import { SaleDocumentTypesTable } from '@/features/sale-document-types/ui/list/sale-document-types-table'
 
 export const metadata: Metadata = { title: 'Tipos de Comprobante de Venta' }
@@ -26,6 +27,7 @@ export default function SaleDocumentTypesPage() {
           </Can>
         </div>
         <SaleDocumentTypesTable />
+        <SeriesSection />
       </main>
     </>
   )

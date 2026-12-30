@@ -1,7 +1,7 @@
 // src/features/sales/ui/pos/product-search-field.tsx
 'use client'
 
-import { useEffect, useMemo, useState, type RefObject } from 'react'
+import type { RefObject } from 'react'
 import { Plus, Search } from 'lucide-react'
 import { Badge } from '@/shared/ui/badge'
 import { IconButton } from '@/shared/ui/icon-button'
@@ -9,26 +9,28 @@ import { Label } from '@/shared/ui/label'
 import {
   ProductServicePickerModal,
   getProductServiceTypeLabel,
-  useProductServiceSelectStore,
   type ProductServiceJoinApiItem,
 } from '@/features/products-services'
+import { useProductNameSearch } from '../../hooks/useProductNameSearch'
 import { AutocompleteInput } from './autocomplete-input'
+import { FieldError } from './field-error'
+import { NotFoundNotice } from './not-found-notice'
 import type { ProductToAdd } from '../../lib/sale-pos'
-
-const MAX_RESULTS = 8
 
 interface ProductSearchFieldProps {
   inputRef: RefObject<HTMLInputElement | null>
   modalOpen: boolean
   onModalOpenChange: (open: boolean) => void
   onAdd: (product: ProductToAdd) => void
-  onAddFreeLine: () => void
+  /** Agrega un ítem libre. `description` = el nombre que se buscó y no existe. */
+  onAddFreeLine: (description?: string) => void
   disabled?: boolean
 }
 
 /**
  * Buscador de productos/servicios: se escribe, Enter agrega con cantidad 1 y el foco se queda
- * aquí para seguir con el siguiente (flujo de caja). La lupa abre el catálogo completo.
+ * aquí para seguir con el siguiente (flujo de caja). Si el nombre no existe, muestra el aviso con
+ * "Agregar como ítem libre" (useProductNameSearch). La lupa abre el catálogo completo.
  */
 export function ProductSearchField({
   inputRef,
@@ -38,22 +40,17 @@ export function ProductSearchField({
   onAddFreeLine,
   disabled,
 }: ProductSearchFieldProps) {
-  const { options, load } = useProductServiceSelectStore()
-  const [query, setQuery] = useState('')
-
-  useEffect(() => {
-    void load()
-  }, [])
-
-  const items = useMemo(() => {
-    const term = query.trim().toLowerCase()
-    if (!term) return []
-    return options.filter((o) => o.name.toLowerCase().includes(term)).slice(0, MAX_RESULTS)
-  }, [options, query])
+  const search = useProductNameSearch()
 
   const handlePick = (product: ProductServiceJoinApiItem) => {
     onAdd(product)
-    setQuery('')
+    search.clear()
+  }
+
+  /** NO EXISTE: se agrega al carrito como ítem libre, con el nombre que se escribió. */
+  const handleAddAsFreeLine = () => {
+    onAddFreeLine(search.query.trim())
+    search.clear()
   }
 
   const handleModalPick = (product: ProductToAdd) => {
@@ -72,17 +69,15 @@ export function ProductSearchField({
         <AutocompleteInput<ProductServiceJoinApiItem>
           id="pos-product"
           inputRef={inputRef}
-          query={query}
-          onQueryChange={setQuery}
-          items={items}
+          query={search.query}
+          onQueryChange={search.onChange}
+          items={search.items}
           getKey={(p) => p.id}
           renderItem={(p) => (
             <span className="flex items-center justify-between gap-3">
               <span className="flex min-w-0 flex-col">
                 <span className="truncate font-medium">{p.name}</span>
-                <span className="text-muted-foreground text-xs">
-                  {p.unit ?? 'Sin unidad'}
-                </span>
+                <span className="text-muted-foreground text-xs">{p.unit ?? 'Sin unidad'}</span>
               </span>
               <span className="flex shrink-0 items-center gap-2">
                 <Badge variant="secondary" className="text-[10px] font-normal">
@@ -94,7 +89,9 @@ export function ProductSearchField({
           )}
           onPick={handlePick}
           placeholder="Escribe para buscar y pulsa Enter para agregar..."
-          emptyText="Sin resultados. Usa la lupa o agrega un ítem libre."
+          // Si no existe, se avisa abajo (NotFoundNotice) y no en la lista.
+          emptyText={search.status === 'searching' ? 'Buscando...' : ''}
+          invalid={search.status === 'notFound'}
           disabled={disabled}
         />
         <IconButton
@@ -108,10 +105,23 @@ export function ProductSearchField({
           label="Agregar ítem libre (sin producto del catálogo)"
           className="shrink-0"
           disabled={disabled}
-          onClick={onAddFreeLine}
+          onClick={() => onAddFreeLine()}
           icon={<Plus />}
         />
       </div>
+
+      {/* NO EXISTE un producto con ese nombre → agregarlo como ítem libre. */}
+      {search.status === 'notFound' && (
+        <NotFoundNotice
+          message={`"${search.query.trim()}" no está en el catálogo.`}
+          actionLabel="Agregar como ítem libre"
+          actionIcon={<Plus />}
+          onAction={handleAddAsFreeLine}
+        />
+      )}
+      {search.status === 'error' && (
+        <FieldError message="No se pudo buscar el producto. Revisa tu conexión." />
+      )}
 
       <ProductServicePickerModal
         open={modalOpen}

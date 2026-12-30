@@ -49,6 +49,7 @@ const PROTECTED_PREFIXES = [
   '/proforma-templates',
   '/proforma-types',
   '/sales',
+  '/billing', // Facturación: ventas facturadas y anuladas, notas de crédito y débito
   '/sale-document-types',
   '/sale-settings',
   '/sale-goals',

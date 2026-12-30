@@ -47,6 +47,9 @@ export type RouteRequirement = {
 const EXTRA_ROUTES: RouteRule[] = [
   { url: '/furniture-images',     permission: 'furnitures.view' },
   { url: '/section-item-details', permission: 'section_items.view' },
+  // Notas de crédito y débito: el formulario (crear o corregir) y el detalle.
+  { url: '/billing/note-form',    permission: 'billing.send' },
+  { url: '/billing/notes',        permission: ['billing.view', 'sales.view'] },
 ]
 
 /** Todas las urls del sidebar (links y sub-items) con sus reglas, en una lista plana. */

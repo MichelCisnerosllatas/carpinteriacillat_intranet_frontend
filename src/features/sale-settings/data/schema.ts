@@ -5,6 +5,12 @@ export const saleSettingSchema = z.object({
   igvRate: z.number(),
   igvEnabledDefault: z.number(),
   igvEnabledDefaultBool: z.boolean(),
+  /** Al emitir, la venta se envía sola a SUNAT. */
+  billingAutoSend: z.boolean(),
+  /** Cómo se declara una venta sin IGV. */
+  igvExemptType: z.enum(['exonerado', 'inafecto']),
+  /** Permitir enviar a SUNAT ventas con saldo pendiente. */
+  billingAllowPendingBalance: z.boolean(),
   status: z.number(),
   statusLabel: z.string(),
   statusValue: z.number(),

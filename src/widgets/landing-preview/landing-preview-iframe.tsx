@@ -62,7 +62,14 @@ export function LandingPreviewIframe({ style }: Props) {
     if (lastHighlight.seq === sentHighlightSeqRef.current) return
     sentHighlightSeqRef.current = lastHighlight.seq
     iframeRef.current?.contentWindow?.postMessage(
-      { source: 'cillat-intranet-preview', type: 'highlight', element: lastHighlight.element, sectionId: lastHighlight.sectionId },
+      {
+        source: 'cillat-intranet-preview',
+        type: 'highlight',
+        element: lastHighlight.element,
+        sectionId: lastHighlight.sectionId,
+        part: lastHighlight.part ?? null,
+        label: lastHighlight.label ?? null,
+      },
       webOrigin
     )
   }, [webOrigin, iframeReady, lastHighlight])

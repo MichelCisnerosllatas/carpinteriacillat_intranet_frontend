@@ -14,6 +14,10 @@ import type {
 } from '../model/salefull.dto'
 import type { SaleFormDataResponseDto } from '../model/saleformdata.dto'
 
+// SUNAT puede tardar hasta 95 segundos en responder. Con el tiempo normal (40 s) la pantalla diría
+// "error" con la venta ya guardada, y el usuario la registraría dos veces.
+export const SUNAT_TIMEOUT = { timeout: 120_000 }
+
 // Sales NO tiene motor de PDF — a diferencia de proformas.service.ts, no hay viewPdf/downloadPdf/
 // getPreviewStylePdf ni timeouts especiales para regeneración de documentos.
 export const salesService = {
@@ -46,7 +50,7 @@ export const salesService = {
   },
 
   patch: async (id: number, param: Partial<SalePutRequestDto>): Promise<SalePutResponseDto> => {
-    const { data } = await apiClient.patch<SalePutResponseDto>(SALES_ENDPOINTS.v1.patch(id), param)
+    const { data } = await apiClient.patch<SalePutResponseDto>(SALES_ENDPOINTS.v1.patch(id), param, SUNAT_TIMEOUT)
     return data
   },
 
@@ -58,13 +62,64 @@ export const salesService = {
 
   // Crea la venta completa (cabecera + líneas + pagos) en una sola transacción.
   postFull: async (param: SaleFullPostRequestDto): Promise<SaleFullResponseDto> => {
-    const { data } = await apiClient.post<SaleFullResponseDto>(SALES_ENDPOINTS.v1.postFull, param)
+    const { data } = await apiClient.post<SaleFullResponseDto>(SALES_ENDPOINTS.v1.postFull, param, SUNAT_TIMEOUT)
     return data
   },
 
   // Edita una venta GUARDADA completa (cabecera + sincroniza líneas).
   putFull: async (id: number, param: SaleFullPutRequestDto): Promise<SaleFullResponseDto> => {
-    const { data } = await apiClient.put<SaleFullResponseDto>(SALES_ENDPOINTS.v1.putFull(id), param)
+    const { data } = await apiClient.put<SaleFullResponseDto>(SALES_ENDPOINTS.v1.putFull(id), param, SUNAT_TIMEOUT)
+    return data
+  },
+
+  // ─── Facturación electrónica (SUNAT) ───
+  // Todas devuelven la venta actualizada. OJO: que respondan bien NO significa "aceptado": el
+  // resultado está en `data.billing.status`.
+
+  /** Enviar o reenviar a SUNAT. */
+  sendBilling: async (id: number): Promise<SaleGetByIdResponseDto> => {
+    const { data } = await apiClient.post<SaleGetByIdResponseDto>(
+      SALES_ENDPOINTS.v1.billingSend(id),
+      {},
+      SUNAT_TIMEOUT
+    )
+    return data
+  },
+
+  /** Un comprobante rechazado vuelve a Guardada, con otro número. */
+  correctBilling: async (id: number): Promise<SaleGetByIdResponseDto> => {
+    const { data } = await apiClient.post<SaleGetByIdResponseDto>(
+      SALES_ENDPOINTS.v1.billingCorrect(id)
+    )
+    return data
+  },
+
+  /** Pedir a SUNAT la anulación de un comprobante aceptado. */
+  voidBilling: async (id: number, reason: string): Promise<SaleGetByIdResponseDto> => {
+    const { data } = await apiClient.post<SaleGetByIdResponseDto>(
+      SALES_ENDPOINTS.v1.billingVoid(id),
+      { reason },
+      SUNAT_TIMEOUT
+    )
+    return data
+  },
+
+  /** Preguntar el resultado de lo que quedó en proceso. */
+  checkBilling: async (id: number): Promise<SaleGetByIdResponseDto> => {
+    const { data } = await apiClient.post<SaleGetByIdResponseDto>(
+      SALES_ENDPOINTS.v1.billingCheck(id),
+      {},
+      SUNAT_TIMEOUT
+    )
+    return data
+  },
+
+  /** Contenido de un documento (solo cuando todavía no tiene enlace directo). */
+  getBillingFile: async (id: number, type: string): Promise<Blob> => {
+    const { data } = await apiClient.get<Blob>(SALES_ENDPOINTS.v1.billingFile(id, type), {
+      ...SUNAT_TIMEOUT,
+      responseType: 'blob',
+    })
     return data
   },
 

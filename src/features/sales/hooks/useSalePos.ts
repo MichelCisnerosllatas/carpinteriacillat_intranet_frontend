@@ -24,8 +24,11 @@ import {
   formatCorrelative,
   formatMoney,
   validatePosSale,
+  INVOICE_CODE,
   type TaxConfig,
 } from '../lib/sale-pos'
+import { isTooOldForSunat, OLD_DATE_NOTICE } from '../data/billing'
+import { notifyBillingResult } from '../lib/billing'
 import type { Sale } from '../data/schema'
 
 type Options = {
@@ -40,8 +43,7 @@ type Options = {
   onInvalid?: (field: string) => void
 }
 
-// Código SUNAT de los comprobantes: "01" factura (exige cliente), "03" boleta.
-const INVOICE_CODE = '01'
+// Código SUNAT de la boleta (el de la factura está en lib/sale-pos/document-rules).
 const RECEIPT_CODE = '03'
 
 /**
@@ -59,6 +61,10 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
   const canChooseSeller = useCan('sales.view_all')
   const currentUserId = useAuthStore((state) => state.session?.user.id ?? null)
   const sellerId = canChooseSeller ? (pos.sellerId ?? currentUserId) : null
+  // Cobrar al emitir exige `sales.payments`. Sin el permiso la venta queda "Sin pago", aunque el
+  // borrador (o una pestaña guardada) traiga otra condición.
+  const canCollect = useCan('sales.payments')
+  const paymentMode = canCollect ? pos.paymentMode : 'none'
   const formData = useSaleFormDataStore()
   const {
     isSubmitting,
@@ -76,6 +82,8 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
   // Los errores locales solo se muestran después del primer intento de emitir, para no llenar
   // de rojo una pantalla recién abierta.
   const [submitAttempted, setSubmitAttempted] = useState(false)
+  // Qué se intentó: emitir exige más datos que solo guardar cambios (ver validatePosSale).
+  const [attemptedEmit, setAttemptedEmit] = useState(true)
   // Última venta emitida en esta sesión de caja: se muestra en una tira discreta del resumen
   // (en vez de un modal) mientras la pantalla ya quedó limpia para la siguiente.
   const [lastSale, setLastSale] = useState<Sale | null>(null)
@@ -134,6 +142,8 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
   const totals = calculateTotals(pos.lines, taxConfig)
   const documentType = formData.documentTypes.find((t) => t.id === pos.documentTypeId) ?? null
   const isInvoice = documentType?.code === INVOICE_CODE
+  const willSendToSunat =
+    formData.billingAutoSend && (isInvoice || documentType?.code === RECEIPT_CODE)
 
   // Serie y N° del comprobante. Al editar ya existen; al crear, el N° es referencial (el backend lo
   // asigna al emitir) y solo se muestra si form-data envía `next_correlative`.
@@ -150,29 +160,31 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
 
   // En "Completo" se paga el total; en "Adelanto" lo que se escribió; en "Sin pago" nada.
   const paidNow =
-    isEdit || pos.paymentMode === 'none'
+    isEdit || paymentMode === 'none'
       ? 0
-      : pos.paymentMode === 'full'
+      : paymentMode === 'full'
         ? totals.total
         : Math.min(pos.paymentAmount, totals.total)
   const balance = Math.max(totals.total - paidNow, 0)
 
-  const localErrors = submitAttempted
-    ? validatePosSale({
-        isEdit,
-        client: pos.client,
-        isGenericClient: pos.isGenericClient,
-        isInvoice,
-        documentTypeId: pos.documentTypeId,
-        issueDate: pos.issueDate,
-        lines: pos.lines,
-        taxConfig,
-        totals,
-        paymentMode: pos.paymentMode,
-        paymentAmount: pos.paymentAmount,
-        paymentMethod: pos.paymentMethod,
-      })
-    : {}
+  const validate = (emit: boolean) =>
+    validatePosSale({
+      isEdit,
+      emit,
+      client: pos.client,
+      isGenericClient: pos.isGenericClient,
+      isInvoice,
+      documentTypeId: pos.documentTypeId,
+      issueDate: pos.issueDate,
+      lines: pos.lines,
+      taxConfig,
+      totals,
+      paymentMode,
+      paymentAmount: pos.paymentAmount,
+      paymentMethod: pos.paymentMethod,
+    })
+
+  const localErrors = submitAttempted ? validate(attemptedEmit) : {}
 
   /** Error de un campo: primero el local (en vivo), si no el que mandó el servidor (422). Con
    * `prefix` también busca claves anidadas (ej. "payments.0.amount" para "payments"). */
@@ -226,7 +238,7 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
   }, [isEdit, proformaId])
 
   /** Texto del modal de confirmación: "Cliente · Comprobante · Total · Pago · Saldo". */
-  const buildConfirmSummary = (): string => {
+  const buildConfirmSummary = (emit: boolean): string => {
     const clientName = pos.client?.name ?? (pos.isGenericClient ? 'Cliente varios' : 'Sin cliente')
     const parts = [
       `Cliente: ${clientName}`,
@@ -249,93 +261,132 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
       )
       parts.push(`Saldo: ${formatMoney(balance, pos.currency)}`)
     }
+    // Envío automático: se avisa antes, porque después de enviado ya no se puede editar.
+    if (emit && willSendToSunat) {
+      parts.push('Se enviará a SUNAT')
+      if (isTooOldForSunat(pos.issueDate)) parts.push(OLD_DATE_NOTICE)
+    }
     return parts.join(' · ')
   }
 
-  /** emit = true → "Emitir venta"; false → "Guardar cambios" (solo en edición). */
+  // ═══════════════════════════════════════════════════════════════════════════
+  // GENERAR LA VENTA — empieza a leer por `submit`; cada paso está justo debajo.
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  /**
+   * Se ejecuta al pulsar "Emitir venta" (emit = true) o "Guardar cambios" de una venta que se
+   * está editando (emit = false).
+   */
   const submit = async (emit = true) => {
-    if (isSubmitting) return
+    if (isSubmitting) return // ya se está enviando: evita el doble clic
+
+    // PASO 1: revisar que no falte nada
+    if (!revisarDatos(emit)) return
+
+    // PASO 2: preguntar "¿Emitir la venta?"
+    if (!(await confirmarVenta(emit))) return
+
+    // PASO 3: juntar en una sola variable todo lo que hay en pantalla
+    const datos = juntarDatos()
+
+    // PASO 4: enviar la venta al backend
+    const venta = await enviarVenta(datos, emit)
+    if (!venta) return
+
+    // PASO 5: avisar que salió bien y dejar lista la pantalla
+    if (isEdit) terminarEdicion(venta, emit)
+    else terminarVentaNueva(venta)
+  }
+
+  /** PASO 1. true = todo bien. Si falta algo: aviso, campos en rojo y cursor en el primero. */
+  const revisarDatos = (emit: boolean): boolean => {
+    // Desde aquí los campos con error se pintan en rojo (ver `localErrors`).
     setSubmitAttempted(true)
+    setAttemptedEmit(emit)
 
-    const errors = validatePosSale({
-      isEdit,
-      client: pos.client,
-      isGenericClient: pos.isGenericClient,
-      isInvoice,
-      documentTypeId: pos.documentTypeId,
-      issueDate: pos.issueDate,
-      lines: pos.lines,
-      taxConfig,
-      totals,
-      paymentMode: pos.paymentMode,
-      paymentAmount: pos.paymentAmount,
-      paymentMethod: pos.paymentMethod,
-    })
-    // Si falta algo: aviso con TODO lo que falta (no solo lo primero), los campos quedan en rojo
-    // (submitAttempted) y la pantalla lleva el cursor al primero (onInvalid).
+    // `errors` es un objeto { campo: mensaje }. Vacío = no hay errores.
+    const errors = validate(emit)
+    if (Object.keys(errors).length === 0) return true
+
+    toastError(
+      emit ? 'No se puede emitir todavía' : 'No se puede guardar todavía',
+      summarizePosErrors(errors)
+    )
     const firstField = firstPosErrorField(errors)
-    if (Object.keys(errors).length > 0) {
-      toastWarning('No se puede emitir todavía', summarizePosErrors(errors))
-      if (firstField) onInvalid?.(firstField)
-      return
-    }
+    if (firstField) onInvalid?.(firstField)
+    return false
+  }
 
-    // Confirmación SIEMPRE antes de enviar (pedido del usuario): un resumen corto para revisar
-    // cliente, comprobante y montos antes de que la venta quede registrada.
-    const confirmed = await swalConfirm({
+  /** PASO 2. Muestra un resumen (cliente, comprobante, montos). true = el usuario aceptó. */
+  const confirmarVenta = (emit: boolean): Promise<boolean> =>
+    swalConfirm({
       title: emit ? '¿Emitir la venta?' : '¿Guardar los cambios?',
-      text: buildConfirmSummary(),
+      text: buildConfirmSummary(emit),
       confirmText: emit ? 'Sí, emitir' : 'Sí, guardar',
       cancelText: 'Revisar',
     })
-    if (!confirmed) return
 
-    const input = {
-      client: pos.client,
-      documentTypeId: pos.documentTypeId as number,
-      issueDate: pos.issueDate,
-      currency: pos.currency,
-      observation: pos.observation,
-      proformaId: pos.proforma?.id ?? null,
-      lines: pos.lines,
-      paymentMode: pos.paymentMode,
-      paymentAmount: pos.paymentAmount,
-      paymentMethod: pos.paymentMethod,
-      sellerId,
-      total: totals.total,
-    }
+  /** PASO 3. `pos` es la memoria de la pantalla (useSalePosStore): de ahí sale casi todo. */
+  const juntarDatos = () => ({
+    client: pos.client,
+    documentTypeId: pos.documentTypeId as number,
+    issueDate: pos.issueDate,
+    currency: pos.currency,
+    observation: pos.observation,
+    proformaId: pos.proforma?.id ?? null,
+    lines: pos.lines, // los productos del carrito
+    paymentMode, // completo, adelanto o sin pago
+    paymentAmount: pos.paymentAmount,
+    paymentMethod: pos.paymentMethod,
+    sellerId,
+    total: totals.total,
+  })
 
-    const result =
+  /**
+   * PASO 4. `buildCreatePayload` / `buildUpdatePayload` cambian los nombres a los que espera el
+   * backend (client → client_id). Devuelve la venta guardada, o null si falló.
+   */
+  const enviarVenta = async (
+    datos: ReturnType<typeof juntarDatos>,
+    emit: boolean
+  ): Promise<Sale | null> => {
+    const venta =
       isEdit && editSale
-        ? await updateFull(editSale.id, buildUpdatePayload(input, emit))
-        : await createFull(buildCreatePayload(input))
+        ? await updateFull(editSale.id, buildUpdatePayload(datos, emit)) // PUT /sales/{id}/full
+        : await createFull(buildCreatePayload(datos)) // POST /sales/full
 
-    if (!result) {
+    if (!venta) {
       toastError('No se pudo guardar', useSaleFormStore.getState().error ?? 'Revisa los datos.')
-      return
     }
+    return venta
+  }
 
-    // Al editar se vuelve al detalle de esa venta (no tiene sentido seguir en caja).
-    if (isEdit) {
-      toastSuccess(emit ? 'Venta emitida' : 'Cambios guardados', result.code)
-      router.push(`/sales/${result.id}`)
-      return
-    }
+  /** PASO 5 (al editar). Avisa y vuelve al detalle de esa venta. */
+  const terminarEdicion = (venta: Sale, emit: boolean) => {
+    toastSuccess(emit ? 'Venta emitida' : 'Cambios guardados', venta.code)
+    if (emit) notifyBillingResult(venta)
+    router.push(`/sales/${venta.id}`)
+  }
 
-    // Al crear: toast de éxito (con acción "Ver" para abrir la venta) y pantalla limpia al
-    // instante para la siguiente. Se usa `toast` de sonner directo porque el helper toastSuccess
-    // no admite botón de acción.
+  /** PASO 5 (al crear). Avisa y limpia la pantalla para la siguiente venta. */
+  const terminarVentaNueva = (venta: Sale) => {
+    // Se usa `toast` directo porque toastSuccess no admite el botón "Ver".
     toast.success('Venta emitida', {
       description:
-        `${result.code} · ${formatMoney(result.total, result.currency)}` +
-        (result.balance > 0 ? ` · Saldo ${formatMoney(result.balance, result.currency)}` : ''),
-      action: { label: 'Ver', onClick: () => router.push(`/sales/${result.id}`) },
+        `${venta.code} · ${formatMoney(venta.total, venta.currency)}` +
+        (venta.balance > 0 ? ` · Saldo ${formatMoney(venta.balance, venta.currency)}` : ''),
+      action: { label: 'Ver', onClick: () => router.push(`/sales/${venta.id}`) },
     })
-    setLastSale(result)
+    // Si se envió a SUNAT en el mismo clic, se avisa si fue aceptada o rechazada.
+    notifyBillingResult(venta)
+    setLastSale(venta)
+
+    // Limpiar errores, carrito y cliente.
     setSubmitAttempted(false)
     resetForm()
     pos.reset()
-    onCreated?.()
+    onCreated?.() // cierra la pestaña de este cliente
+
     // El correlativo avanzó: se refresca para mostrar el siguiente N°.
     void useSaleFormDataStore.getState().load(true)
     // Si se llegó con ?proforma=..., se limpia la URL para no volver a importarla.
@@ -371,6 +422,9 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
     serverError: error,
     lastSale,
     canChooseSeller,
+    canCollect,
+    /** Lista de errores visibles, para el aviso rojo junto al botón "Emitir venta". */
+    pendingErrors: [...new Set(Object.values(localErrors))],
     sellerId,
   }
 }

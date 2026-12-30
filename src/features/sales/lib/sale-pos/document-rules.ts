@@ -1,5 +1,8 @@
 // src/features/sales/lib/sale-pos/document-rules.ts
 
+/** Código SUNAT de la factura. */
+export const INVOICE_CODE = '01'
+
 /** Dígitos del DNI y del RUC (Perú). */
 export const DNI_LENGTH = 8
 export const RUC_LENGTH = 11
@@ -27,6 +30,23 @@ export function validateClientDocument(document: string, isInvoice: boolean): st
   return document.length === DNI_LENGTH || document.length === RUC_LENGTH
     ? null
     : `Ingresa un DNI (${DNI_LENGTH} dígitos) o RUC (${RUC_LENGTH} dígitos).`
+}
+
+/**
+ * SUNAT: una factura solo se emite a un cliente con RUC. Devuelve el error o null si está bien.
+ * La usan "Realizar venta" y "Cambiar estado" de la lista, para que la regla sea una sola.
+ */
+export function validateInvoiceClient(
+  client: { document: string | null } | null
+): string | null {
+  if (!client) return 'La factura requiere un cliente.'
+  const document = client.document?.trim() ?? ''
+  if (!document) {
+    return 'El cliente no tiene RUC registrado. Complétalo en Clientes o elige otro cliente.'
+  }
+  return /^\d+$/.test(document) && document.length === RUC_LENGTH
+    ? null
+    : `La factura requiere un cliente con RUC (${RUC_LENGTH} dígitos).`
 }
 
 /** "DNI", "RUC" o null según la cantidad de dígitos (para mostrarlo al lado del número). */

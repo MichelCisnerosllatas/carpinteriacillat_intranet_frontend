@@ -5,6 +5,7 @@ export type CompanyBranchApiItem = {
   id: number
   name: string
   address: string
+  sunat_code?: string
   schedule: string | null
   latitude: number | null
   longitude: number | null

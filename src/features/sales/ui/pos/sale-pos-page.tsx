@@ -51,6 +51,10 @@ export function SalePosPage({ mode, id, proformaId, startNew = false }: SalePosP
     onInvalid: (field) => {
       if (field === 'client_id') focusClient()
       else if (field === 'details') focusProductSearch()
+      else if (field === 'payment')
+        document
+          .getElementById('pos-payment')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       else window.scrollTo({ top: 0, behavior: 'smooth' })
     },
   });
@@ -76,7 +80,7 @@ export function SalePosPage({ mode, id, proformaId, startNew = false }: SalePosP
   // Importar una proforma requiere poder ver proformas (ver ROLES_Y_PERMISOS.md)
   const canViewProformas = useCan('proformas.view');
 
-  // "Cliente" = primero el N° de documento (DNI/RUC + Enter). Si está desactivado ("Cliente
+  // "Cliente" = primero el N° de documento (DNI/RUC). Si está desactivado ("Cliente
   // varios"), el nombre.
   const focusClient = () => {
     const documentInput = document.getElementById('pos-client-document') as HTMLInputElement | null
@@ -123,12 +127,13 @@ export function SalePosPage({ mode, id, proformaId, startNew = false }: SalePosP
     onSubmit: () => void sale.submit(true),
   })
 
-  const handleAddFreeLine = () => {
-    const key = addFreeLine()
-    // La línea libre necesita descripción: se enfoca su campo apenas aparece.
+  const handleAddFreeLine = (description = '') => {
+    const key = addFreeLine(description)
+    // Se enfoca lo que falta llenar: la descripción o, si ya viene escrita, la cantidad.
+    const field = description ? 'quantity' : 'description'
     window.setTimeout(() => {
       document
-        .querySelector<HTMLTextAreaElement>(`[data-line="${key}"][data-field="description"]`)
+        .querySelector<HTMLElement>(`[data-line="${key}"][data-field="${field}"]`)
         ?.focus()
     }, 0)
   }
@@ -250,6 +255,8 @@ export function SalePosPage({ mode, id, proformaId, startNew = false }: SalePosP
             isEdit={sale.isEdit}
             canChooseSeller={sale.canChooseSeller}
             sellerId={sale.sellerId}
+            canCollect={sale.canCollect}
+            pendingErrors={sale.pendingErrors}
             documentTypeName={sale.documentType?.name ?? null}
             documentNumber={sale.documentNumber}
             totals={sale.totals}

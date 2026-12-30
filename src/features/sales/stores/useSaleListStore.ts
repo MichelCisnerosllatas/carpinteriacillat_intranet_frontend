@@ -3,7 +3,8 @@ import { salesService } from '../services/sales.service'
 import type { SaleListRequestDto, SaleJoinApiItem } from '../model/saleget.dto'
 import type { LinksPaginationType } from '@/shared/type/linksPagination.type'
 import type { MetaPaginationType } from '@/shared/type/metaPagination.type'
-import type { Sale } from '../data/schema'
+import type { SaleBillingApiBlock } from '../model/sale-api-item.dto'
+import type { Sale, SaleBilling } from '../data/schema'
 
 type State = {
   hasLoaded: boolean
@@ -34,11 +35,35 @@ const defaultFilters: SaleListRequestDto = {
   search: '',
   status: undefined,
   payment_status: undefined,
+  billing_status: undefined,
   client_id: undefined,
   user_id: undefined,
   date_from: '',
   date_to: '',
 }
+
+export const mapBillingFromApi = (billing?: SaleBillingApiBlock): SaleBilling => ({
+  status: billing?.status ?? 'no_enviado',
+  label: billing?.label ?? 'No enviado',
+  tone: billing?.tone ?? 'neutral',
+  message: billing?.message ?? null,
+  sentAt: billing?.sent_at ?? null,
+  sunatCode: billing?.sunat_code ?? null,
+  observations: billing?.observations ?? [],
+  files: billing?.files
+    ? {
+        pdfA4: billing.files.pdf_a4 ?? null,
+        pdfTicket: billing.files.pdf_ticket_80 ?? null,
+        xml: billing.files.xml ?? null,
+        cdr: billing.files.cdr_xml ?? null,
+      }
+    : null,
+  canSend: billing?.can_send ?? false,
+  canCorrect: billing?.can_correct ?? false,
+  canVoid: billing?.can_void ?? false,
+  canCheck: billing?.can_check ?? false,
+  canCreateNote: billing?.can_create_note ?? false,
+})
 
 export const mapSaleFromApi = (item: SaleJoinApiItem): Sale => ({
   // El endpoint -join (detalle por id) no siempre trae los ids planos (client_id,
@@ -48,6 +73,7 @@ export const mapSaleFromApi = (item: SaleJoinApiItem): Sale => ({
   id: item.id,
   clientId: item.client_id ?? item.client?.id ?? null,
   clientBusinessName: item.client?.business_name ?? null,
+  clientDocument: item.client?.document_number ?? null,
   saleDocumentTypeId: item.sale_document_type_id ?? item.sale_document_type?.id ?? null,
   saleDocumentTypeName: item.sale_document_type?.name ?? null,
   saleDocumentTypeCode: item.sale_document_type?.code ?? null,
@@ -76,6 +102,7 @@ export const mapSaleFromApi = (item: SaleJoinApiItem): Sale => ({
   paymentStatus: item.payment_status,
   currency: item.currency,
   status: item.status,
+  billing: mapBillingFromApi(item.billing),
   observation: item.observation,
   details: (item.details ?? []).map((d) => ({
     id: d.id,

@@ -17,6 +17,7 @@ import { useConfirmClientInTabs } from '../../hooks/useConfirmClientInTabs'
 import { AutocompleteInput } from './autocomplete-input'
 import { ClientDocumentField } from './client-document-field'
 import { FieldError } from './field-error'
+import { NotFoundNotice } from './not-found-notice'
 import { useCan } from '@/features/auth/hooks/usePermission'
 
 // "Cliente varios" se ofrece como una opción más de la lista (no como estado por defecto).
@@ -44,7 +45,8 @@ interface ClientFieldProps {
 /**
  * Campo "Cliente":
  *   [DNI / RUC ⏎] [Nombre del cliente...] [🔍] [👤+] [extra]
- * - DNI/RUC + Enter: busca el cliente exacto en la base de datos (useClientDocumentLookup).
+ * - DNI/RUC: al completar el número busca el cliente en la base de datos. Si existe, lo elige;
+ *   si no existe, muestra el aviso con "Registrar cliente" (useClientDocumentLookup).
  * - Nombre: autocompletado por nombre o documento.
  * - Lupa: buscador completo. 👤+: registrar cliente nuevo.
  * Lo elegido se guarda en `useSalePosStore.client`.
@@ -73,7 +75,7 @@ export function ClientField({
   const allowGeneric = !isInvoice
   // Antes de elegir un cliente: ¿ya está en otra pestaña? (pregunta "Ir a esa / Usar aquí").
   const confirmClient = useConfirmClientInTabs(checkOtherTabs)
-  // N° de documento + Enter → busca el cliente. Si lo encuentra, el cursor pasa a productos.
+  // N° de documento → busca el cliente. Si lo encuentra, el cursor pasa a productos.
   const documentLookup = useClientDocumentLookup({ isInvoice, onFound: onPicked, confirmClient })
 
   useEffect(() => {
@@ -146,6 +148,7 @@ export function ClientField({
           value={documentLookup.value}
           status={documentLookup.status}
           isInvoice={isInvoice}
+          invalid={Boolean(error) && !isGenericClient}
           // Con "Cliente varios" no hay documento que buscar.
           disabled={disabled || isGenericClient}
           onChange={documentLookup.onChange}
@@ -212,7 +215,21 @@ export function ClientField({
         </div>
       </div>
 
-      {/* Error de la búsqueda por documento (no existe, dígitos incompletos...). */}
+      {/* NO EXISTE un cliente con ese documento → registrarlo. */}
+      {documentLookup.status === 'notFound' && (
+        <NotFoundNotice
+          message={
+            canCreateClient
+              ? `No hay un cliente registrado con el documento ${documentLookup.value}.`
+              : `No hay un cliente registrado con el documento ${documentLookup.value}. No tienes permiso para registrarlo: pídelo a un administrador.`
+          }
+          actionLabel={canCreateClient ? 'Registrar cliente' : undefined}
+          actionIcon={<UserPlus />}
+          onAction={canCreateClient ? () => setQuickCreateOpen(true) : undefined}
+        />
+      )}
+
+      {/* Otros errores de la búsqueda por documento (dígitos incompletos, sin conexión...). */}
       {documentLookup.error && (
         <p className="text-destructive flex items-center gap-1.5 text-xs font-medium">
           <AlertCircle className="size-3.5 shrink-0" />
@@ -233,6 +250,8 @@ export function ClientField({
         onOpenChange={setQuickCreateOpen}
         // Lo que ya se escribió en el campo sirve como razón social inicial.
         initialName={client || isGenericClient ? '' : query}
+        // Y el DNI/RUC escrito, como número de documento.
+        initialDocument={client || isGenericClient ? '' : documentLookup.value}
         onCreated={handleSelectedFromDialog}
       />
     </div>

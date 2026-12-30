@@ -11,6 +11,8 @@ interface ClientDocumentFieldProps {
   value: string
   status: DocumentLookupStatus
   isInvoice: boolean
+  /** true = falta el cliente o su documento no sirve para el comprobante. */
+  invalid?: boolean
   disabled?: boolean
   onChange: (value: string) => void
   /** Enter: buscar el cliente. */
@@ -20,17 +22,19 @@ interface ClientDocumentFieldProps {
 /**
  * Input "DNI / RUC" al lado del nombre del cliente. Solo dibuja: la lógica (validar y buscar)
  * está en `useClientDocumentLookup`. El ícono de la derecha cuenta en qué va la búsqueda:
- *   ⏎ escribiendo · ⟳ buscando · ✓ encontrado · ⚠ error
+ *   ⏎ escribiendo · ⟳ buscando · ✓ encontrado · ⚠ no existe o error
  */
 export function ClientDocumentField({
   value,
   status,
   isInvoice,
+  invalid = false,
   disabled,
   onChange,
   onSearch,
 }: ClientDocumentFieldProps) {
   const kind = getDocumentKind(value)
+  const hasError = status === 'error' || status === 'notFound' || invalid
 
   return (
     // sm:w-52: entran los 11 dígitos del RUC + la etiqueta "RUC" y el ícono de la derecha.
@@ -43,8 +47,8 @@ export function ClientDocumentField({
         placeholder={isInvoice ? 'RUC ⏎' : 'DNI / RUC ⏎'}
         value={value}
         disabled={disabled}
-        aria-label="Número de documento del cliente (Enter para buscar)"
-        aria-invalid={status === 'error' || undefined}
+        aria-label="Número de documento del cliente (se busca al completarlo)"
+        aria-invalid={hasError || undefined}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
           if (e.key !== 'Enter') return
@@ -54,8 +58,8 @@ export function ClientDocumentField({
         }}
         className={cn(
           'pr-14 tabular-nums',
-          status === 'found' && 'border-emerald-500 focus-visible:ring-emerald-500/30',
-          status === 'error' && 'bg-destructive/5'
+          status === 'found' && !hasError && 'border-emerald-500 focus-visible:ring-emerald-500/30',
+          hasError && 'bg-destructive/5'
         )}
       />
 
@@ -63,9 +67,9 @@ export function ClientDocumentField({
       <div className="text-muted-foreground pointer-events-none absolute inset-y-0 right-2 flex items-center gap-1">
         {kind && <span className="text-[10px] font-semibold">{kind}</span>}
         {status === 'searching' && <Loader2 className="size-4 animate-spin" />}
-        {status === 'found' && <CheckCircle2 className="size-4 text-emerald-600" />}
-        {status === 'error' && <AlertCircle className="text-destructive size-4" />}
-        {status === 'idle' && value && <CornerDownLeft className="size-3.5" />}
+        {status === 'found' && !hasError && <CheckCircle2 className="size-4 text-emerald-600" />}
+        {hasError && status !== 'searching' && <AlertCircle className="text-destructive size-4" />}
+        {status === 'idle' && !hasError && value && <CornerDownLeft className="size-3.5" />}
       </div>
     </div>
   )

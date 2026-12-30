@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { useRouter } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
+import { InfoTooltip } from '@/shared/ui/info-tooltip'
 import { Input } from '@/shared/ui/input'
 import { NumberInput } from '@/shared/ui/number-input'
 import { Textarea } from '@/shared/ui/textarea'
@@ -25,6 +26,7 @@ import { useCompanyBranchFormStore } from '../../stores/useCompanyBranchFormStor
 const schema = z.object({
   name:      z.string().min(1, 'El nombre es requerido.').max(150),
   address:   z.string().min(1, 'La dirección es requerida.'),
+  sunat_code: z.string().regex(/^\d{4}$/, 'El código SUNAT debe tener 4 dígitos. Ej: 0000.'),
   schedule:  z.string().max(255).optional().or(z.literal('')),
   latitude:  z.union([z.number().min(-90).max(90), z.nan()]).optional(),
   longitude: z.union([z.number().min(-180).max(180), z.nan()]).optional(),
@@ -42,7 +44,7 @@ export function CompanyBranchForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', address: '', schedule: '', latitude: undefined, longitude: undefined, status: 1 },
+    defaultValues: { name: '', address: '', sunat_code: '0000', schedule: '', latitude: undefined, longitude: undefined, status: 1 },
   })
 
   useEffect(() => {
@@ -50,6 +52,7 @@ export function CompanyBranchForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
       form.reset({
         name:      resolved.name,
         address:   resolved.address,
+        sunat_code: resolved.sunatCode,
         schedule:  resolved.schedule ?? '',
         latitude:  resolved.latitude ?? undefined,
         longitude: resolved.longitude ?? undefined,
@@ -70,6 +73,7 @@ export function CompanyBranchForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
     const payload = {
       name: values.name,
       address: values.address,
+      sunat_code: values.sunat_code,
       schedule: values.schedule ? values.schedule : undefined,
       latitude: values.latitude !== undefined && !Number.isNaN(values.latitude) ? values.latitude : undefined,
       longitude: values.longitude !== undefined && !Number.isNaN(values.longitude) ? values.longitude : undefined,
@@ -118,6 +122,16 @@ export function CompanyBranchForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
               <FormItem>
                 <FormLabel>Dirección <span className="text-destructive">*</span></FormLabel>
                 <FormControl><Textarea placeholder="Dirección de la sucursal" className="resize-none" rows={3} {...field} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )} />
+            <FormField control={form.control} name="sunat_code" render={({ field }) => (
+              <FormItem>
+                <div className="flex items-center gap-1.5">
+                  <FormLabel>Código SUNAT <span className="text-destructive">*</span></FormLabel>
+                  <InfoTooltip text="Código de establecimiento registrado en SUNAT. 0000 es el domicilio fiscal; los demás locales tienen el suyo (0001, 0002...) en tu Ficha RUC." />
+                </div>
+                <FormControl><Input placeholder="0000" inputMode="numeric" maxLength={4} {...field} /></FormControl>
                 <FormMessage />
               </FormItem>
             )} />

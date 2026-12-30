@@ -2,6 +2,7 @@
 'use client'
 
 import { ShoppingCart } from 'lucide-react'
+import { cn } from '@/shared/lib/utils'
 import { useSalePosStore } from '../../stores/useSalePosStore'
 import type { TaxConfig } from '../../lib/sale-pos'
 import { CART_GRID_COLS, CartRow } from './cart-row'
@@ -38,14 +39,22 @@ export function CartTable({ currency, taxConfig, errorFor, focusProductSearch }:
   }
 
   if (lines.length === 0) {
+    const error = errorFor('details')
     return (
-      <div className="flex flex-col items-center gap-1 rounded-lg border border-dashed px-4 py-10 text-center">
-        <ShoppingCart className="text-muted-foreground/50 mb-2 size-8" />
+      <div
+        className={cn(
+          'flex flex-col items-center gap-1 rounded-lg border border-dashed px-4 py-10 text-center',
+          error && 'border-destructive bg-destructive/5'
+        )}
+      >
+        <ShoppingCart
+          className={cn('mb-2 size-8', error ? 'text-destructive' : 'text-muted-foreground/50')}
+        />
         <p className="text-sm font-medium">El carrito está vacío</p>
         <p className="text-muted-foreground text-xs">
           Busca un producto arriba y pulsa Enter para agregarlo.
         </p>
-        <FieldError message={errorFor('details')} />
+        <FieldError message={error} />
       </div>
     )
   }

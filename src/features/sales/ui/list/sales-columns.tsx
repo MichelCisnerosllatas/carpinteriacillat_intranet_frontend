@@ -6,6 +6,7 @@ import { Checkbox } from '@/shared/ui/checkbox'
 import { DataTableColumnHeader } from '@/shared/ui/data-table/column-header'
 import { getSaleStatusOption, getSalePaymentStatusOption } from '../../data/data'
 import type { Sale } from '../../data/schema'
+import { BillingBadge } from '../billing/billing-badge'
 import { SalesRowActions } from './sales-row-actions'
 import { formatDate } from '@/shared/lib/date'
 import { RegisteredAt } from '@/shared/ui/registered-at'
@@ -123,6 +124,16 @@ export const salesColumns: ColumnDef<Sale>[] = [
     enableSorting: true,
     enableHiding: true,
     meta: { className: 'w-[110px]', label: 'Estado' },
+  },
+
+  {
+    id: 'billing',
+    accessorFn: (row) => row.billing.label,
+    header: ({ column }) => <DataTableColumnHeader column={column} title="SUNAT" />,
+    cell: ({ row }) => <BillingBadge sale={row.original} />,
+    enableSorting: true,
+    enableHiding: true,
+    meta: { className: 'w-[120px]', label: 'SUNAT' },
   },
 
   {

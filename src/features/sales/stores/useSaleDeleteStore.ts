@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { salesService } from '../services/sales.service'
 import { useSaleListStore } from './useSaleListStore'
 import { formatDatetime } from '@/shared/lib/utils'
+import { getApiErrorMessage } from '@/shared/lib/api-errors'
 import type { SaleStatus } from '../data/schema'
 
 type State = {
@@ -28,8 +29,8 @@ export const useSaleDeleteStore = create<State & Action>((set) => ({
       await salesService.patch(id, { status: newStatus, sale_updated_at: formatDatetime() })
       await useSaleListStore.getState().load()
       return true
-    } catch {
-      set({ error: 'No se pudo cambiar el estado.' })
+    } catch (error: any) {
+      set({ error: getApiErrorMessage(error, 'No se pudo cambiar el estado.') })
       return false
     } finally {
       set({ isLoading: false })
@@ -42,8 +43,8 @@ export const useSaleDeleteStore = create<State & Action>((set) => ({
       await salesService.delete(id)
       await useSaleListStore.getState().load()
       return true
-    } catch {
-      set({ error: 'No se pudo eliminar el registro.' })
+    } catch (error: any) {
+      set({ error: getApiErrorMessage(error, 'No se pudo eliminar el registro.') })
       return false
     } finally {
       set({ isLoading: false })

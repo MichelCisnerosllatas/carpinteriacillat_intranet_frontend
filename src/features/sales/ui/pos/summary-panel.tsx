@@ -2,7 +2,7 @@
 'use client'
 
 import Link from 'next/link'
-import { CheckCircle2, FileText, Loader2, Package, Save, Send, User, UserCheck } from 'lucide-react'
+import { AlertCircle, CheckCircle2, FileText, Loader2, Package, Save, Send, User, UserCheck } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { IconButton } from '@/shared/ui/icon-button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
@@ -35,6 +35,10 @@ interface SummaryPanelProps {
   canChooseSeller: boolean
   /** Vendedor efectivo (el elegido o, por defecto, el usuario de la sesión). */
   sellerId: number | null
+  /** false = sin permiso para registrar pagos. */
+  canCollect: boolean
+  /** Lo que falta completar o corregir (vacío si no hay errores). */
+  pendingErrors: string[]
 }
 
 /**
@@ -58,6 +62,8 @@ export function SummaryPanel({
   lastSale,
   canChooseSeller,
   sellerId,
+  canCollect,
+  pendingErrors,
 }: SummaryPanelProps) {
   const { client, isGenericClient, lines, currency, setSellerId } = useSalePosStore()
   const units = lines.reduce((acc, l) => acc + (Number(l.quantity) || 0), 0)
@@ -119,8 +125,27 @@ export function SummaryPanel({
             currency={currency}
             paidNow={paidNow}
             balance={balance}
+            canCollect={canCollect}
             errorFor={errorFor}
           />
+        )}
+
+        {/* Resumen de errores al lado del botón: los campos también quedan en rojo. */}
+        {pendingErrors.length > 0 && (
+          <div
+            role="alert"
+            className="border-destructive/50 bg-destructive/5 text-destructive flex gap-2 rounded-md border px-3 py-2 text-xs"
+          >
+            <AlertCircle className="mt-0.5 size-4 shrink-0" />
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="font-semibold">Revisa los campos en rojo</span>
+              <ul className="list-disc pl-4">
+                {pendingErrors.map((message) => (
+                  <li key={message}>{message}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
         )}
       </div>
 

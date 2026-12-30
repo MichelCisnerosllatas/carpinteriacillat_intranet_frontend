@@ -6,6 +6,8 @@ type State = {
   documentTypes: SaleFormDataDocumentTypeDto[]
   igvEnabled: boolean
   igvRate: number
+  /** true = al emitir, la venta se envía sola a SUNAT. */
+  billingAutoSend: boolean
   currencies: SaleFormDataOptionDto[]
   hasLoaded: boolean
   isLoading: boolean
@@ -33,6 +35,7 @@ export const useSaleFormDataStore = create<State & Action>((set, get) => ({
   documentTypes: [],
   igvEnabled: true,
   igvRate: 18,
+  billingAutoSend: false,
   currencies: DEFAULT_CURRENCIES,
   hasLoaded: false,
   isLoading: false,
@@ -50,6 +53,7 @@ export const useSaleFormDataStore = create<State & Action>((set, get) => ({
         documentTypes: res.data.document_types ?? [],
         igvEnabled: Boolean(res.data.igv?.enabled),
         igvRate: Number(res.data.igv?.rate ?? 0),
+        billingAutoSend: res.data.billing?.auto_send ?? false,
         currencies: res.data.currencies?.length ? res.data.currencies : DEFAULT_CURRENCIES,
         hasLoaded: true,
         isLoading: false,

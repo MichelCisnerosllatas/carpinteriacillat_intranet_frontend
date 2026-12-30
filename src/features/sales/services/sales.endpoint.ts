@@ -12,5 +12,11 @@ export const SALES_ENDPOINTS = {
     formData: `${BASE}/form-data`,
     postFull: `${BASE}/full`,
     putFull: (id: number) => `${BASE}/${id}/full`,
+    // Facturación electrónica (SUNAT).
+    billingSend: (id: number) => `${BASE}/${id}/billing/send`,
+    billingCorrect: (id: number) => `${BASE}/${id}/billing/correct`,
+    billingVoid: (id: number) => `${BASE}/${id}/billing/void`,
+    billingCheck: (id: number) => `${BASE}/${id}/billing/check`,
+    billingFile: (id: number, type: string) => `${BASE}/${id}/billing/files/${type}`,
   },
 }

@@ -27,11 +27,16 @@ import { BranchMultiSelect, useShowBranchFilter } from '@/features/company/branc
 import { useSaleListStore } from '../../stores/useSaleListStore'
 import { useSaleDeleteStore } from '../../stores/useSaleDeleteStore'
 import { SALE_STATUS_OPTIONS, SALE_PAYMENT_STATUS_OPTIONS } from '../../data/data'
+import { BILLING_FILTERS } from '../../data/billing'
 import type { SaleStatus, SalePaymentStatus } from '../../data/schema'
 import { salesColumns } from './sales-columns'
 import { ErrorState } from '@/widgets/error/error-state'
 import { CircleProgressIndicatorPage } from '@/widgets/CircleProgressIndicatorPage'
 import { useCan } from '@/features/auth/hooks/usePermission'
+
+/** Opción elegida en el filtro SUNAT → estados que se piden al backend. */
+const billingStatuses = (option: string) =>
+  BILLING_FILTERS.find((f) => f.value === option)?.statuses
 
 export function SalesTable() {
   const { items, meta, filters, hasLoaded, isInitialLoading, isFetching, isError, message, load, reset } =
@@ -56,6 +61,9 @@ export function SalesTable() {
   const [search, setSearch] = useState(filters.search ?? '')
   const [status, setStatus] = useState<string>(filters.status ?? 'all')
   const [paymentStatus, setPaymentStatus] = useState<string>(filters.payment_status ?? 'all')
+  const [billing, setBilling] = useState<string>(
+    BILLING_FILTERS.find((f) => f.statuses === filters.billing_status)?.value ?? 'all'
+  )
   const [clientId, setClientId] = useState<number | null>(filters.client_id ?? null)
   const [sellerId, setSellerId] = useState<number | null>(filters.user_id ?? null)
   const [branchIds, setBranchIds] = useState<number[]>(filters.branch_ids ?? [])
@@ -91,6 +99,7 @@ export function SalesTable() {
         search,
         status: status === 'all' ? undefined : (status as SaleStatus),
         payment_status: paymentStatus === 'all' ? undefined : (paymentStatus as SalePaymentStatus),
+        billing_status: billingStatuses(billing),
         client_id: clientId ?? undefined,
         user_id: sellerId ?? undefined,
         branch_ids: branchIds.length ? branchIds : undefined,
@@ -107,6 +116,7 @@ export function SalesTable() {
   const applyFilters = (overrides: {
     status?: string
     paymentStatus?: string
+    billing?: string
     clientId?: number | null
     sellerId?: number | null
     branchIds?: number[]
@@ -125,6 +135,7 @@ export function SalesTable() {
       search,
       status: nextStatus === 'all' ? undefined : (nextStatus as SaleStatus),
       payment_status: nextPaymentStatus === 'all' ? undefined : (nextPaymentStatus as SalePaymentStatus),
+      billing_status: billingStatuses(overrides.billing ?? billing),
       client_id: nextClientId ?? undefined,
       user_id: nextSellerId ?? undefined,
       branch_ids: nextBranchIds.length ? nextBranchIds : undefined,
@@ -136,6 +147,7 @@ export function SalesTable() {
 
   const handleStatusChange = (value: string) => { setStatus(value); applyFilters({ status: value }) }
   const handlePaymentStatusChange = (value: string) => { setPaymentStatus(value); applyFilters({ paymentStatus: value }) }
+  const handleBillingChange = (value: string) => { setBilling(value); applyFilters({ billing: value }) }
   const handleClientIdChange = (value: number | null) => { setClientId(value); applyFilters({ clientId: value }) }
   const handleSellerIdChange = (value: number | null) => { setSellerId(value); applyFilters({ sellerId: value }) }
   const handleBranchIdsChange = (value: number[]) => { setBranchIds(value); applyFilters({ branchIds: value }) }
@@ -169,6 +181,7 @@ export function SalesTable() {
     setSearch('')
     setStatus('all')
     setPaymentStatus('all')
+    setBilling('all')
     setClientId(null)
     setSellerId(null)
     setBranchIds([])
@@ -179,6 +192,7 @@ export function SalesTable() {
       search: '',
       status: undefined,
       payment_status: undefined,
+      billing_status: undefined,
       client_id: undefined,
       user_id: undefined,
       branch_ids: undefined,
@@ -194,7 +208,7 @@ export function SalesTable() {
     void load().finally(() => setIsUserFetching(false))
   }
 
-  const hasActiveFilters = search !== '' || status !== 'all' || paymentStatus !== 'all' || clientId !== null || sellerId !== null || branchIds.length > 0 || dateFrom !== '' || dateTo !== ''
+  const hasActiveFilters = search !== '' || status !== 'all' || paymentStatus !== 'all' || billing !== 'all' || clientId !== null || sellerId !== null || branchIds.length > 0 || dateFrom !== '' || dateTo !== ''
 
   const handleBulkDelete = async () => {
     await swalDeleteConfirm(
@@ -279,6 +293,22 @@ export function SalesTable() {
                 {SALE_PAYMENT_STATUS_OPTIONS.map((s) => (
                   <SelectItem key={s.value} value={s.value}>
                     {s.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="text-muted-foreground text-xs">SUNAT</span>
+            <Select value={billing} disabled={isFetching} onValueChange={handleBillingChange}>
+              <SelectTrigger className="h-8 w-full sm:w-[140px]">
+                <SelectValue placeholder="SUNAT" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos</SelectItem>
+                {BILLING_FILTERS.map((f) => (
+                  <SelectItem key={f.value} value={f.value}>
+                    {f.label}
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -17,14 +17,19 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
-import { swalConfirmAction, swalDeleteConfirm } from '@/shared/lib/swal'
+import { swalConfirm, swalConfirmAction, swalDeleteConfirm, swalError } from '@/shared/lib/swal'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { useSaleListStore } from '../../stores/useSaleListStore'
 import { useSaleDeleteStore } from '../../stores/useSaleDeleteStore'
 import { getSaleStatusOption, getValidStatusTransitions, formatSaleCurrency } from '../../data/data'
+import { canCancelWithoutSunat } from '../../data/billing'
+import { useSaleBillingActions } from '../../hooks/useSaleBillingActions'
+import { notifyBillingResult } from '../../lib/billing'
+import { INVOICE_CODE, validateInvoiceClient } from '../../lib/sale-pos'
 import type { Sale, SaleStatus } from '../../data/schema'
 import { useCan } from '@/features/auth/hooks/usePermission'
+import { BillingMenuItems } from '../billing/billing-menu-items'
 
 export function SalesRowActions({ row }: { row: Row<Sale> }) {
   const router = useRouter()
@@ -32,7 +37,14 @@ export function SalesRowActions({ row }: { row: Row<Sale> }) {
   const { deleteItem, changeStatus } = useSaleDeleteStore()
   // payment_status NUNCA se cambia desde acá — solo `status` (ciclo de vida del documento) tiene
   // transiciones editables, ver «Conceptos clave» punto 5-6 en sales.md.
-  const transitions = getValidStatusTransitions(row.original.status)
+  // Si SUNAT tiene el comprobante no se ofrece "Anulada": se usa "Anular en SUNAT".
+  const transitions = getValidStatusTransitions(row.original.status).filter(
+    (t) => t.value !== 'ANULADA' || canCancelWithoutSunat(row.original)
+  )
+  const billing = useSaleBillingActions(
+    row.original,
+    () => void useSaleListStore.getState().load()
+  )
 
   // Permisos del usuario (ver ROLES_Y_PERMISOS.md)
   const canView = useCan('sales.view')
@@ -57,6 +69,30 @@ export function SalesRowActions({ row }: { row: Row<Sale> }) {
   const handleChangeStatus = async (newStatus: SaleStatus) => {
     const opt = getSaleStatusOption(newStatus)
     const sale = row.original
+
+    // Una factura no se emite sin cliente con RUC (misma regla que "Realizar venta").
+    if (newStatus === 'EMITIDA' && sale.saleDocumentTypeCode === INVOICE_CODE) {
+      const error = validateInvoiceClient(
+        sale.clientId ? { document: sale.clientDocument } : null
+      )
+      if (error) {
+        const title = `No se puede emitir ${sale.code}`
+        if (!showEdit) {
+          swalError(title, error)
+          return
+        }
+        const goToEdit = await swalConfirm({
+          title,
+          text: error,
+          icon: 'error',
+          confirmText: 'Editar venta',
+          cancelText: 'Cerrar',
+        })
+        if (goToEdit) handleEdit()
+        return
+      }
+    }
+
     // `status` (documento) y `payment_status` (cobro) son independientes a propósito — se puede
     // emitir con saldo pendiente, el cobro normalmente sigue durante la fabricación (ver
     // «Conceptos clave» punto 5 en sales.md). Esto NO bloquea nada — solo avisa, para que no se
@@ -77,8 +113,11 @@ export function SalesRowActions({ row }: { row: Row<Sale> }) {
         if (ok) {
           toastSuccess('Estado actualizado', `"${row.original.code}" ahora está ${opt.label.toLowerCase()}.`)
           close()
+          // Con el envío automático, al emitir también se envió a SUNAT: se avisa el resultado.
+          const updated = useSaleListStore.getState().items.find((i) => i.id === sale.id)
+          if (newStatus === 'EMITIDA' && updated) notifyBillingResult(updated)
         } else {
-          showError('No se pudo cambiar el estado.')
+          showError(useSaleDeleteStore.getState().error ?? 'No se pudo cambiar el estado.')
         }
       },
     })
@@ -94,7 +133,7 @@ export function SalesRowActions({ row }: { row: Row<Sale> }) {
           toastSuccess('Registro eliminado', `"${row.original.code}" fue eliminado.`)
           close()
         } else {
-          showError('No se pudo eliminar el registro.')
+          showError(useSaleDeleteStore.getState().error ?? 'No se pudo eliminar el registro.')
         }
       },
       { title: 'Eliminando...' }
@@ -102,7 +141,7 @@ export function SalesRowActions({ row }: { row: Row<Sale> }) {
   }
 
   // Si no queda ninguna acción, no mostramos el botón "..."
-  if (!canView && !showEdit && !showChangeState && !canDelete) return null
+  if (!canView && !showEdit && !showChangeState && !canDelete && !billing.hasActions) return null
 
   return (
     <DropdownMenu modal={false}>
@@ -119,7 +158,7 @@ export function SalesRowActions({ row }: { row: Row<Sale> }) {
         </TooltipTrigger>
         <TooltipContent>Más acciones</TooltipContent>
       </Tooltip>
-      <DropdownMenuContent align="end" className="w-44">
+      <DropdownMenuContent align="end" className="w-52">
         {canView && (
           <DropdownMenuItem onClick={handleView}>
             Ver detalle{' '}
@@ -153,6 +192,7 @@ export function SalesRowActions({ row }: { row: Row<Sale> }) {
             </DropdownMenuSubContent>
           </DropdownMenuSub>
         )}
+        <BillingMenuItems doc={row.original} actions={billing} showFiles />
         {canDelete && (
           <>
             {(canView || showEdit || showChangeState) && <DropdownMenuSeparator />}

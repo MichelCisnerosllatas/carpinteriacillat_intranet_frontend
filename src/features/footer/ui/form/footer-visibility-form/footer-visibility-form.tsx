@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2, Building2, Navigation2, LayoutList, Link2, PanelBottom, Ruler } from 'lucide-react'
@@ -43,6 +43,9 @@ const FOOTER_BRAND_COLUMN_MAX_WIDTH = 280
 export function FooterVisibilityForm() {
   const { setting, hasLoaded, isLoading, isError, isSubmitting, error, fieldErrors, get, update } = useFooterSettingStore()
   const logoFieldRef = useRef<LogoFieldHandle>(null)
+  // Cambio de logo sin guardar, solo para la vista previa: `file` = imagen elegida, `file: null`
+  // = logo quitado. `null` = sin cambios.
+  const [logoChange, setLogoChange] = useState<{ file: File | null } | null>(null)
   // Sin permiso de editar el formulario queda en solo lectura (ver ROLES_Y_PERMISOS.md)
   const canEdit = useCan('footer.update')
 
@@ -85,11 +88,12 @@ export function FooterVisibilityForm() {
   // resuelve el backend en site.footer_settings, acá solo hace falta resolver la URL si el
   // admin ELIGIÓ un logo nuevo; si lo dejó vacío, mandar null deja que el sitio conserve el que
   // ya tenía cargado (ver preview.resolve.ts, merge superficial).
+  // Con un cambio sin guardar manda el archivo elegido en `files`, o `logo_url: null` si se quitó.
   const toPreviewPayload = (values: FormValues): PreviewPayload => ({
     entity: 'footer',
     id: null,
     fields: {
-      ...(values.logo ? { logo_url: getImageUrl(values.logo) } : {}),
+      ...(logoChange ? { logo_url: null } : values.logo ? { logo_url: getImageUrl(values.logo) } : {}),
       logo_height: values.logo_height,
       logo_width: values.logo_width,
       logo_object_fit: values.logo_object_fit,
@@ -99,8 +103,14 @@ export function FooterVisibilityForm() {
       show_services: values.show_services,
       show_access: values.show_access,
     },
+    ...(logoChange?.file ? { files: { logo_url: logoChange.file } } : {}),
   })
-  useLiveSitePreview(form, toPreviewPayload, !!setting)
+  const sendPreviewNow = useLiveSitePreview(form, toPreviewPayload, !!setting)
+
+  // El archivo no pasa por react-hook-form: se manda a la vista previa apenas se elige o se quita.
+  useEffect(() => {
+    if (logoChange) sendPreviewNow()
+  }, [logoChange, sendPreviewNow])
 
   const onSubmit = async (values: FormValues) => {
     const confirmed = await swalConfirm({
@@ -139,6 +149,7 @@ export function FooterVisibilityForm() {
     const success = await update({ ...values, logo })
     if (success) {
       await swalSuccess('Visibilidad actualizada', 'Los cambios se aplicaron al sitio web.')
+      setLogoChange(null)
       form.setValue('logo', logo, { shouldDirty: false, shouldValidate: false })
     } else {
       applyApiErrors(form, fieldErrors)
@@ -188,6 +199,7 @@ export function FooterVisibilityForm() {
                       previewWidth={watched.logo_width}
                       previewObjectFit={watched.logo_object_fit}
                       previewMaxWidth={FOOTER_BRAND_COLUMN_MAX_WIDTH}
+                      onLogoChange={(file) => setLogoChange({ file })}
                     />
                   </FormControl>
                   <p className="max-w-sm text-xs text-muted-foreground">

@@ -2,6 +2,9 @@ export type SaleSettingApiItem = {
   id: number
   igv_rate: string
   igv_enabled_default: number
+  billing_auto_send: number
+  igv_exempt_type: 'exonerado' | 'inafecto'
+  billing_allow_pending_balance: number
   status: number
   created_at: string | null
   updated_at: string | null

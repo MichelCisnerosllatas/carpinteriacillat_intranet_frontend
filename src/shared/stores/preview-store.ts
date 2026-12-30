@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { PreviewFocus, PreviewPayload, PreviewStateMessage } from '@/widgets/landing-preview/landing-preview.types'
+import type { PreviewFocus, PreviewPart, PreviewPayload, PreviewStateMessage } from '@/widgets/landing-preview/landing-preview.types'
 
 const DEFAULT_WIDTH_PX = 480
 // Debe quedar igual al de landing-preview-shell.tsx (el drag del borde ya clampea ahí antes de
@@ -27,7 +27,8 @@ type PreviewState = {
   // el mismo elemento también se reenvíe (ver landing-preview-iframe.tsx).
   // `sectionId`: la web busca el elemento primero DENTRO de esa sección (`#section-<id>`) — los
   // `data-el` se repiten entre secciones (ej. "header-subtitle" está en todas).
-  lastHighlight: { element: string | null; sectionId: number | null; seq: number } | null
+  // `part`/`label`: señal de los tabs del detalle de una sección (ver `postPartHighlight`).
+  lastHighlight: { element: string | null; sectionId: number | null; part?: PreviewPart; label?: string; seq: number } | null
   // Sube cada vez que se guarda algo de Sitio Web (ver shared/api/landing-preview-sync.ts) —
   // landing-preview-iframe.tsx manda un "refresh" al iframe por cada valor nuevo, para que vuelva
   // a pedir el sitio a la API. Canal aparte (como el highlight) para no pisar `lastMessage`.
@@ -61,6 +62,8 @@ type PreviewState = {
   postPreview: (payload: PreviewPayload) => void
   postFocus: (focus: PreviewFocus) => void
   postHighlight: (element: string | null, sectionId?: number | null) => void
+  /** Señala por un momento la parte de la sección que edita un tab. Con el panel cerrado no hace nada. */
+  postPartHighlight: (sectionId: number, part: PreviewPart, label: string) => void
   requestRefresh: () => void
 }
 
@@ -93,6 +96,9 @@ export const usePreviewStore = create<PreviewState>()(
       postHighlight: (element, sectionId = null) => set((s) => ({
         lastHighlight: { element, sectionId, seq: (s.lastHighlight?.seq ?? 0) + 1 },
       })),
+      postPartHighlight: (sectionId, part, label) => set((s) => (
+        s.isOpen ? { lastHighlight: { element: null, sectionId, part, label, seq: (s.lastHighlight?.seq ?? 0) + 1 } } : s
+      )),
       requestRefresh: () => set((s) => ({ refreshSeq: s.refreshSeq + 1 })),
     }),
     {

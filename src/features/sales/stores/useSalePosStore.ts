@@ -41,7 +41,7 @@ type Action = {
   /** Agrega un producto con cantidad 1; si ya está en el carrito, le suma 1. Devuelve la key. */
   addProduct: (product: ProductToAdd) => string
   /** Agrega una línea sin producto del catálogo. Devuelve la key para enfocarla. */
-  addFreeLine: () => string
+  addFreeLine: (description?: string) => string
   updateLine: (key: string, patch: Partial<Omit<CartLine, 'key'>>) => void
   removeLine: (key: string) => void
   setPaymentMode: (mode: PaymentMode) => void
@@ -102,12 +102,12 @@ export const useSalePosStore = create<State & Action>((set, get) => ({
     return line.key
   },
 
-  addFreeLine: () => {
+  addFreeLine: (description = '') => {
     const line: CartLine = {
       key: newKey(),
       detailId: null,
       productServiceId: null,
-      description: '',
+      description,
       unit: '',
       quantity: 1,
       unitPrice: 0,
@@ -164,7 +164,11 @@ export const useSalePosStore = create<State & Action>((set, get) => ({
       // Al editar se conserva el vendedor original de la venta.
       sellerId: sale.userId,
       client: sale.clientId
-        ? { id: sale.clientId, name: sale.clientBusinessName ?? 'Cliente', document: null }
+        ? {
+            id: sale.clientId,
+            name: sale.clientBusinessName ?? 'Cliente',
+            document: sale.clientDocument,
+          }
         : null,
       isGenericClient: sale.clientId == null,
       documentTypeId: sale.saleDocumentTypeId,

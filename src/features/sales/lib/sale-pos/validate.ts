@@ -1,10 +1,12 @@
 // src/features/sales/lib/sale-pos/validate.ts
 import { calculateLine, round2, type CartTotals } from './calculate'
 import type { CartLine, PaymentMode, PosClient, TaxConfig } from './types'
-import { RUC_LENGTH } from './document-rules'
+import { validateInvoiceClient } from './document-rules'
 
 export type PosValidationInput = {
   isEdit: boolean
+  /** true = se va a emitir; false = solo guardar los cambios de un borrador. */
+  emit: boolean
   client: PosClient | null
   isGenericClient: boolean
   /** true si el comprobante elegido es factura (code "01") — exige cliente. */
@@ -27,12 +29,11 @@ export type PosValidationInput = {
 export function validatePosSale(input: PosValidationInput): Record<string, string> {
   const errors: Record<string, string> = {}
 
-  if (input.isInvoice && !input.client) {
-    errors.client_id = 'La factura requiere un cliente.'
-  } else if (!input.isEdit && input.isInvoice && input.client?.document?.length !== RUC_LENGTH) {
-    // SUNAT: la factura solo se emite a un cliente con RUC. (Solo al crear: no bloquear la
-    // edición de ventas viejas registradas antes de esta regla.)
-    errors.client_id = `La factura requiere un cliente con RUC (${RUC_LENGTH} dígitos).`
+  // Al solo guardar un borrador no se exige el RUC (puede ser una venta anterior a esta regla),
+  // pero el cliente sí: el backend también lo pide.
+  const invoiceError = input.isInvoice ? validateInvoiceClient(input.client) : null
+  if (invoiceError && (input.emit || !input.client)) {
+    errors.client_id = invoiceError
   } else if (!input.client && !input.isGenericClient) {
     errors.client_id = 'Elige un cliente o "Cliente varios".'
   }
@@ -80,15 +81,17 @@ const FIELD_LABELS: { prefix: string; label: string }[] = [
 
 /**
  * Resume TODOS los errores en una línea, en el orden de la pantalla (no solo el primero).
- * Ej: { client_id, details } → "Falta completar: cliente, productos del carrito."
+ * Ej: { client_id, details } → "Falta completar o corregir: cliente, productos del carrito."
+ * Si hay uno solo se muestra su mensaje exacto, que explica mejor qué hacer.
  */
 export function summarizePosErrors(errors: Record<string, string>): string {
   const keys = Object.keys(errors)
+  if (keys.length === 1) return errors[keys[0]]
   const labels = FIELD_LABELS.filter(({ prefix }) => keys.some((k) => k.startsWith(prefix))).map(
     ({ label }) => label
   )
   return labels.length > 0
-    ? `Falta completar: ${labels.join(', ')}.`
+    ? `Falta completar o corregir: ${labels.join(', ')}.`
     : (Object.values(errors)[0] ?? '')
 }
 

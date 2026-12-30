@@ -9,6 +9,7 @@ import { Loader2, Lock } from 'lucide-react'
 
 import { Button } from '@/shared/ui/button'
 import { NumberInput } from '@/shared/ui/number-input'
+import { InfoTooltip } from '@/shared/ui/info-tooltip'
 import { Switch } from '@/shared/ui/switch'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import {
@@ -42,6 +43,9 @@ const schema = z.object({
     .min(0, 'La tasa de IGV no puede ser negativa.')
     .max(100, 'La tasa de IGV no puede superar 100.'),
   igv_enabled_default: z.boolean(),
+  billing_auto_send: z.boolean(),
+  igv_exempt_type: z.enum(['exonerado', 'inafecto']),
+  billing_allow_pending_balance: z.boolean(),
   status: z.number(),
 })
 
@@ -50,6 +54,9 @@ type FormValues = z.infer<typeof schema>
 const DEFAULT_VALUES: FormValues = {
   igv_rate: 18,
   igv_enabled_default: true,
+  billing_auto_send: false,
+  igv_exempt_type: 'exonerado',
+  billing_allow_pending_balance: false,
   status: 1,
 }
 
@@ -69,6 +76,9 @@ export function SaleSettingForm() {
     form.reset({
       igv_rate: data.igvRate,
       igv_enabled_default: data.igvEnabledDefaultBool,
+      billing_auto_send: data.billingAutoSend,
+      igv_exempt_type: data.igvExemptType,
+      billing_allow_pending_balance: data.billingAllowPendingBalance,
       status: data.statusValue,
     })
   }, [data, form])
@@ -90,6 +100,9 @@ export function SaleSettingForm() {
     const payload = {
       igv_rate: values.igv_rate.toFixed(2),
       igv_enabled_default: values.igv_enabled_default ? 1 : 0,
+      billing_auto_send: values.billing_auto_send ? 1 : 0,
+      igv_exempt_type: values.igv_exempt_type,
+      billing_allow_pending_balance: values.billing_allow_pending_balance ? 1 : 0,
       status: values.status,
     }
 
@@ -123,10 +136,13 @@ export function SaleSettingForm() {
               name="igv_rate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    Tasa de IGV (%)
-                    <span className="ml-1 text-destructive">*</span>
-                  </FormLabel>
+                  <div className="flex items-center gap-1.5">
+                    <FormLabel>
+                      Tasa de IGV (%)
+                      <span className="text-destructive ml-1">*</span>
+                    </FormLabel>
+                    <InfoTooltip text="Porcentaje que se suma al precio. Para enviar a SUNAT debe ser 18: el servicio de facturación no acepta otra tasa." />
+                  </div>
                   <FormControl>
                     <NumberInput
                       placeholder="18.00"
@@ -176,7 +192,10 @@ export function SaleSettingForm() {
               render={({ field }) => (
                 <FormItem className="flex items-center justify-between rounded-lg border p-3 md:col-span-2">
                   <div className="flex flex-col gap-0.5">
-                    <FormLabel className="text-sm">IGV activado por defecto</FormLabel>
+                    <div className="flex items-center gap-1.5">
+                      <FormLabel className="text-sm">IGV activado por defecto</FormLabel>
+                      <InfoTooltip text="Si está activado, las ventas nuevas suman el IGV. Si está desactivado, no lo suman y ante SUNAT se declaran como exoneradas o inafectas, según lo que elijas abajo." />
+                    </div>
                     <FormDescription>
                       Valor inicial de &quot;incluye IGV&quot; al crear una nueva venta.
                     </FormDescription>
@@ -188,6 +207,88 @@ export function SaleSettingForm() {
                       disabled={isLocked}
                     />
                   </FormControl>
+                </FormItem>
+              )}
+            />
+          </CardContent>
+        </Card>
+
+        <Card className="overflow-hidden transition-shadow duration-300 hover:shadow-md">
+          <CardHeader className="border-b">
+            <CardTitle className="text-base font-semibold">Facturación electrónica (SUNAT)</CardTitle>
+          </CardHeader>
+
+          <CardContent className="flex flex-col gap-5">
+            <FormField
+              control={form.control}
+              name="billing_auto_send"
+              render={({ field }) => (
+                <FormItem className="flex items-center justify-between gap-4 rounded-lg border p-3">
+                  <div className="flex flex-col gap-0.5">
+                    <div className="flex items-center gap-1.5">
+                      <FormLabel className="text-sm">Enviar a SUNAT automáticamente</FormLabel>
+                      <InfoTooltip text="Activado: al pulsar «Emitir venta» también se envía a SUNAT, si el usuario tiene permiso para facturar. Desactivado: se envía después, desde las opciones de cada venta en el listado." />
+                    </div>
+                    <FormDescription>Al emitir una factura o boleta, se envía en el mismo momento.</FormDescription>
+                  </div>
+                  <FormControl>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      disabled={isLocked}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="billing_allow_pending_balance"
+              render={({ field }) => (
+                <FormItem className="flex items-center justify-between gap-4 rounded-lg border p-3">
+                  <div className="flex flex-col gap-0.5">
+                    <div className="flex items-center gap-1.5">
+                      <FormLabel className="text-sm">Permitir enviar ventas con saldo pendiente</FormLabel>
+                      <InfoTooltip text="SUNAT recibe toda venta como pagada al contado. Si activas esta opción, una venta con saldo también se declara al contado: consúltalo con tu contador." />
+                    </div>
+                    <FormDescription>Ventas con adelanto o sin pago también se pueden enviar.</FormDescription>
+                  </div>
+                  <FormControl>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      disabled={isLocked}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="igv_exempt_type"
+              render={({ field }) => (
+                <FormItem>
+                  <div className="flex items-center gap-1.5">
+                    <FormLabel>Ventas sin IGV</FormLabel>
+                    <InfoTooltip text="Cómo se declara ante SUNAT una venta sin IGV. Exonerada: una ley libera del IGV, por ejemplo en la Amazonía. Inafecta: la operación está fuera del IGV. Si tienes dudas, pregunta a tu contador." />
+                  </div>
+                  <Select value={field.value} onValueChange={field.onChange} disabled={isLocked}>
+                    <FormControl>
+                      <SelectTrigger className="w-full sm:w-72">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="exonerado">Exoneradas</SelectItem>
+                      <SelectItem value="inafecto">Inafectas</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormDescription>
+                    Se aplica a las ventas nuevas; las anteriores no cambian.
+                  </FormDescription>
+                  <FormMessage />
                 </FormItem>
               )}
             />

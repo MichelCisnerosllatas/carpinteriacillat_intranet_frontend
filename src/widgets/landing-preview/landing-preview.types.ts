@@ -61,6 +61,12 @@ export type PreviewPayload = {
    * sección es de /gallery), la web NO cambia de página al recibir el payload.
    */
   fields: Record<string, unknown>
+  /**
+   * Imágenes elegidas pero todavía SIN guardar: { "<campo público>": File }, ej. { logo_url: File }.
+   * Se manda el archivo y no una URL "blob:" porque esa URL solo sirve en el origen que la creó.
+   * No se sube nada al servidor: la web crea su propia URL temporal con el archivo.
+   */
+  files?: Record<string, File>
 }
 
 /**
@@ -80,6 +86,9 @@ export type PreviewFocus = {
   label: string
 }
 
+/** Parte de una sección que edita cada tab de su detalle (ver section-detail.tsx). */
+export type PreviewPart = 'info' | 'images' | 'buttons' | 'items' | 'testimonies' | 'works'
+
 /** Lo que el intranet le manda al iframe — copia de `PreviewInboundMessage` en `preview.types.ts` del otro proyecto (sin "ping"). */
 export type PreviewOutboundMessage =
   | { type: 'preview'; payload: PreviewPayload }
@@ -93,8 +102,10 @@ export type PreviewOutboundMessage =
    * `sectionId`: la web busca primero dentro de `#section-<id>` (los `data-el` se repiten entre
    * secciones, ej. "header-subtitle"); si ahí no está (ej. detalle /gallery/<id>, que no tiene
    * contenedor de sección), busca en toda la página.
+   * `part` (con `sectionId`): en vez de un elemento, señala TODA esa parte de la sección con un
+   * recuadro y la etiqueta `label`, que parpadea 3 veces y se quita. Parte vacía = sección completa.
    */
-  | { type: 'highlight'; element: string | null; sectionId?: number | null }
+  | { type: 'highlight'; element: string | null; sectionId?: number | null; part?: PreviewPart | null; label?: string | null }
   /**
    * "Algo se guardó": la web vuelve a pedir GET /v1/public/site desde el navegador (sin caché) y
    * reemplaza su store entero. Lo dispara solo el apiClient después de cada POST/PUT/PATCH/DELETE

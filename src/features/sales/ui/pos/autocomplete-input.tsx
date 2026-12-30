@@ -15,6 +15,7 @@ interface AutocompleteInputProps<T> {
   renderItem: (item: T) => ReactNode
   onPick: (item: T) => void
   placeholder?: string
+  /** Texto cuando no hay resultados. Vacío ('') = no se abre la lista. */
   emptyText?: string
   /** true = muestra la lista apenas el campo recibe foco (cliente); false = solo al escribir. */
   openOnFocus?: boolean
@@ -75,7 +76,8 @@ export function AutocompleteInput<T>({
     }
   }
 
-  const showList = open && !disabled && (openOnFocus || query.trim() !== '')
+  const hasSomethingToShow = items.length > 0 || emptyText !== ''
+  const showList = open && !disabled && hasSomethingToShow && (openOnFocus || query.trim() !== '')
 
   return (
     <div className="relative w-full">

@@ -19,6 +19,8 @@ export type SaleFormDataOptionDto = {
 
 export type SaleFormDataDto = {
   document_types: SaleFormDataDocumentTypeDto[]
+  /** auto_send = al emitir, la venta se envía sola a SUNAT (configuración + permiso del usuario). */
+  billing?: { auto_send: boolean }
   igv: { enabled: boolean; rate: number | string }
   currencies: SaleFormDataOptionDto[]
   payment_methods: SaleFormDataOptionDto[]

@@ -26,6 +26,8 @@ interface LogoFieldProps {
    * simula ese tope en la vista previa. Sin esto, el tope es el ancho del recuadro.
    */
   previewMaxWidth?: number
+  /** Avisa al elegir una imagen (el archivo, aún sin subir) o al quitarla (`null`). */
+  onLogoChange?: (file: File | null) => void
 }
 
 const DEFAULT_HEIGHT = 96
@@ -40,7 +42,7 @@ const DEFAULT_HEIGHT = 96
  * criterio que `PersonPhotoPicker` (formulario de Usuarios).
  */
 export const LogoField = forwardRef<LogoFieldHandle, LogoFieldProps>(
-  function LogoField({ value, disabled, alt = 'Logo', previewHeight, previewWidth, previewObjectFit = 'contain', previewMaxWidth }, ref) {
+  function LogoField({ value, disabled, alt = 'Logo', previewHeight, previewWidth, previewObjectFit = 'contain', previewMaxWidth, onLogoChange }, ref) {
     const [file, setFile] = useState<File | null>(null)
     const [removed, setRemoved] = useState(false)
     const [previewUrl, setPreviewUrl] = useState<string | null>(value ? buildImageUrl(value) : null)
@@ -62,6 +64,7 @@ export const LogoField = forwardRef<LogoFieldHandle, LogoFieldProps>(
       setFile(selected)
       setRemoved(false)
       setPreviewUrl(URL.createObjectURL(selected))
+      onLogoChange?.(selected)
     }
 
     const handleRemove = (e: React.MouseEvent) => {
@@ -70,6 +73,7 @@ export const LogoField = forwardRef<LogoFieldHandle, LogoFieldProps>(
       setRemoved(true)
       setPreviewUrl(null)
       if (inputRef.current) inputRef.current.value = ''
+      onLogoChange?.(null)
     }
 
     const height = previewHeight ?? DEFAULT_HEIGHT

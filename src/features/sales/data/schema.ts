@@ -41,10 +41,40 @@ export const salePaymentViewSchema = z.object({
 })
 export type SalePaymentView = z.infer<typeof salePaymentViewSchema>
 
+// Estado de una venta o de una nota en SUNAT. `can*` dice qué se puede hacer según el estado; el permiso
+// (billing.send, billing.void) se revisa aparte con useCan().
+export const saleBillingSchema = z.object({
+  status: z.string(),
+  label: z.string(),
+  tone: z.enum(['success', 'danger', 'warning', 'neutral']),
+  message: z.string().nullable(),
+  sentAt: z.string().nullable(),
+  sunatCode: z.string().nullable(),
+  observations: z.array(z.string()),
+  /** null = no tiene documentos en SUNAT. */
+  files: z
+    .object({
+      pdfA4: z.string().nullable(),
+      pdfTicket: z.string().nullable(),
+      xml: z.string().nullable(),
+      cdr: z.string().nullable(),
+    })
+    .nullable(),
+  canSend: z.boolean(),
+  canCorrect: z.boolean(),
+  canVoid: z.boolean(),
+  canCheck: z.boolean(),
+  /** Solo ventas aceptadas: se le puede hacer una nota de crédito o débito. */
+  canCreateNote: z.boolean(),
+})
+export type SaleBilling = z.infer<typeof saleBillingSchema>
+
 export const saleSchema = z.object({
   id: z.number(),
   clientId: z.number().nullable(),
   clientBusinessName: z.string().nullable(),
+  // DNI/RUC del cliente: hace falta para validar la factura al emitir.
+  clientDocument: z.string().nullable(),
   saleDocumentTypeId: z.number().nullable(),
   saleDocumentTypeName: z.string().nullable(),
   saleDocumentTypeCode: z.string().nullable(),
@@ -77,6 +107,7 @@ export const saleSchema = z.object({
   paymentStatus: salePaymentStatusSchema,
   currency: z.string(),
   status: saleStatusSchema,
+  billing: saleBillingSchema,
   observation: z.string().nullable(),
   details: z.array(saleDetailViewSchema),
   payments: z.array(salePaymentViewSchema),

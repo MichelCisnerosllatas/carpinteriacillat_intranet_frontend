@@ -3,6 +3,7 @@ import type { CompanyBranchApiItem } from './companybranchget.dto'
 export type CompanyBranchPutRequestDto = {
   name: string
   address: string
+  sunat_code?: string
   schedule?: string
   latitude?: number
   longitude?: number

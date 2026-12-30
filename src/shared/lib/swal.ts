@@ -350,6 +350,10 @@ export async function swalInput(options: {
   inputPlaceholder?: string
   inputLabel?: string
   confirmText?: string
+  cancelText?: string
+  /** Largo permitido del texto (opcional). */
+  minLength?: number
+  maxLength?: number
 }): Promise<SweetAlertResult<string>> {
   return baseSwal<string>({
     title: options.title,
@@ -359,8 +363,14 @@ export async function swalInput(options: {
     inputLabel: options.inputLabel,
     showCancelButton: true,
     confirmButtonText: options.confirmText ?? 'OK',
+    cancelButtonText: options.cancelText ?? 'Cancelar',
+    reverseButtons: true,
+    ...(options.maxLength ? { inputAttributes: { maxlength: String(options.maxLength) } } : {}),
     inputValidator: (value: string) => {
-      if (!value) return 'Por favor ingresa un valor.'
+      if (!value.trim()) return 'Por favor ingresa un valor.'
+      if (options.minLength && value.trim().length < options.minLength) {
+        return `Escribe al menos ${options.minLength} caracteres.`
+      }
       return undefined
     },
   })

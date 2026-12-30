@@ -13,7 +13,8 @@ import { cn } from '@/shared/lib/utils'
 import { getVisibilityStateOption } from '@/shared/config/entity-states'
 import { useTabQueryParam } from '@/shared/lib/use-tab-query-param'
 import { usePreviewOnView } from '@/shared/hooks/use-preview-on-view'
-import type { PreviewPayload } from '@/widgets/landing-preview/landing-preview.types'
+import { usePreviewStore } from '@/shared/stores/preview-store'
+import type { PreviewPart, PreviewPayload } from '@/widgets/landing-preview/landing-preview.types'
 import { getGroupedSectionConfig } from '@/features/sectionimages/grouped'
 import { useSectionListStore } from '../../stores/useSectionListStore'
 import { SectionDetailInfoTab } from './tabs/info/section-detail-info-tab'
@@ -65,7 +66,13 @@ export function SectionDetail({ id }: { id: string }) {
     },
   }))
 
+  const postPartHighlight = usePreviewStore((s) => s.postPartHighlight)
+
   if (!item) return <div className="flex h-40 items-center justify-center text-sm text-muted-foreground">Cargando...</div>
+
+  // Al hacer clic en un tab, la vista previa señala por un momento la parte que ese tab edita. En
+  // `onClick` (y no en `onValueChange`) para que volver a tocar el tab activo repita la señal.
+  const showInPreview = (part: PreviewPart, label: string) => () => postPartHighlight(item.id, part, label)
 
   const stateOpt = getVisibilityStateOption(item.stateValue)
 
@@ -101,7 +108,7 @@ export function SectionDetail({ id }: { id: string }) {
     <Tooltip>
       <TooltipTrigger asChild>
         <span className="flex flex-1">
-          <TabsTrigger value="items" className="w-full">{specialItemsTab?.label ?? 'Items'}</TabsTrigger>
+          <TabsTrigger value="items" className="w-full" onClick={showInPreview('items', specialItemsTab?.label ?? 'Items')}>{specialItemsTab?.label ?? 'Items'}</TabsTrigger>
         </span>
       </TooltipTrigger>
       <TooltipContent>
@@ -177,7 +184,7 @@ export function SectionDetail({ id }: { id: string }) {
             <Tooltip>
               <TooltipTrigger asChild>
                 <span className="flex flex-1">
-                  <TabsTrigger value="info" className="w-full">Info general</TabsTrigger>
+                  <TabsTrigger value="info" className="w-full" onClick={showInPreview('info', 'Info general')}>Info general</TabsTrigger>
                 </span>
               </TooltipTrigger>
               <TooltipContent>Tipo, navegación, contenido y fechas</TooltipContent>
@@ -188,7 +195,7 @@ export function SectionDetail({ id }: { id: string }) {
             <Tooltip>
               <TooltipTrigger asChild>
                 <span className="flex flex-1">
-                  <TabsTrigger value="works" className="w-full">Trabajos</TabsTrigger>
+                  <TabsTrigger value="works" className="w-full" onClick={showInPreview('works', 'Trabajos')}>Trabajos</TabsTrigger>
                 </span>
               </TooltipTrigger>
               <TooltipContent>{worksConfig?.title ?? 'Trabajos'} que muestra esta sección</TooltipContent>
@@ -202,7 +209,7 @@ export function SectionDetail({ id }: { id: string }) {
             <Tooltip>
               <TooltipTrigger asChild>
                 <span className="flex flex-1">
-                  <TabsTrigger value="images" className="w-full">Imágenes</TabsTrigger>
+                  <TabsTrigger value="images" className="w-full" onClick={showInPreview('images', 'Imágenes')}>Imágenes</TabsTrigger>
                 </span>
               </TooltipTrigger>
               <TooltipContent>Imágenes asociadas a esta sección</TooltipContent>
@@ -213,7 +220,7 @@ export function SectionDetail({ id }: { id: string }) {
             <Tooltip>
               <TooltipTrigger asChild>
                 <span className="flex flex-1">
-                  <TabsTrigger value="buttons" className="w-full">Botones</TabsTrigger>
+                  <TabsTrigger value="buttons" className="w-full" onClick={showInPreview('buttons', 'Botones')}>Botones</TabsTrigger>
                 </span>
               </TooltipTrigger>
               <TooltipContent>Botones (CTA) de esta sección</TooltipContent>
@@ -226,7 +233,7 @@ export function SectionDetail({ id }: { id: string }) {
             <Tooltip>
               <TooltipTrigger asChild>
                 <span className="flex flex-1">
-                  <TabsTrigger value="testimonies" className="w-full">Testimonios</TabsTrigger>
+                  <TabsTrigger value="testimonies" className="w-full" onClick={showInPreview('testimonies', 'Testimonios')}>Testimonios</TabsTrigger>
                 </span>
               </TooltipTrigger>
               <TooltipContent>Testimonios de clientes de esta sección</TooltipContent>
@@ -247,7 +254,7 @@ export function SectionDetail({ id }: { id: string }) {
                     filtros, detalle) se elige en <strong>Configuración → Apariencia</strong>.
                   </p>
                   {showWorks && (
-                    <Button size="sm" variant="outline" className="mt-2 w-fit" onClick={() => setActiveTab('works')}>
+                    <Button size="sm" variant="outline" className="mt-2 w-fit" onClick={() => { setActiveTab('works'); postPartHighlight(item.id, 'works', 'Trabajos') }}>
                       Ver la pestaña Trabajos
                     </Button>
                   )}

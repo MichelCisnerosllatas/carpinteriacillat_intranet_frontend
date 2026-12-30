@@ -33,6 +33,8 @@ interface ClientQuickCreateDialogProps {
   onOpenChange: (open: boolean) => void
   /** Prellena la razón social — típicamente lo que el usuario ya escribió en el buscador del picker. */
   initialName?: string
+  /** Prellena el número de documento — ej. el DNI/RUC que se buscó en una venta y no existe. */
+  initialDocument?: string
   /** Se llama con el cliente recién creado, para seleccionarlo de inmediato. */
   onCreated: (client: ClientApiItem) => void
 }
@@ -47,6 +49,7 @@ export function ClientQuickCreateDialog({
   open,
   onOpenChange,
   initialName,
+  initialDocument,
   onCreated,
 }: ClientQuickCreateDialogProps) {
   const { isSubmitting, error, fieldErrors, create, reset } = useClientFormStore()
@@ -57,8 +60,14 @@ export function ClientQuickCreateDialog({
   })
 
   useEffect(() => {
-    if (open) form.reset({ business_name: initialName ?? '', document_number: '', phone: '' })
-  }, [open, initialName])
+    if (open) {
+      form.reset({
+        business_name: initialName ?? '',
+        document_number: initialDocument ?? '',
+        phone: '',
+      })
+    }
+  }, [open, initialName, initialDocument])
 
   useEffect(() => () => reset(), [])
 

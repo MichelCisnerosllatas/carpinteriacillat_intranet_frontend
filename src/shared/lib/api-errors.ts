@@ -26,3 +26,15 @@ export function applyApiErrors<T extends FieldValues>(
     })
   }
 }
+
+/**
+ * El mensaje más útil de una petición que falló: primero el error de un campo ("La venta tiene
+ * saldo pendiente"), después el mensaje general del backend y, si no hay ninguno, `fallback`.
+ */
+export function getApiErrorMessage(error: any, fallback: string): string {
+  const data = error?.response?.data
+  const errors = data?.errors as Record<string, string[]> | undefined
+  const firstError = errors ? Object.values(errors)[0]?.[0] : undefined
+
+  return firstError ?? data?.message ?? fallback
+}
