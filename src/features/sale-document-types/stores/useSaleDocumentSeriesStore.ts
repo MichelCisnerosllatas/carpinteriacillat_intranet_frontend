@@ -8,6 +8,8 @@ import type {
 import { saleDocumentSeriesService } from '../services/sale-document-series.service'
 
 type State = {
+  /** false = nunca se cargó: la pantalla muestra el círculo de "cargando". */
+  hasLoaded: boolean
   items: SaleDocumentSeriesDto[]
   isLoading: boolean
   /** No se pudo cargar la lista. */
@@ -40,6 +42,7 @@ export const useSaleDocumentSeriesStore = create<State & Action>((set, get) => {
   }
 
   return {
+    hasLoaded: false,
     items: [],
     isLoading: false,
     loadError: null,
@@ -47,12 +50,13 @@ export const useSaleDocumentSeriesStore = create<State & Action>((set, get) => {
     saveError: null,
 
     load: async () => {
-      set({ isLoading: true, loadError: null })
+      set({ isLoading: true })
       try {
         const res = await saleDocumentSeriesService.getList()
-        set({ items: res.data, isLoading: false })
+        set({ hasLoaded: true, items: res.data, isLoading: false, loadError: null })
       } catch (error: any) {
         set({
+          hasLoaded: true,
           isLoading: false,
           loadError: getApiErrorMessage(error, 'No se pudieron cargar las series.'),
         })

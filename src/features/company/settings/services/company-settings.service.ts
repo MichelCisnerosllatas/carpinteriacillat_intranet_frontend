@@ -7,6 +7,9 @@ import type {
   CompanySettingPutResponseDto,
 } from '../model/companysettingput.dto'
 
+/** Guardar también espera a fact_cillat (datos y logo): necesita más tiempo que lo normal. */
+const SAVE_TIMEOUT_MS = 60_000
+
 export const companySettingsService = {
   get: async (): Promise<CompanySettingGetResponseDto> => {
     const { data } = await apiClient.get<CompanySettingGetResponseDto>(COMPANY_SETTINGS_ENDPOINTS.v1.get)
@@ -19,7 +22,13 @@ export const companySettingsService = {
   },
 
   patch: async (param: CompanySettingPatchRequestDto): Promise<CompanySettingPutResponseDto> => {
-    const { data } = await apiClient.patch<CompanySettingPutResponseDto>(COMPANY_SETTINGS_ENDPOINTS.v1.patch, param)
+    const { data } = await apiClient.patch<CompanySettingPutResponseDto>(COMPANY_SETTINGS_ENDPOINTS.v1.patch, param, { timeout: SAVE_TIMEOUT_MS })
+    return data
+  },
+
+  /** Envía a fact_cillat los datos ya guardados. El resultado viene en `data.billing_sync`. */
+  syncBilling: async (): Promise<CompanySettingGetResponseDto> => {
+    const { data } = await apiClient.post<CompanySettingGetResponseDto>(COMPANY_SETTINGS_ENDPOINTS.v1.billingSync, undefined, { timeout: SAVE_TIMEOUT_MS })
     return data
   },
 }

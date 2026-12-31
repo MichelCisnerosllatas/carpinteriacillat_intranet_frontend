@@ -101,7 +101,7 @@ export function StylesTab({ form }: { form: UseFormReturn<ProformaTemplateFormVa
                         </FormLabel>
                         <Select value={field.value} onValueChange={field.onChange}>
                           <FormControl>
-                            <SelectTrigger>
+                            <SelectTrigger className="w-full">
                               <SelectValue />
                             </SelectTrigger>
                           </FormControl>

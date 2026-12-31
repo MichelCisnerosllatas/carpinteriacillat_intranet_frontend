@@ -21,6 +21,7 @@ import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { WebWorkSelect } from '../web-work-select'
 import { TESTIMONY_STATES, TESTIMONY_STATE_PENDING } from '../../data/data'
 import { useTestimonyListStore } from '../../stores/useTestimonyListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useTestimonyDeleteStore } from '../../stores/useTestimonyDeleteStore'
 import { getTestimonyColumns, getTestimonyScopedColumns } from './testimony-columns'
 import { ErrorState } from '@/widgets/error/error-state'
@@ -83,7 +84,7 @@ export function TestimonyTable({ idSection, canDelete: canDeleteProp = true }: T
   const appliedSearch = useRef(search)
 
   useEffect(() => { 
-    void load({ 
+    void loadOnEnter(useTestimonyListStore, { 
       id_section: idSection 
     }) 
   }, [idSection])
@@ -244,6 +245,7 @@ export function TestimonyTable({ idSection, canDelete: canDeleteProp = true }: T
                 onValueChange={handleWebWorkChange}
                 placeholder="Todos los trabajos"
                 disabled={isFetching}
+                className="h-8"
               />
             </div>
           </div>

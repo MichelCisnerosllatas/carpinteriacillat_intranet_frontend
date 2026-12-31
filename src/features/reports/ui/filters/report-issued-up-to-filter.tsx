@@ -22,26 +22,27 @@ export function ReportIssuedUpToFilter({ value, onChange, children, actions }: P
   const today = todayLocal()
 
   return (
-    <div className='bg-card flex flex-wrap items-end gap-3 rounded-xl border p-3'>
-      <div className='grid w-full gap-1.5 sm:w-44'>
+    <div className='bg-card flex flex-wrap items-end gap-3 rounded-lg border p-2.5'>
+      <div className='grid w-full gap-1 sm:w-44'>
         <Label htmlFor='report-issued-up-to' className='text-muted-foreground flex items-center gap-1.5 text-xs'>
           <CalendarCheck className='h-3.5 w-3.5' /> Ventas emitidas hasta
         </Label>
         <Input
           id='report-issued-up-to'
           type='date'
+          className='h-8'
           value={value.dateTo}
           max={today}
           onChange={(e) => onChange({ ...value, preset: 'custom', dateTo: e.target.value })}
         />
       </div>
 
-      <div className='grid w-full gap-1.5 sm:w-40'>
+      <div className='grid w-full gap-1 sm:w-40'>
         <Label className='text-muted-foreground flex items-center gap-1.5 text-xs'>
           <Coins className='h-3.5 w-3.5' /> Moneda
         </Label>
         <Select value={value.currency} onValueChange={(v) => onChange({ ...value, currency: v as Currency })}>
-          <SelectTrigger className='w-full'>
+          <SelectTrigger size='sm' className='w-full'>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

@@ -1,11 +1,13 @@
 // src/features/proformas/proformas/lib/proforma-form/submit-proforma-header/submit-proforma-header.ts
 import type { UseFormReturn } from 'react-hook-form'
 import { swalConfirmAction } from '@/shared/lib/swal'
+import { refreshList } from '@/shared/lib/list-refresh/refresh-list'
 import { toastSuccess } from '@/shared/lib/toast'
 import { applyApiErrors } from '@/shared/lib/api-errors'
 import { usePendingNotesStore, uploadPendingNotes } from '@/features/proformas/notes'
 import { resolveOrCreateClient } from '@/features/clients'
 import { useProformaFormStore } from '../../../stores/useProformaFormStore'
+import { useProformaListStore } from '../../../stores/useProformaListStore'
 import { usePendingCartItemsStore } from '../../../stores/usePendingCartItemsStore'
 import { uploadPendingItems } from '../../proforma-cart'
 import type { ProformaFormValues } from '../schema'
@@ -102,6 +104,10 @@ export async function submitProformaHeader(
           update({ title: 'Guardando notas adicionales...' })
           await uploadPendingNotes({ proformaId: newId })
         }
+
+        // Con los productos ya guardados cambió el total: se actualiza el listado antes de cerrar.
+        update({ title: 'Actualizando el listado...' })
+        await refreshList(useProformaListStore, 'proformas.view')
 
         resultId = newId
         toastSuccess('Proforma registrada', 'Se guardaron la cabecera y las líneas de detalle.')

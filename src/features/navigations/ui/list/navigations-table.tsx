@@ -14,10 +14,13 @@ import { DataTableViewOptions } from '@/shared/ui/data-table/view-options'
 import { DataTableBulkActions } from '@/shared/ui/data-table/bulk-actions'
 import { TableLoadingBar } from '@/shared/ui/data-table/table-loading-bar'
 import { DataTableFilterActions } from '@/shared/ui/data-table/filter-actions'
+import { DataTableFilterChips, getDateChips } from '@/shared/ui/data-table/filter-chips'
+import { DataTableFilterPanel } from '@/shared/ui/data-table/filter-panel'
 import { VISIBILITY_STATES } from '@/shared/config/entity-states'
 import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { useNavigationListStore } from '../../stores/useNavigationListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useNavigationDeleteStore } from '../../stores/useNavigationDeleteStore'
 import { navigationsColumns } from './navigations-columns'
 import { NavigationStatsBar } from './navigation-stats-bar'
@@ -50,7 +53,7 @@ export function NavigationsTable() {
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useNavigationListStore) }, [])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
   // disparar la petición y encender la barra, para no parpadear en cada tecla.
@@ -94,6 +97,7 @@ export function NavigationsTable() {
   const handleStateChange = (value: string) => { setState(value); applyFilters({ state: value }) }
   const handleDateFromChange = (value: string) => { setDateFrom(value); applyFilters({ dateFrom: value }) }
   const handleDateToChange = (value: string) => { setDateTo(value); applyFilters({ dateTo: value }) }
+  const handleDatesClear = () => { setDateFrom(''); setDateTo(''); applyFilters({ dateFrom: '', dateTo: '' }) }
 
   // Acciones masivas según permisos (ver ROLES_Y_PERMISOS.md)
   const canState = useCan('navigations.state')
@@ -143,6 +147,9 @@ export function NavigationsTable() {
   }
 
   const hasActiveFilters = search !== '' || state !== 'all' || dateFrom !== '' || dateTo !== ''
+
+  // Filtros del panel que están puestos (se muestran como etiquetas bajo la barra)
+  const filterChips = getDateChips(dateFrom, dateTo, handleDatesClear)
 
   const handleBulkActivate = async () => {
     setIsBulkLoading(true)
@@ -225,14 +232,14 @@ export function NavigationsTable() {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Fecha desde</span>
-            <Input type="date" value={dateFrom} disabled={isFetching} onChange={(e) => handleDateFromChange(e.target.value)} className="h-8 w-full sm:w-[145px]" />
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Fecha hasta</span>
-            <Input type="date" value={dateTo} disabled={isFetching} onChange={(e) => handleDateToChange(e.target.value)} className="h-8 w-full sm:w-[145px]" />
-          </div>
+          <DataTableFilterPanel
+            activeCount={filterChips.length}
+            dateFrom={dateFrom}
+            dateTo={dateTo}
+            onDateFromChange={handleDateFromChange}
+            onDateToChange={handleDateToChange}
+            disabled={isFetching}
+          />
           <div className="flex flex-col justify-end">
             <DataTableFilterActions
               onClear={resetFilters}
@@ -244,6 +251,8 @@ export function NavigationsTable() {
         </div>
         <DataTableViewOptions table={table} />
       </div>
+
+      <DataTableFilterChips chips={filterChips} disabled={isFetching} />
 
       <div className="overflow-hidden rounded-lg border">
         <Table>

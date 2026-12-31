@@ -19,12 +19,15 @@ import { DataTableViewOptions } from '@/shared/ui/data-table/view-options'
 import { DataTableBulkActions } from '@/shared/ui/data-table/bulk-actions'
 import { TableLoadingBar } from '@/shared/ui/data-table/table-loading-bar'
 import { DataTableFilterActions } from '@/shared/ui/data-table/filter-actions'
+import { DataTableFilterChips, getDateChips, type FilterChip } from '@/shared/ui/data-table/filter-chips'
+import { DataTableFilterPanel } from '@/shared/ui/data-table/filter-panel'
 import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalConfirmAction, swalDeleteConfirm } from '@/shared/lib/swal'
-import { ClientSelect } from '@/features/clients'
-import { SellerSelect } from '@/features/sellers'
-import { BranchMultiSelect, useShowBranchFilter } from '@/features/company/branches'
+import { ClientSelect, useClientSelectStore } from '@/features/clients'
+import { SellerSelect, useSellerSelectStore } from '@/features/sellers'
+import { BranchMultiSelect, useShowBranchFilter, useVisibleBranches } from '@/features/company/branches'
 import { useProformaListStore } from '../../stores/useProformaListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useProformaDeleteStore } from '../../stores/useProformaDeleteStore'
 import { PROFORMA_STATUS_OPTIONS, getProformaStatusOption, getValidStatusTransitions } from '../../data/data'
 import type { ProformaStatus } from '../../data/schema'
@@ -55,6 +58,10 @@ export function ProformasTable() {
   const canViewAll = useCan('proformas.view_all')
   // Filtro de sucursales: solo si el usuario puede ver más de una (company_branches.view_all).
   const showBranchFilter = useShowBranchFilter()
+  // Nombres para las etiquetas de los filtros puestos
+  const visibleBranches = useVisibleBranches()
+  const clientOptions = useClientSelectStore((st) => st.options)
+  const sellerOptions = useSellerSelectStore((st) => st.options)
   const canBulk = canChangeState || canDelete
   // Sin acciones masivas no tiene sentido la columna de selección
   const columns = useMemo(
@@ -87,7 +94,7 @@ export function ProformasTable() {
   const appliedSearch = useRef(search)
 
   useEffect(() => {
-    void load()
+    void loadOnEnter(useProformaListStore)
   }, [])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
@@ -147,6 +154,7 @@ export function ProformasTable() {
   const handleBranchIdsChange = (value: number[]) => { setBranchIds(value); applyFilters({ branchIds: value }) }
   const handleDateFromChange = (value: string) => { setDateFrom(value); applyFilters({ dateFrom: value }) }
   const handleDateToChange = (value: string) => { setDateTo(value); applyFilters({ dateTo: value }) }
+  const handleDatesClear = () => { setDateFrom(''); setDateTo(''); applyFilters({ dateFrom: '', dateTo: '' }) }
 
   const table = useReactTable({
     data: items,
@@ -212,6 +220,20 @@ export function ProformasTable() {
   }
 
   const hasActiveFilters = search !== '' || status !== 'all' || clientId !== null || sellerId !== null || branchIds.length > 0 || dateFrom !== '' || dateTo !== ''
+
+  // Filtros del panel que están puestos (se muestran como etiquetas bajo la barra)
+  const filterChips: FilterChip[] = [
+    ...(clientId !== null
+      ? [{ label: 'Cliente', value: clientOptions.find((o) => o.id === clientId)?.business_name ?? `#${clientId}`, onRemove: () => handleClientIdChange(null) }]
+      : []),
+    ...(sellerId !== null
+      ? [{ label: 'Vendedor', value: sellerOptions.find((o) => o.id === sellerId)?.name ?? `#${sellerId}`, onRemove: () => handleSellerIdChange(null) }]
+      : []),
+    ...(branchIds.length > 0
+      ? [{ label: 'Sucursales', value: visibleBranches.filter((b) => branchIds.includes(b.id)).map((b) => b.name).join(', '), onRemove: () => handleBranchIdsChange([]) }]
+      : []),
+    ...getDateChips(dateFrom, dateTo, handleDatesClear),
+  ]
 
   const handleBulkChangeStatus = async (value: string) => {
     const newStatus = value as ProformaStatus
@@ -308,65 +330,54 @@ export function ProformasTable() {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">Cliente</span>
-            <div className="w-full sm:w-[200px]">
-              <ClientSelect
-                value={clientId}
-                onValueChange={handleClientIdChange}
-                showAll
-                disabled={isFetching}
-                placeholder="Todos"
-              />
-            </div>
-          </div>
-          {canViewAll && (
+          <DataTableFilterPanel
+            activeCount={filterChips.length}
+            dateFrom={dateFrom}
+            dateTo={dateTo}
+            onDateFromChange={handleDateFromChange}
+            onDateToChange={handleDateToChange}
+            disabled={isFetching}
+          >
             <div className="flex flex-col gap-1">
-              <span className="text-muted-foreground text-xs">Vendedor</span>
-              <div className="w-full sm:w-[180px]">
-                <SellerSelect
-                  value={sellerId}
-                  onValueChange={handleSellerIdChange}
+              <span className="text-muted-foreground text-xs">Cliente</span>
+              <div className="w-full">
+                <ClientSelect
+                  value={clientId}
+                  onValueChange={handleClientIdChange}
                   showAll
-                  allLabel="Todos"
                   disabled={isFetching}
-                  className="h-8"
+                  placeholder="Todos"
                 />
               </div>
             </div>
-          )}
-          {showBranchFilter && (
-            <div className="flex flex-col gap-1">
-              <span className="text-muted-foreground text-xs">Sucursales</span>
-              <div className="w-full sm:w-[180px]">
-                <BranchMultiSelect
-                  value={branchIds}
-                  onValueChange={handleBranchIdsChange}
-                  disabled={isFetching}
-                />
+            {canViewAll && (
+              <div className="flex flex-col gap-1">
+                <span className="text-muted-foreground text-xs">Vendedor</span>
+                <div className="w-full">
+                  <SellerSelect
+                    value={sellerId}
+                    onValueChange={handleSellerIdChange}
+                    showAll
+                    allLabel="Todos"
+                    disabled={isFetching}
+                    className="h-8"
+                  />
+                </div>
               </div>
-            </div>
-          )}
-          <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">Fecha desde</span>
-            <Input
-              type="date"
-              value={dateFrom}
-              disabled={isFetching}
-              onChange={(e) => handleDateFromChange(e.target.value)}
-              className="h-8 w-full sm:w-[145px]"
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">Fecha hasta</span>
-            <Input
-              type="date"
-              value={dateTo}
-              disabled={isFetching}
-              onChange={(e) => handleDateToChange(e.target.value)}
-              className="h-8 w-full sm:w-[145px]"
-            />
-          </div>
+            )}
+            {showBranchFilter && (
+              <div className="flex flex-col gap-1">
+                <span className="text-muted-foreground text-xs">Sucursales</span>
+                <div className="w-full">
+                  <BranchMultiSelect
+                    value={branchIds}
+                    onValueChange={handleBranchIdsChange}
+                    disabled={isFetching}
+                  />
+                </div>
+              </div>
+            )}
+          </DataTableFilterPanel>
           <div className="flex flex-col justify-end">
             <DataTableFilterActions
               onClear={resetFilters}
@@ -378,6 +389,8 @@ export function ProformasTable() {
         </div>
         <DataTableViewOptions table={table} />
       </div>
+
+      <DataTableFilterChips chips={filterChips} disabled={isFetching} />
 
       <div className="overflow-hidden rounded-lg border">
         <Table>

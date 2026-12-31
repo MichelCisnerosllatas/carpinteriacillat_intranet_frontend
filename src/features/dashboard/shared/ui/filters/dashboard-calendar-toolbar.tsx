@@ -13,7 +13,6 @@ import { getMonthsWithData, getSelectableYears } from '../../lib/available-perio
 import { getDaysInMonth, isFutureDay, isFutureMonth, MONTH_NAMES, todayIso } from '../../lib/calendar'
 import { useAvailablePeriods } from '../../lib/use-available-periods'
 import { CalendarSelect } from './calendar-select'
-import { SellerScopeLabel } from './seller-scope-label'
 
 const ALL = 'all'
 
@@ -37,13 +36,7 @@ type Props = {
    * Filtro de vendedor: solo con view_all de la vista (sales.view_all en Comercial,
    * proformas.view_all en Proformas). undefined = la vista no usa vendedor.
    */
-  seller?: {
-    canFilter: boolean
-    /** Texto cuando solo ve lo propio: "Mis ventas" / "Mis proformas". */
-    ownLabel: string
-    /** Nombre del vendedor con el que respondió el backend (`period.seller_name`). */
-    appliedName?: string | null
-  }
+  showSeller?: boolean
 }
 
 // Barra GLOBAL de filtros: es el ÚNICO lugar con controles de fecha (V5 §5).
@@ -59,7 +52,7 @@ export function DashboardCalendarToolbar({
   showCurrency = true,
   showBranches = true,
   showCalendar = true,
-  seller,
+  showSeller = false,
 }: Props) {
   const year = useDashboardFiltersStore((state) => state.year)
   const month = useDashboardFiltersStore((state) => state.month)
@@ -115,7 +108,7 @@ export function DashboardCalendarToolbar({
 
   return (
     <div className='flex flex-col gap-2'>
-      <div className='bg-card flex flex-wrap items-end gap-3 rounded-xl border p-3'>
+      <div className='bg-card flex flex-wrap items-end gap-3 rounded-lg border p-2.5'>
         {showCalendar && (
           <CalendarSelect
             id='dashboard-year'
@@ -164,22 +157,22 @@ export function DashboardCalendarToolbar({
           />
         )}
 
-        {seller?.canFilter && (
-          <div className='grid w-full gap-1.5 sm:w-56'>
+        {showSeller && (
+          <div className='grid w-full gap-1 sm:w-48'>
             <Label className='text-muted-foreground text-xs'>Vendedor</Label>
-            <SellerSelect value={sellerId} onValueChange={setSellerId} showAll />
+            <SellerSelect value={sellerId} onValueChange={setSellerId} showAll className='h-8' />
           </div>
         )}
         {showBranchFilter && (
-          <div className='grid w-full gap-1.5 sm:w-56'>
+          <div className='grid w-full gap-1 sm:w-48'>
             <Label className='text-muted-foreground text-xs'>Sucursales</Label>
-            <BranchMultiSelect value={branchIds} onValueChange={setBranchIds} className='h-9' />
+            <BranchMultiSelect value={branchIds} onValueChange={setBranchIds} />
           </div>
         )}
 
         <div className='flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto'>
           {showCalendar && month !== null && (
-            <Button type='button' variant='outline' size='sm' onClick={clearSelection}>
+            <Button type='button' variant='outline' size='sm' className='h-8' onClick={clearSelection}>
               <FilterX className='h-4 w-4' /> Quitar selección
             </Button>
           )}
@@ -187,19 +180,11 @@ export function DashboardCalendarToolbar({
             label={isFetching ? 'Actualizando…' : 'Actualizar'}
             onClick={onRefresh}
             disabled={isFetching}
+            className='size-8'
             icon={isFetching ? <Loader2 className='animate-spin' /> : <RefreshCw />}
           />
         </div>
       </div>
-
-      {seller && (
-        <SellerScopeLabel
-          canViewAll={seller.canFilter}
-          sellerId={sellerId}
-          sellerName={seller.appliedName}
-          ownLabel={seller.ownLabel}
-        />
-      )}
 
       {errorMessage && (
         <p role='alert' className='text-destructive flex items-center gap-1.5 text-xs'>

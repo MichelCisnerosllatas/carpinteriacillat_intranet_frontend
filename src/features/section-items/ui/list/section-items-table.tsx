@@ -20,6 +20,7 @@ import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { SECTION_ITEM_TYPES } from '../../data/data'
 import { useSectionItemListStore } from '../../stores/useSectionItemListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useSectionItemDeleteStore } from '../../stores/useSectionItemDeleteStore'
 import { getSectionItemsColumns } from './section-items-columns'
 import { ErrorState } from '@/widgets/error/error-state'
@@ -72,7 +73,7 @@ export function SectionItemsTable({ idSection, canDelete = true, canReorder = tr
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load({ id_section: idSection, page: 1 }) }, [idSection])
+  useEffect(() => { void loadOnEnter(useSectionItemListStore, { id_section: idSection, page: 1 }) }, [idSection])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
   // disparar la petición y encender la barra, para no parpadear en cada tecla.

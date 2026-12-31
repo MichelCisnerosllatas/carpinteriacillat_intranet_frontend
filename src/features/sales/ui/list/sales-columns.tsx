@@ -4,9 +4,10 @@ import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 import { Checkbox } from '@/shared/ui/checkbox'
 import { DataTableColumnHeader } from '@/shared/ui/data-table/column-header'
-import { getSaleStatusOption, getSalePaymentStatusOption } from '../../data/data'
+import { getSaleStatusOption } from '../../data/data'
 import type { Sale } from '../../data/schema'
 import { BillingBadge } from '../billing/billing-badge'
+import { PaymentStatusBadge } from '../payment-status-badge'
 import { SalesRowActions } from './sales-row-actions'
 import { formatDate } from '@/shared/lib/date'
 import { RegisteredAt } from '@/shared/ui/registered-at'
@@ -139,14 +140,7 @@ export const salesColumns: ColumnDef<Sale>[] = [
   {
     accessorKey: 'paymentStatus',
     header: ({ column }) => <DataTableColumnHeader column={column} title="Cobro" />,
-    cell: ({ row }) => {
-      const opt = getSalePaymentStatusOption(row.original.paymentStatus)
-      return (
-        <Badge variant="outline" className={cn('text-xs', opt.badge)}>
-          {opt.label}
-        </Badge>
-      )
-    },
+    cell: ({ row }) => <PaymentStatusBadge status={row.original.paymentStatus} />,
     enableSorting: true,
     enableHiding: true,
     meta: { className: 'w-[110px]', label: 'Cobro' },

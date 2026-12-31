@@ -31,7 +31,7 @@ export function SectionItemsBreadcrumb({ currentPage, showHeader = true }: Secti
       {showHeader && (
         <div className="flex items-center gap-3">
           <BackButton fallbackHref="/section-items" label="Volver a items de sección" />
-          <h2 className="text-xl font-semibold tracking-tight">{currentPage}</h2>
+          <h2 className="text-base font-semibold tracking-tight">{currentPage}</h2>
         </div>
       )}
     </div>

@@ -16,6 +16,7 @@ import { DataTableFilterActions } from '@/shared/ui/data-table/filter-actions'
 import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { useImageListStore } from '../../stores/useImageListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useImageDeleteStore } from '../../stores/useImageDeleteStore'
 import { imagesColumns } from './images-columns'
 import { useCan } from '@/features/auth/hooks/usePermission'
@@ -46,7 +47,7 @@ export function ImagesTable() {
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useImageListStore) }, [])
 
   useEffect(() => {
     if (appliedSearch.current === search) return

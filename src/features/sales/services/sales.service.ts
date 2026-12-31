@@ -12,6 +12,7 @@ import type {
   SaleFullPutRequestDto,
   SaleFullResponseDto,
 } from '../model/salefull.dto'
+import type { RecoverFilesResult, VoidBatchResult, VoidPdfLinks } from '../model/sale-api-item.dto'
 import type { SaleFormDataResponseDto } from '../model/saleformdata.dto'
 
 // SUNAT puede tardar hasta 95 segundos en responder. Con el tiempo normal (40 s) la pantalla diría
@@ -104,6 +105,16 @@ export const salesService = {
     return data
   },
 
+  /** Anular varias boletas a la vez (las facturas no). Si una no se puede, no se envía ninguna. */
+  voidBatch: async (ids: number[], reason: string): Promise<VoidBatchResult> => {
+    const { data } = await apiClient.post<{ data: VoidBatchResult }>(
+      SALES_ENDPOINTS.v1.billingVoidBatch,
+      { ids, reason },
+      SUNAT_TIMEOUT
+    )
+    return data.data
+  },
+
   /** Preguntar el resultado de lo que quedó en proceso. */
   checkBilling: async (id: number): Promise<SaleGetByIdResponseDto> => {
     const { data } = await apiClient.post<SaleGetByIdResponseDto>(
@@ -112,6 +123,26 @@ export const salesService = {
       SUNAT_TIMEOUT
     )
     return data
+  },
+
+  /** Volver a crear los archivos que se hayan borrado. No reenvía nada a SUNAT. */
+  recoverFiles: async (id: number): Promise<RecoverFilesResult> => {
+    const { data } = await apiClient.post<{ data: RecoverFilesResult }>(
+      SALES_ENDPOINTS.v1.billingRecoverFiles(id),
+      {},
+      SUNAT_TIMEOUT
+    )
+    return data.data
+  },
+
+  /** Enlaces de los PDF con la marca "ANULADO". Si no existen, el backend los crea. */
+  getVoidPdf: async (id: number): Promise<VoidPdfLinks> => {
+    const { data } = await apiClient.post<{ data: VoidPdfLinks }>(
+      SALES_ENDPOINTS.v1.billingVoidPdf(id),
+      {},
+      SUNAT_TIMEOUT
+    )
+    return data.data
   },
 
   /** Contenido de un documento (solo cuando todavía no tiene enlace directo). */

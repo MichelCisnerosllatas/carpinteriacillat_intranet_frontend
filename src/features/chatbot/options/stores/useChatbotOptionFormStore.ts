@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { refreshList } from '@/shared/lib/list-refresh/refresh-list'
 import { chatbotOptionsService } from '../services/chatbot-options.service'
 import type { ChatbotOptionPostRequestDto } from '../model/chatbotoptionpost.dto'
 import type { ChatbotOptionPutRequestDto } from '../model/chatbotoptionput.dto'
@@ -25,7 +26,7 @@ export const useChatbotOptionFormStore = create<State & Action>((set) => ({
     try {
       const res = await chatbotOptionsService.post({ ...params, chatbotoption_created_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
-      useChatbotOptionListStore.getState().setForceReload(true)
+      await refreshList(useChatbotOptionListStore, 'chatbot_options.view')
       set({ isSubmitting: false })
       return true
     } catch (error: any) {
@@ -39,7 +40,7 @@ export const useChatbotOptionFormStore = create<State & Action>((set) => ({
     try {
       const res = await chatbotOptionsService.put(id, { ...params, chatbotoption_updated_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
-      useChatbotOptionListStore.getState().setForceReload(true)
+      await refreshList(useChatbotOptionListStore, 'chatbot_options.view')
       set({ isSubmitting: false })
       return true
     } catch (error: any) {

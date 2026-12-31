@@ -19,6 +19,7 @@ import { toastSuccess } from '@/shared/lib/toast'
 import { ErrorState } from '@/widgets/error/error-state'
 import { CircleProgressIndicatorPage } from '@/widgets/CircleProgressIndicatorPage'
 import { useChatbotOptionListStore } from '../../stores/useChatbotOptionListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useChatbotOptionDeleteStore } from '../../stores/useChatbotOptionDeleteStore'
 import { CHATBOT_OPTION_STATES } from '../../data/data'
 import { chatbotOptionsColumns } from './chatbot-options-columns'
@@ -39,7 +40,7 @@ export function ChatbotOptionsTable() {
     pageSize: filters.per_page ?? 20,
   }), [filters.page, filters.per_page])
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useChatbotOptionListStore) }, [])
 
   useEffect(() => {
     if (appliedSearch.current === search) return

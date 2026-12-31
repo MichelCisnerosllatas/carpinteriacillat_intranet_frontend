@@ -100,7 +100,7 @@ export function WebWorkDetail({ id }: { id: string }) {
             <Badge variant="outline" className={cn('text-xs', getTypeWorkBadge(item.typeworkKey))}>{item.typeworkName}</Badge>
             <Badge variant="outline" className={cn('text-xs', stateOpt.badge)}>{stateOpt.label}</Badge>
           </div>
-          <h1 className="break-words text-xl font-semibold tracking-tight sm:text-2xl">{item.title}</h1>
+          <h1 className="break-words text-lg font-semibold tracking-tight">{item.title}</h1>
         </div>
         {canEdit && <Button size="sm" onClick={() => { NProgress.start(); router.push(`/web-works/edit/${item.id}`) }}><Pencil className="mr-1.5 size-4" />Editar trabajo</Button>}
       </header>

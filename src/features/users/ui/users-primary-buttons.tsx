@@ -13,7 +13,7 @@ export function UsersPrimaryButtons() {
 
   return (
     <div className="flex gap-2">
-      <Button asChild className="space-x-1">
+      <Button asChild>
         <Link href="/users/create">
           <UserPlus size={18} />
           <span>Nuevo Usuario</span>

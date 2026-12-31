@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from '@/shared/ui/dialog'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { formatMoney, round2 } from '@/features/sales/lib/sale-pos/calculate'
 import { applyApiErrors } from '@/shared/lib/api-errors'
 import { AlertError } from '@/widgets/alerts_components'
 import { toastSuccess } from '@/shared/lib/toast'
@@ -30,29 +31,34 @@ import type { SalePayment } from '../data/schema'
 // Valores permitidos — se arman desde la constante compartida para no repetir la lista.
 const METHOD_VALUES = SALE_PAYMENT_METHODS.map((m) => m.value as string)
 
-const schema = z.object({
-  amount: z.number({ error: 'Ingrese un monto válido.' }).min(0.01, 'El monto debe ser mayor a 0.'),
-  payment_date: z.string().min(1, 'La fecha del pago es requerida.'),
-  // Requerido y solo de la lista fija: el backend lo valida con Rule::in (contrato §2).
-  payment_method: z
-    .string()
-    .refine((v) => METHOD_VALUES.includes(v), 'Elige un método de pago.'),
-  observation: z.string().optional(),
-})
+/** `maxAmount`: lo máximo que se puede cobrar. El backend revisa lo mismo. */
+const buildSchema = (maxAmount: number, currency: string) =>
+  z.object({
+    amount: z
+      .number({ error: 'Ingrese un monto válido.' })
+      .min(0.01, 'El monto debe ser mayor a 0.')
+      .max(maxAmount, `El monto no puede pasar de ${formatMoney(maxAmount, currency)}.`),
+    payment_date: z.string().min(1, 'La fecha del pago es requerida.'),
+    // Requerido y solo de la lista fija: el backend lo valida con Rule::in (contrato §2).
+    payment_method: z
+      .string()
+      .refine((v) => METHOD_VALUES.includes(v), 'Elige un método de pago.'),
+    observation: z.string().optional(),
+  })
 
-type FormValues = z.infer<typeof schema>
+type FormValues = z.infer<ReturnType<typeof buildSchema>>
 
 interface SalePaymentFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   saleId: number
-  /** Saldo pendiente de la venta — solo informativo, la validación real (el monto no puede
-   * superar el saldo al crear, ni hacer que el total pagado supere el total al editar) la hace
-   * siempre el servidor (ver sale-payments.md). */
+  /** Saldo pendiente de la venta: un pago no puede superarlo. */
   balance: number
   currency: string
   /** Si se pasa, el diálogo edita este pago (PATCH) en vez de crear uno nuevo (POST). */
   editingPayment?: SalePayment | null
+  /** Monto ya escrito al registrar un pago nuevo (lo que falta de una cuota). */
+  initialAmount?: number
 }
 
 export function SalePaymentFormDialog({
@@ -62,18 +68,23 @@ export function SalePaymentFormDialog({
   balance,
   currency,
   editingPayment,
+  initialAmount = 0,
 }: SalePaymentFormDialogProps) {
   const { isSubmitting, error, fieldErrors, create, update, reset } = useSalePaymentFormStore()
   const isEdit = Boolean(editingPayment)
+  // Al editar, el monto que ya tenía este pago vuelve a estar disponible.
+  const maxAmount = round2(balance + (editingPayment?.amount ?? 0))
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(buildSchema(maxAmount, currency)),
     // Hoy en hora de Perú — `toISOString()` daba la fecha UTC (pasadas las 7 pm, la de mañana).
     defaultValues: { amount: 0, payment_date: todayLocal(), payment_method: '', observation: '' },
   })
 
   useEffect(() => {
     if (!open) return
+    // Quita el error que haya quedado de un intento anterior.
+    reset()
     if (editingPayment) {
       form.reset({
         amount: editingPayment.amount,
@@ -86,7 +97,7 @@ export function SalePaymentFormDialog({
         observation: editingPayment.observation ?? '',
       })
     } else {
-      form.reset({ amount: 0, payment_date: todayLocal(), payment_method: '', observation: '' })
+      form.reset({ amount: initialAmount, payment_date: todayLocal(), payment_method: '', observation: '' })
     }
   }, [open, editingPayment])
 
@@ -105,10 +116,10 @@ export function SalePaymentFormDialog({
       : await create({ sale_id: saleId, ...payload })
 
     if (ok) {
-      toastSuccess(editingPayment ? 'Pago actualizado' : 'Pago registrado', `${currency} ${values.amount.toFixed(2)}`)
+      toastSuccess(editingPayment ? 'Pago actualizado' : 'Pago registrado', formatMoney(values.amount, currency))
       onOpenChange(false)
     } else {
-      applyApiErrors(form, fieldErrors)
+      applyApiErrors(form, useSalePaymentFormStore.getState().fieldErrors)
     }
   }
 
@@ -122,14 +133,14 @@ export function SalePaymentFormDialog({
           </DialogTitle>
           <DialogDescription>
             {isEdit
-              ? 'El monto editado no puede hacer que el total pagado supere el total de la venta.'
-              : `Saldo pendiente actual: ${currency} ${balance.toFixed(2)}.`}
+              ? `El monto puede ser hasta ${formatMoney(maxAmount, currency)}.`
+              : `Saldo pendiente: ${formatMoney(balance, currency)}.`}
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="amount"
@@ -147,6 +158,17 @@ export function SalePaymentFormDialog({
                       />
                     </FormControl>
                     <FormMessage />
+                    {!isEdit && field.value !== maxAmount && (
+                      <Button
+                        type="button"
+                        variant="link"
+                        size="sm"
+                        className="h-auto justify-start p-0 text-xs"
+                        onClick={() => form.setValue('amount', maxAmount, { shouldValidate: true })}
+                      >
+                        Pagar todo el saldo
+                      </Button>
+                    )}
                   </FormItem>
                 )}
               />
@@ -231,7 +253,7 @@ export function SalePaymentFormDialog({
                     Guardando...
                   </>
                 ) : isEdit ? (
-                  'Guardar'
+                  'Guardar cambios'
                 ) : (
                   'Registrar'
                 )}

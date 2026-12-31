@@ -21,6 +21,8 @@ export type ClientApiItem = {
 export type ClientJoinApiItem = ClientApiItem & {
   type_doc: {
     id_typedoc: number
+    /** Código de SUNAT (6 = RUC, 1 = DNI...) o null. No es el id. */
+    typedoc_sunat_code: string | null
     typedoc_name: string
     typedoc_description: string | null
   } | null

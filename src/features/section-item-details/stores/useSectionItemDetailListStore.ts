@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
 import { sectionItemDetailsService } from '../services/sectionitemdetails.service'
 import { getVisibilityStateOption } from '@/shared/config/entity-states'
 import type { SectionItemDetailListRequestDto, SectionItemDetailApiItem } from '../model/sectionitemdetailget.dto'
@@ -96,3 +97,6 @@ export const useSectionItemDetailListStore = create<State & Action>((set, get) =
 
   reset: () => set({ hasLoaded: false, isInitialLoading: false, isFetching: false, isError: false, message: null, items: [], links: null, meta: null, filters: defaultFilters }),
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useSectionItemDetailListStore)

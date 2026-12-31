@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
 import {
-  Loader2,
   Image as ImageIcon,
   Star,
   MapPin,
@@ -14,12 +13,11 @@ import {
   ShieldCheck,
   ListOrdered,
 } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Badge } from '@/shared/ui/badge'
 import { NumberInput } from '@/shared/ui/number-input'
-import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormField, FormItem, FormLabel } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { cn } from '@/shared/lib/utils'
 import { swalConfirm, swalSuccess } from '@/shared/lib/swal'
 import { applyApiErrors } from '@/shared/lib/api-errors'
@@ -106,7 +104,7 @@ export function TestimonyWebSettingForm() {
       await swalSuccess('Configuración actualizada', 'Los cambios se aplicaron al sitio web.')
       goBackOrFallback(router, '/testimony')
     } else {
-      applyApiErrors(form, fieldErrors)
+      applyApiErrors(form, useTestimonyWebSettingStore.getState().fieldErrors)
     }
   }
 
@@ -122,8 +120,8 @@ export function TestimonyWebSettingForm() {
         {/* fieldset disabled deshabilita todos los campos de adentro de una vez */}
         <fieldset disabled={!canEdit} className="contents">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Card>
-            <CardHeader><CardTitle className="text-base">Datos visibles en la tarjeta</CardTitle></CardHeader>
+          <Card className="gap-4 py-4">
+            <CardHeader><CardTitle className="text-sm">Datos visibles en la tarjeta</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-3">
               <SwitchRow control={form.control} name="show_photo" label="Mostrar foto" icon={ImageIcon} />
               <SwitchRow control={form.control} name="show_rating" label="Mostrar estrellas" icon={Star} />
@@ -132,16 +130,16 @@ export function TestimonyWebSettingForm() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader><CardTitle className="text-base">Insignias del pie</CardTitle></CardHeader>
+          <Card className="gap-4 py-4">
+            <CardHeader><CardTitle className="text-sm">Insignias del pie</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-3">
               <SwitchRow control={form.control} name="show_delivered" label='Mostrar "Proyecto entregado"' icon={CheckCircle2} />
               <SwitchRow control={form.control} name="show_verified" label='Mostrar "Cliente verificado"' icon={ShieldCheck} />
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader><CardTitle className="text-base">Cantidad en el sitio web</CardTitle></CardHeader>
+          <Card className="gap-4 py-4">
+            <CardHeader><CardTitle className="text-sm">Cantidad en el sitio web</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-3">
               <FormField control={form.control} name="testimony_limit" render={({ field }) => (
                 <FormItem className="flex flex-col gap-1.5">
@@ -166,8 +164,8 @@ export function TestimonyWebSettingForm() {
 
         {/* Vista previa — cómo quedaría la tarjeta de un testimonio con los valores de arriba,
             sin tener que guardar para verlo. */}
-        <Card>
-          <CardHeader><CardTitle className="text-base">Vista previa</CardTitle></CardHeader>
+        <Card className="gap-4 py-4">
+          <CardHeader><CardTitle className="text-sm">Vista previa</CardTitle></CardHeader>
           <CardContent>
             <div className="mx-auto flex max-w-sm flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm">
               <div className="flex items-center gap-3">
@@ -201,16 +199,12 @@ export function TestimonyWebSettingForm() {
 
         </fieldset>
 
-        <Separator />
-        {error && <AlertError title="Error al actualizar" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => goBackOrFallback(router, '/testimony')} disabled={isSubmitting}>Cancelar</Button>
-          {canEdit && (
-            <Button type="submit" disabled={isSubmitting} className="min-w-28">
-              {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Guardando...</> : 'Guardar'}
-            </Button>
-          )}
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          onCancel={() => goBackOrFallback(router, '/testimony')}
+          canSubmit={canEdit}
+          alert={error && <AlertError title="Error al actualizar" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
     </Form>
   )

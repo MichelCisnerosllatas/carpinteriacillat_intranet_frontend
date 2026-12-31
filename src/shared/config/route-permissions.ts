@@ -47,7 +47,8 @@ export type RouteRequirement = {
 const EXTRA_ROUTES: RouteRule[] = [
   { url: '/furniture-images',     permission: 'furnitures.view' },
   { url: '/section-item-details', permission: 'section_items.view' },
-  // Notas de crédito y débito: el formulario (crear o corregir) y el detalle.
+  // Notas de crédito y débito: el formulario (crear o corregir), y el listado con su detalle. El
+  // detalle también se abre desde una venta, por eso basta con 'sales.view'.
   { url: '/billing/note-form',    permission: 'billing.send' },
   { url: '/billing/notes',        permission: ['billing.view', 'sales.view'] },
 ]
@@ -78,7 +79,8 @@ function getAllRules(): RouteRule[] {
     }
   }
 
-  return [...rules, ...EXTRA_ROUTES]
+  // Las escritas a mano van primero: si una url también está en el menú, gana la de EXTRA_ROUTES.
+  return [...EXTRA_ROUTES, ...rules]
 }
 
 /** ¿El pathname es esta url o una sub-ruta de ella? ('/clients/5' sí, '/clients-x' no) */

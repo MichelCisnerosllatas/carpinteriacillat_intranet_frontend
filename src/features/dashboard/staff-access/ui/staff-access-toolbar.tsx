@@ -25,6 +25,7 @@ export function StaffAccessToolbar({ isFetching, onRefresh, errorMessage }: Prop
         showCurrency={false}
         actions={
           <IconButton
+            className='size-8'
             label={isFetching ? 'Actualizando…' : 'Actualizar'}
             onClick={onRefresh}
             disabled={isFetching}

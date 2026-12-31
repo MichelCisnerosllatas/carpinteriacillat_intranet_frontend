@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
 import { CREDIT_NOTE, DEBIT_NOTE } from '@/features/sales/data/note'
-import { NoteFormPage } from '@/features/sales/ui/notes/note-form-page'
+import { NoteFormPage } from '@/features/sales/ui/notes/form/note-form-page'
 
 export const metadata: Metadata = { title: 'Nota de crédito o débito' }
 
 // Direcciones (ver features/sales/data/note.ts):
-//   ?type=07           → nota de crédito nueva, primero se elige la venta
+//   ?type=07           → nota de crédito nueva, la venta se elige en el formulario
 //   ?type=08&sale=5    → nota de débito de la venta 5
 //   ?type=07&note=3    → corregir la nota 3
 interface PageProps {

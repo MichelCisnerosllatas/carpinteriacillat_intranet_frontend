@@ -12,8 +12,8 @@ export default function VideosPage() {
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Banco de videos</h2>
-            <p className="text-muted-foreground">Videos de YouTube, Vimeo, Drive, enlaces directos y archivos subidos, listos para usar en los trabajos</p>
+            <h2 className="text-lg font-semibold tracking-tight">Banco de videos</h2>
+            <p className="text-[13px] text-muted-foreground">Videos de YouTube, Vimeo, Drive, enlaces directos y archivos subidos, listos para usar en los trabajos</p>
           </div>
           <VideosPrimaryButtons />
         </div>

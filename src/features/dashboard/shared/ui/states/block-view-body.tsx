@@ -23,9 +23,9 @@ export function BlockViewBody<B>({ view, onRetry, isEmpty, emptyMessage = 'Sin d
 
   if (view.state === 'error') {
     return (
-      <div className='flex min-h-[140px] flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-4 py-6 text-center'>
-        <AlertCircle className='text-destructive h-8 w-8' />
-        <p className='text-muted-foreground max-w-xs text-sm'>{view.message}</p>
+      <div className='flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-4 text-center'>
+        <AlertCircle className='text-destructive size-6' />
+        <p className='text-muted-foreground max-w-sm text-[13px]'>{view.message}</p>
         <IconButton label='Reintentar' icon={<RefreshCw />} onClick={onRetry} />
       </div>
     )
@@ -35,9 +35,9 @@ export function BlockViewBody<B>({ view, onRetry, isEmpty, emptyMessage = 'Sin d
 
   if (isEmpty?.(view.block)) {
     return (
-      <div className='flex min-h-[140px] flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-4 py-6 text-center'>
-        <ChartColumn className='text-muted-foreground/60 h-8 w-8' />
-        <p className='text-muted-foreground max-w-xs text-sm'>{emptyMessage}</p>
+      <div className='flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-4 text-center'>
+        <ChartColumn className='text-muted-foreground/60 size-6' />
+        <p className='text-muted-foreground max-w-sm text-[13px]'>{emptyMessage}</p>
       </div>
     )
   }

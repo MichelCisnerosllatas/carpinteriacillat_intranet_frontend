@@ -38,6 +38,7 @@ export function ReportPageContent({ page, searchParams }: Props) {
         actions={
           <>
             <IconButton
+              className='size-8'
               label='Actualizar'
               onClick={() => load()}
               disabled={isFetching || !periodReady}

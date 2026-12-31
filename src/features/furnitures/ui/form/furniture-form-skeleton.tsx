@@ -8,7 +8,7 @@ export function FurnitureFormSkeleton() {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <Card>
+        <Card className="gap-4 py-4">
           <CardHeader><Skeleton className="h-5 w-40" /></CardHeader>
           <CardContent className="flex flex-col gap-4">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -21,7 +21,7 @@ export function FurnitureFormSkeleton() {
           </CardContent>
         </Card>
         <div className="flex flex-col gap-4">
-          <Card>
+          <Card className="gap-4 py-4">
             <CardHeader><Skeleton className="h-5 w-36" /></CardHeader>
             <CardContent className="flex flex-col gap-4">
               {Array.from({ length: 3 }).map((_, i) => (
@@ -34,7 +34,7 @@ export function FurnitureFormSkeleton() {
           </Card>
         </div>
       </div>
-      <Card>
+      <Card className="gap-4 py-4">
         <CardHeader><Skeleton className="h-5 w-44" /></CardHeader>
         <CardContent className="flex flex-col gap-4">
           <Skeleton className="h-24 w-full" />

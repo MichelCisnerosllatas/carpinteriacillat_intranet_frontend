@@ -11,8 +11,8 @@ export default function GoogleAccessRequestsPage() {
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Solicitudes de acceso con Google</h2>
-            <p className="text-muted-foreground">Cuentas de Google que intentaron entrar sin estar registradas — apruébalas o recházalas</p>
+            <h2 className="text-lg font-semibold tracking-tight">Solicitudes de acceso con Google</h2>
+            <p className="text-[13px] text-muted-foreground">Cuentas de Google que intentaron entrar sin estar registradas — apruébalas o recházalas</p>
           </div>
         </div>
         <GoogleAccessRequestsTable />

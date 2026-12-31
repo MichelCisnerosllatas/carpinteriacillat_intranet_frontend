@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
 import { typedocsService } from '../services/typedocs.service'
 import { getStateOption } from '@/shared/config/entity-states'
 import type { TypeDocListRequestDto, TypeDocApiItem } from '../model/typedocget.dto'
@@ -36,6 +37,7 @@ const mapFromApi = (item: TypeDocApiItem): TypeDoc => {
   const stateOpt = getStateOption(item.typedoc_state)
   return {
     id: item.id_typedoc,
+    sunatCode: item.typedoc_sunat_code ?? null,
     name: item.typedoc_name,
     description: item.typedoc_description,
     status: item.typedoc_state === 1 ? 'active' : 'inactive',
@@ -79,3 +81,6 @@ export const useTypeDocListStore = create<State & Action>((set, get) => ({
 
   reset: () => set({ hasLoaded: false, isInitialLoading: false, isFetching: false, isError: false, message: null, items: [], links: null, meta: null, filters: defaultFilters }),
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useTypeDocListStore)

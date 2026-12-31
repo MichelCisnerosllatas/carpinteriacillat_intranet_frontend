@@ -19,6 +19,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import {
   Select,
   SelectContent,
@@ -33,10 +34,8 @@ import {
   UserRoundCheck,
   Mail,
   MapPin,
-  Save,
   ShieldCheck,
   UserRound,
-  X,
 } from 'lucide-react'
 import { ENTITY_STATES } from '@/shared/config/entity-states'
 import { swalConfirm, swalError, swalSuccess } from '@/shared/lib/swal'
@@ -245,7 +244,7 @@ export function UserForm({ mode, id }: UserFormProps) {
       router.push('/users')
     } else {
       // Mapea nombres del API → nombres del form cuando difieren
-      applyApiErrors(form, fieldErrors, {
+      applyApiErrors(form, useUserFormStore.getState().fieldErrors, {
         id_typedoc:   'id_tipodoc',  // API: id_typedoc  → form: id_tipodoc
         person_state: 'user_state',  // API: person_state → form: user_state (campo unificado)
       })
@@ -298,7 +297,7 @@ export function UserForm({ mode, id }: UserFormProps) {
           ======================================================= */}
           <Card
             className="
-              overflow-hidden
+              gap-0 py-0 overflow-hidden
               border-border/70
               bg-card
               shadow-sm
@@ -411,7 +410,7 @@ export function UserForm({ mode, id }: UserFormProps) {
           ======================================================= */}
           <Card
             className="
-              overflow-hidden
+              gap-0 py-0 overflow-hidden
               border-border/70
               bg-card
               shadow-sm
@@ -626,7 +625,7 @@ export function UserForm({ mode, id }: UserFormProps) {
         ========================================================= */}
         <Card
           className="
-            overflow-hidden
+            gap-0 py-0 overflow-hidden
             border-border/70
             bg-card
             shadow-sm
@@ -788,7 +787,7 @@ export function UserForm({ mode, id }: UserFormProps) {
                         }
                       >
                         <FormControl>
-                          <SelectTrigger>
+                          <SelectTrigger className="w-full">
                             <SelectValue />
                           </SelectTrigger>
                         </FormControl>
@@ -1079,99 +1078,18 @@ export function UserForm({ mode, id }: UserFormProps) {
         </Card>
 
 
-        {/* =========================================================
-            ERROR DEL API
-        ========================================================= */}
-        {error && (
-          <AlertError
-            title={
-              isEdit
-                ? 'Error al actualizar'
-                : 'Error al crear'
-            }
-            message={error}
-            apiError={
-              fieldErrors
-                ? { errors: fieldErrors }
-                : undefined
-            }
-          />
-        )}
-
-
-        {/* =========================================================
-            BOTONES
-        ========================================================= */}
-        <div
-          className="
-            flex
-            flex-col-reverse
-            gap-2
-
-            border-t
-            border-border/60
-
-            pt-4
-            pb-6
-
-            sm:flex-row
-            sm:items-center
-            sm:justify-end
-            sm:gap-3
-          "
-        >
-          {/* CANCELAR */}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.push('/users')}
-            disabled={isSubmitting}
-            className="
-              w-full
-              sm:w-auto
-            "
-          >
-            <X className="mr-2 size-4" />
-
-            Cancelar
-          </Button>
-
-
-          {/* GUARDAR */}
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="
-              w-full
-              min-w-36
-              sm:w-auto
-            "
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2
-                  className="
-                    mr-2
-                    size-4
-                    animate-spin
-                  "
-                />
-
-                {isEdit
-                  ? 'Guardando...'
-                  : 'Creando...'}
-              </>
-            ) : (
-              <>
-                <Save className="mr-2 size-4" />
-
-                {isEdit
-                  ? 'Guardar Cambios'
-                  : 'Crear Usuario'}
-              </>
-            )}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => router.push('/users')}
+          alert={error && (
+            <AlertError
+              title={isEdit ? 'Error al actualizar' : 'Error al crear'}
+              message={error}
+              apiError={fieldErrors ? { errors: fieldErrors } : undefined}
+            />
+          )}
+        />
       </form>
     </Form>
   )

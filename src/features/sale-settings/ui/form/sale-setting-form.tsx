@@ -5,9 +5,8 @@ import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Loader2, Lock } from 'lucide-react'
+import { Lock } from 'lucide-react'
 
-import { Button } from '@/shared/ui/button'
 import { NumberInput } from '@/shared/ui/number-input'
 import { InfoTooltip } from '@/shared/ui/info-tooltip'
 import { Switch } from '@/shared/ui/switch'
@@ -21,6 +20,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import {
   Select,
   SelectContent,
@@ -46,6 +46,7 @@ const schema = z.object({
   billing_auto_send: z.boolean(),
   igv_exempt_type: z.enum(['exonerado', 'inafecto']),
   billing_allow_pending_balance: z.boolean(),
+  billing_auto_check_void: z.boolean(),
   status: z.number(),
 })
 
@@ -57,6 +58,7 @@ const DEFAULT_VALUES: FormValues = {
   billing_auto_send: false,
   igv_exempt_type: 'exonerado',
   billing_allow_pending_balance: false,
+  billing_auto_check_void: true,
   status: 1,
 }
 
@@ -79,6 +81,7 @@ export function SaleSettingForm() {
       billing_auto_send: data.billingAutoSend,
       igv_exempt_type: data.igvExemptType,
       billing_allow_pending_balance: data.billingAllowPendingBalance,
+      billing_auto_check_void: data.billingAutoCheckVoid,
       status: data.statusValue,
     })
   }, [data, form])
@@ -103,6 +106,7 @@ export function SaleSettingForm() {
       billing_auto_send: values.billing_auto_send ? 1 : 0,
       igv_exempt_type: values.igv_exempt_type,
       billing_allow_pending_balance: values.billing_allow_pending_balance ? 1 : 0,
+      billing_auto_check_void: values.billing_auto_check_void ? 1 : 0,
       status: values.status,
     }
 
@@ -119,9 +123,9 @@ export function SaleSettingForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="mx-auto w-full max-w-3xl space-y-5 pb-6">
-        <Card className="overflow-hidden transition-shadow duration-300 hover:shadow-md">
-          <CardHeader className="border-b">
-            <CardTitle className="text-base font-semibold">Configuración de Ventas</CardTitle>
+        <Card className="gap-4 py-4 overflow-hidden transition-shadow duration-300 hover:shadow-md">
+          <CardHeader className="border-b [.border-b]:pb-4">
+            <CardTitle className="text-sm font-semibold">Configuración de Ventas</CardTitle>
             {!canUpdate && (
               <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
                 <Lock className="size-3.5" />
@@ -190,10 +194,10 @@ export function SaleSettingForm() {
               control={form.control}
               name="igv_enabled_default"
               render={({ field }) => (
-                <FormItem className="flex items-center justify-between rounded-lg border p-3 md:col-span-2">
+                <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 md:col-span-2">
                   <div className="flex flex-col gap-0.5">
                     <div className="flex items-center gap-1.5">
-                      <FormLabel className="text-sm">IGV activado por defecto</FormLabel>
+                      <FormLabel>IGV activado por defecto</FormLabel>
                       <InfoTooltip text="Si está activado, las ventas nuevas suman el IGV. Si está desactivado, no lo suman y ante SUNAT se declaran como exoneradas o inafectas, según lo que elijas abajo." />
                     </div>
                     <FormDescription>
@@ -213,9 +217,9 @@ export function SaleSettingForm() {
           </CardContent>
         </Card>
 
-        <Card className="overflow-hidden transition-shadow duration-300 hover:shadow-md">
-          <CardHeader className="border-b">
-            <CardTitle className="text-base font-semibold">Facturación electrónica (SUNAT)</CardTitle>
+        <Card className="gap-4 py-4 overflow-hidden transition-shadow duration-300 hover:shadow-md">
+          <CardHeader className="border-b [.border-b]:pb-4">
+            <CardTitle className="text-sm font-semibold">Facturación electrónica (SUNAT)</CardTitle>
           </CardHeader>
 
           <CardContent className="flex flex-col gap-5">
@@ -223,10 +227,10 @@ export function SaleSettingForm() {
               control={form.control}
               name="billing_auto_send"
               render={({ field }) => (
-                <FormItem className="flex items-center justify-between gap-4 rounded-lg border p-3">
+                <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
                   <div className="flex flex-col gap-0.5">
                     <div className="flex items-center gap-1.5">
-                      <FormLabel className="text-sm">Enviar a SUNAT automáticamente</FormLabel>
+                      <FormLabel>Enviar a SUNAT automáticamente</FormLabel>
                       <InfoTooltip text="Activado: al pulsar «Emitir venta» también se envía a SUNAT, si el usuario tiene permiso para facturar. Desactivado: se envía después, desde las opciones de cada venta en el listado." />
                     </div>
                     <FormDescription>Al emitir una factura o boleta, se envía en el mismo momento.</FormDescription>
@@ -244,12 +248,35 @@ export function SaleSettingForm() {
 
             <FormField
               control={form.control}
-              name="billing_allow_pending_balance"
+              name="billing_auto_check_void"
               render={({ field }) => (
-                <FormItem className="flex items-center justify-between gap-4 rounded-lg border p-3">
+                <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
                   <div className="flex flex-col gap-0.5">
                     <div className="flex items-center gap-1.5">
-                      <FormLabel className="text-sm">Permitir enviar ventas con saldo pendiente</FormLabel>
+                      <FormLabel>Consultar anulaciones automáticamente</FormLabel>
+                      <InfoTooltip text="SUNAT no anula al momento: entrega un ticket y responde después. Activado: el sistema pregunta solo hasta tener la respuesta. Desactivado: hay que pulsar «Consultar» en cada venta." />
+                    </div>
+                    <FormDescription>Al anular, el resultado de SUNAT se consulta solo.</FormDescription>
+                  </div>
+                  <FormControl>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      disabled={isLocked}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="billing_allow_pending_balance"
+              render={({ field }) => (
+                <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
+                  <div className="flex flex-col gap-0.5">
+                    <div className="flex items-center gap-1.5">
+                      <FormLabel>Permitir enviar ventas con saldo pendiente</FormLabel>
                       <InfoTooltip text="SUNAT recibe toda venta como pagada al contado. Si activas esta opción, una venta con saldo también se declara al contado: consúltalo con tu contador." />
                     </div>
                     <FormDescription>Ventas con adelanto o sin pago también se pueden enviar.</FormDescription>
@@ -295,38 +322,11 @@ export function SaleSettingForm() {
           </CardContent>
         </Card>
 
-        {message && (
-          <div className="animate-in fade-in slide-in-from-top-2 duration-300">
-            <AlertError title="Error al actualizar" message={message} />
-          </div>
-        )}
-
-        {canUpdate && (
-        <div
-          className="
-            sticky bottom-4 z-20
-            flex items-center justify-end
-            rounded-xl border bg-background/90 p-3
-            shadow-lg shadow-black/5
-            backdrop-blur-md
-          "
-        >
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full min-w-40 transition-transform duration-200 active:scale-[0.98] sm:w-auto"
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="mr-2 size-4 animate-spin" />
-                Guardando...
-              </>
-            ) : (
-              'Guardar cambios'
-            )}
-          </Button>
-        </div>
-        )}
+        <FormActions
+          isSubmitting={isSubmitting}
+          canSubmit={canUpdate}
+          alert={message && <AlertError title="Error al actualizar" message={message} />}
+        />
       </form>
     </Form>
   )

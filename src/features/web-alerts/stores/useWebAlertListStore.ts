@@ -1,6 +1,7 @@
 // Guarda la lista de alertas del sitio que se ve en la tabla (con sus filtros y su paginación).
 
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
 import { webAlertsService } from '../services/web-alerts.service'
 import type { WebAlertListRequestDto, WebAlertApiItem } from '../model/webalertget.dto'
 import type { LinksPaginationType } from '@/shared/type/linksPagination.type'
@@ -82,3 +83,6 @@ export const useWebAlertListStore = create<State & Action>((set, get) => ({
 
   reset: () => set({ hasLoaded: false, isInitialLoading: false, isFetching: false, isError: false, message: null, items: [], links: null, meta: null, filters: defaultFilters }),
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useWebAlertListStore)

@@ -34,10 +34,10 @@ export function SalesFlowCard({ annual, daily, growth, onRetry, currency, select
   if (tabs.length === 0) return null
 
   return (
-    <Card className='min-w-0 gap-4 py-4'>
-      <Tabs defaultValue={tabs[0].value} className='gap-4'>
+    <Card className='min-w-0 gap-3 py-4'>
+      <Tabs defaultValue={tabs[0].value} className='gap-3'>
         <CardHeader>
-          <CardTitle className='flex items-center gap-1 text-base'>
+          <CardTitle className='flex items-center gap-1 text-sm'>
             Flujo de ventas
             <InfoPopover label='Cómo leer este gráfico'>
               <span className='flex flex-col gap-1'>
@@ -56,9 +56,9 @@ export function SalesFlowCard({ annual, daily, growth, onRetry, currency, select
             </InfoPopover>
           </CardTitle>
           <CardAction>
-            <TabsList>
+            <TabsList className='h-8'>
               {tabs.map((tab) => (
-                <TabsTrigger key={tab.value} value={tab.value}>
+                <TabsTrigger key={tab.value} value={tab.value} className='text-xs'>
                   {tab.label}
                 </TabsTrigger>
               ))}

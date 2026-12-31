@@ -11,11 +11,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DataTableBulkActions } from '@/shared/ui/data-table/bulk-actions'
 import { TableLoadingBar } from '@/shared/ui/data-table/table-loading-bar'
 import { DataTableFilterActions } from '@/shared/ui/data-table/filter-actions'
+import { DataTableFilterChips, getDateChips } from '@/shared/ui/data-table/filter-chips'
+import { DataTableFilterPanel } from '@/shared/ui/data-table/filter-panel'
 import { VISIBILITY_STATES } from '@/shared/config/entity-states'
 import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalConfirmAction, swalDeleteConfirm } from '@/shared/lib/swal'
 import { SectionSelect } from '@/features/sections/ui/section-select'
 import { useSectionImageListStore } from '../../stores/useSectionImageListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useSectionImageDeleteStore } from '../../stores/useSectionImageDeleteStore'
 import { useSectionImageReorderStore } from '../../stores/useSectionImageReorderStore'
 import { SectionImageCard, type SectionImageCardProps } from './sectionimage-card'
@@ -94,7 +97,7 @@ export function SectionImagesTable({ idSection, canDelete = true, canAdd = false
   // de la lista es un singleton compartido: si antes se visitó el tab "Imágenes" de una sección
   // (que deja `id_section` fijado ahí), sin este reset explícito la página global heredaría
   // ese filtro sin que el usuario haya elegido nada.
-  useEffect(() => { void load({ id_section: idSection ?? undefined, per_page: perPage, page: 1 }) }, [idSection])
+  useEffect(() => { void loadOnEnter(useSectionImageListStore, { id_section: idSection ?? undefined, per_page: perPage, page: 1 }) }, [idSection])
 
   useEffect(() => { setSelected(new Set()) }, [items])
 
@@ -139,6 +142,7 @@ export function SectionImagesTable({ idSection, canDelete = true, canAdd = false
   const handleStateChange = (value: string) => { setState(value); applyFilters({ state: value }) }
   const handleDateFromChange = (value: string) => { setDateFrom(value); applyFilters({ dateFrom: value }) }
   const handleDateToChange = (value: string) => { setDateTo(value); applyFilters({ dateTo: value }) }
+  const handleDatesClear = () => { setDateFrom(''); setDateTo(''); applyFilters({ dateFrom: '', dateTo: '' }) }
   const handleSectionFilterChange = (value: number | null) => { setSectionFilter(value); applyFilters({ section: value }) }
 
   const resetFilters = () => {
@@ -156,6 +160,9 @@ export function SectionImagesTable({ idSection, canDelete = true, canAdd = false
 
   // Incluye el filtro de sección (a diferencia de hasActiveFilters, que se usa para el reordenamiento)
   const hasFiltersToClear = search !== '' || state !== 'all' || dateFrom !== '' || dateTo !== '' || sectionFilter !== null
+
+  // Filtros del panel que están puestos (se muestran como etiquetas bajo la barra)
+  const filterChips = getDateChips(dateFrom, dateTo, handleDatesClear)
 
   // ── Agrupación por sección / item y rol de cada foto ──
   const sectionIds = useMemo(
@@ -406,6 +413,7 @@ export function SectionImagesTable({ idSection, canDelete = true, canAdd = false
                 onValueChange={handleSectionFilterChange}
                 placeholder="Todas las secciones"
                 showAll
+                className="h-8"
               />
             </div>
           </div>
@@ -424,14 +432,14 @@ export function SectionImagesTable({ idSection, canDelete = true, canAdd = false
             </SelectContent>
           </Select>
         </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Fecha desde</span>
-          <Input type="date" value={dateFrom} disabled={isFetching} onChange={(e) => handleDateFromChange(e.target.value)} className="h-8 w-full sm:w-[145px]" />
-        </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Fecha hasta</span>
-          <Input type="date" value={dateTo} disabled={isFetching} onChange={(e) => handleDateToChange(e.target.value)} className="h-8 w-full sm:w-[145px]" />
-        </div>
+        <DataTableFilterPanel
+          activeCount={filterChips.length}
+          dateFrom={dateFrom}
+          dateTo={dateTo}
+          onDateFromChange={handleDateFromChange}
+          onDateToChange={handleDateToChange}
+          disabled={isFetching}
+        />
         <div className="flex flex-col justify-end">
           <DataTableFilterActions
             onClear={resetFilters}
@@ -441,6 +449,8 @@ export function SectionImagesTable({ idSection, canDelete = true, canAdd = false
           />
         </div>
       </div>
+
+      <DataTableFilterChips chips={filterChips} disabled={isFetching} />
 
       {/* Avisos para que quede claro de dónde sale la foto Principal */}
       {idSection == null && sectionFilter == null && items.length > 0 && (

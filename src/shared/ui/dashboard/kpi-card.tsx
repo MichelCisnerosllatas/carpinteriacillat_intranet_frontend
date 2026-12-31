@@ -50,26 +50,26 @@ export function KpiCard({
     return (
       <Card className={cn('gap-3 p-4', className)}>
         <Skeleton className='h-4 w-28' />
-        <Skeleton className='h-7 w-36' />
+        <Skeleton className='h-6 w-36' />
         <Skeleton className='h-3 w-24' />
       </Card>
     )
   }
 
   return (
-    <Card className={cn('min-w-0 gap-2 p-4', className)}>
+    <Card className={cn('min-w-0 gap-1.5 p-4', className)}>
       <div className='flex items-start justify-between gap-2'>
-        <p className='text-muted-foreground text-sm font-medium'>{title}</p>
+        <p className='text-muted-foreground text-[13px] font-medium'>{title}</p>
         <div className='flex shrink-0 items-center gap-1'>
           {action}
-          <span className='bg-accent-warm text-accent-warm-foreground flex h-8 w-8 items-center justify-center rounded-lg'>
+          <span className='bg-accent-warm text-accent-warm-foreground flex size-7 items-center justify-center rounded-md'>
             <Icon className='h-4 w-4' />
           </span>
         </div>
       </div>
 
       {/* Sin truncar (spec V4 §4.1): un monto grande baja de línea en vez de cortarse. */}
-      <p className='text-2xl font-bold tracking-tight break-words tabular-nums'>
+      <p className='text-xl font-bold tracking-tight break-words tabular-nums'>
         {value}
       </p>
 

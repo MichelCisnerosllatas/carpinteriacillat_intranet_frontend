@@ -15,8 +15,7 @@ import {
   FileCog,
   FileCheck,
   FileCheck2,
-  FileMinus2,
-  FilePlus2,
+  FileDiff,
   FileX2,
   FileStack,
   KeyRound,
@@ -205,15 +204,15 @@ export const sidebarData: SidebarData = {
       items: [
         { title: 'Ventas',                  url: '/sales', permission: 'sales.view', icon: Receipt },
         {
-          // Facturación electrónica (SUNAT). Tiene su propio permiso: vender no da derecho a facturar.
+          // Facturación electrónica (SUNAT). Quien ve ventas también ve las facturadas y anuladas,
+          // porque "Ventas" ya no las muestra. Enviar y anular tienen su propio permiso.
           title: 'Facturación',
           icon: FileCheck2,
-          permission: 'billing.view',
+          permission: ['billing.view', 'sales.view'],
           items: [
-            { title: 'Ventas facturadas', url: '/billing/accepted', permission: 'billing.view', icon: FileCheck2 },
-            { title: 'Ventas anuladas',   url: '/billing/voided', permission: 'billing.view', icon: FileX2 },
-            { title: 'Notas de crédito',  url: '/billing/credit-notes', permission: 'billing.view', icon: FileMinus2 },
-            { title: 'Notas de débito',   url: '/billing/debit-notes', permission: 'billing.view', icon: FilePlus2 },
+            { title: 'Ventas facturadas', url: '/billing/accepted', permission: ['billing.view', 'sales.view'], icon: FileCheck2 },
+            { title: 'Ventas anuladas',   url: '/billing/voided', permission: ['billing.view', 'sales.view'], icon: FileX2 },
+            { title: 'Notas de crédito y débito', url: '/billing/notes', permission: 'billing.view', icon: FileDiff },
           ],
         },
         { title: 'Clientes',                url: '/clients', permission: 'clients.view', icon: Users2 },

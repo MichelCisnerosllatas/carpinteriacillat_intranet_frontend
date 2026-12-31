@@ -32,9 +32,6 @@ export function GoogleLoginButton({ redirectTo }: GoogleLoginButtonProps) {
       const userGoogle = await signInWithGoogle();
       const idTokenGoogle = await userGoogle.getIdToken();
 
-      console.info("GOOGLE USER", userGoogle);
-      console.info("GOOGLE IDTOKEN", idTokenGoogle);
-
       const ok = await loginWithGoogle(
         idTokenGoogle, 
         userGoogle.displayName ?? "", 
@@ -75,7 +72,7 @@ export function GoogleLoginButton({ redirectTo }: GoogleLoginButtonProps) {
       <Button
         type="button"
         variant="outline"
-        className="h-11 w-full font-semibold"
+        className="h-10 w-full font-semibold"
         disabled={isLoading}
         onClick={handleLogin}
       >

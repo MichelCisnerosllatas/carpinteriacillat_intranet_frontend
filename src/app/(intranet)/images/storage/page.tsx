@@ -16,7 +16,7 @@ export default function ImageStoragePage() {
       </Header>
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div>
-          <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+          <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
             <HardDrive className="size-6" />
             Imagenes
           </h2>

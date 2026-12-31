@@ -5,13 +5,12 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useRouter } from 'next/navigation'
-import { Loader2, Plus } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
+import { Plus } from 'lucide-react'
 import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { VisibilityToggle } from '@/shared/ui/visibility-toggle'
 import { swalConfirm, swalSuccess } from '@/shared/lib/swal'
 import { applyApiErrors } from '@/shared/lib/api-errors'
@@ -140,17 +139,17 @@ export function SectionForm({ mode, id }: { mode: 'create' | 'edit'; id?: string
       await swalSuccess(isEdit ? 'Actualizado' : 'Creado', values.section_name)
       router.push('/sections')
     } else {
-      applyApiErrors(form, fieldErrors)
+      applyApiErrors(form, useSectionFormStore.getState().fieldErrors)
     }
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4 max-w-lg">
-        <Card>
-          <CardContent className="pt-6 flex flex-col gap-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4 max-w-2xl">
+        <Card className="gap-4 py-4">
+          <CardContent className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
             <FormField control={form.control} name="section_name" render={({ field }) => (
-              <FormItem>
+              <FormItem className="sm:col-span-2">
                 <FormLabel>Nombre</FormLabel>
                 <FormControl><Input placeholder="Ej: Sección principal" {...field} /></FormControl>
                 <FormMessage />
@@ -232,8 +231,8 @@ export function SectionForm({ mode, id }: { mode: 'create' | 'edit'; id?: string
             )} />
 
             <FormField control={form.control} name="section_state" render={({ field }) => (
-              <FormItem className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                <FormLabel className="font-normal">Mostrar en el sitio web</FormLabel>
+              <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 sm:col-span-2">
+                <FormLabel>Mostrar en el sitio web</FormLabel>
                 <FormControl>
                   <VisibilityToggle checked={field.value === 1} onCheckedChange={(v) => field.onChange(v ? 1 : 0)} />
                 </FormControl>
@@ -242,7 +241,7 @@ export function SectionForm({ mode, id }: { mode: 'create' | 'edit'; id?: string
             )} />
 
             <FormField control={form.control} name="section_description" render={({ field }) => (
-              <FormItem>
+              <FormItem className="sm:col-span-2">
                 <div className="flex items-center justify-between">
                   <FormLabel>Descripción</FormLabel>
                   <PublicSiteBadge />
@@ -253,7 +252,7 @@ export function SectionForm({ mode, id }: { mode: 'create' | 'edit'; id?: string
             )} />
 
             <FormField control={form.control} name="section_content" render={({ field }) => (
-              <FormItem>
+              <FormItem className="sm:col-span-2">
                 <div className="flex items-center justify-between">
                   <FormLabel>Contenido</FormLabel>
                   <PublicSiteBadge />
@@ -264,7 +263,7 @@ export function SectionForm({ mode, id }: { mode: 'create' | 'edit'; id?: string
             )} />
 
             <FormField control={form.control} name="section_variant" render={({ field }) => (
-              <FormItem>
+              <FormItem className="sm:col-span-2">
                 <FormLabel>Variante</FormLabel>
                 <FormControl><Input placeholder="Ej: home" maxLength={50} {...field} /></FormControl>
                 <FormDescription>Campo reservado — hoy ningún componente del sitio web lo usa todavía, no cambia nada visualmente.</FormDescription>
@@ -273,8 +272,8 @@ export function SectionForm({ mode, id }: { mode: 'create' | 'edit'; id?: string
             )} />
 
             {resolved?.key && (
-              <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium">Clave interna</span>
+              <div className="flex flex-col gap-1.5 sm:col-span-2">
+                <span className="text-[13px] font-medium">Clave interna</span>
                 <code className="w-fit rounded bg-muted px-2 py-1 text-xs text-muted-foreground">{resolved.key}</code>
                 <p className="text-xs text-muted-foreground">Identifica esta sección en el código del sitio web — no es editable.</p>
               </div>
@@ -282,16 +281,12 @@ export function SectionForm({ mode, id }: { mode: 'create' | 'edit'; id?: string
           </CardContent>
         </Card>
 
-        <Separator />
-        {error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => router.push('/sections')} disabled={isSubmitting}>Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-28">
-            {isSubmitting
-              ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{isEdit ? 'Guardando...' : 'Creando...'}</>
-              : isEdit ? 'Guardar' : 'Crear'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => router.push('/sections')}
+          alert={error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
 
       <TypeSectionQuickCreateDialog

@@ -4,7 +4,8 @@ export {
   calculateNoteTotals,
   createLines,
   createLinesFromNote,
-  createManualLine,
+  getCorrectPrice,
+  getPriceDifference,
   type NoteLine,
 } from './note-lines'
-export { getLineError, validateNote } from './validate-note'
+export { getLineError, NOT_CREDIT_SALE, validateNote } from './validate-note'

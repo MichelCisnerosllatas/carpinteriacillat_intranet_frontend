@@ -4,19 +4,20 @@
 import { NumberInput } from '@/shared/ui/number-input'
 import { Label } from '@/shared/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
-import { cn } from '@/shared/lib/utils'
-import { SALE_PAYMENT_METHODS } from '@/features/sale-payments'
 import { useSalePosStore } from '../../stores/useSalePosStore'
-import { formatMoney, type PaymentMode } from '../../lib/sale-pos'
+import type { PaymentMode } from '../../lib/sale-pos'
 import { FieldError } from './field-error'
+import { PaymentBalance } from './payment-balance'
+import { PaymentMethodSelect } from './payment-method-select'
 
 const PAYMENT_MODES: { value: PaymentMode; label: string }[] = [
   { value: 'full', label: 'Pago completo' },
   { value: 'partial', label: 'Adelanto' },
-  { value: 'none', label: 'Sin pago (crédito)' },
+  { value: 'none', label: 'Sin pago' },
 ]
 
 interface PaymentBoxProps {
+  paymentMode: PaymentMode
   total: number
   currency: string
   paidNow: number
@@ -26,18 +27,21 @@ interface PaymentBoxProps {
   errorFor: (key: string, prefix?: boolean) => string | undefined
 }
 
-/** Cobro al emitir: condición y método en una sola fila; el monto solo se pide en "Adelanto". */
-export function PaymentBox({ total, currency, paidNow, balance, canCollect, errorFor }: PaymentBoxProps) {
-  const {
-    paymentMode: selectedMode,
-    paymentAmount,
-    paymentMethod,
-    setPaymentMode,
-    setPaymentAmount,
-    setPaymentMethod,
-  } = useSalePosStore()
-
-  const paymentMode = canCollect ? selectedMode : 'none'
+/**
+ * Cobro de una BOLETA: cuánto paga ahora y con qué. SUNAT siempre la recibe al contado, así que no
+ * lleva forma de pago ni cuotas (eso es de la factura: ver invoice-payment-box).
+ */
+export function PaymentBox({
+  paymentMode,
+  total,
+  currency,
+  paidNow,
+  balance,
+  canCollect,
+  errorFor,
+}: PaymentBoxProps) {
+  const { paymentAmount, paymentMethod, setPaymentMode, setPaymentAmount, setPaymentMethod } =
+    useSalePosStore()
 
   const handleMode = (mode: PaymentMode) => {
     setPaymentMode(mode)
@@ -49,47 +53,32 @@ export function PaymentBox({ total, currency, paidNow, balance, canCollect, erro
     <div id="pos-payment" className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-2">
         <div className="flex min-w-0 flex-col gap-1.5">
-          <Label className="text-xs">Condición</Label>
+          <Label htmlFor="pos-payment-mode" className="text-xs">
+            Cobro
+          </Label>
           <Select
             value={paymentMode}
-            onValueChange={(v) => handleMode(v as PaymentMode)}
+            onValueChange={(value) => handleMode(value as PaymentMode)}
             disabled={!canCollect}
           >
-            <SelectTrigger className="w-full">
+            <SelectTrigger id="pos-payment-mode" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {PAYMENT_MODES.map((m) => (
-                <SelectItem key={m.value} value={m.value}>
-                  {m.label}
+              {PAYMENT_MODES.map((mode) => (
+                <SelectItem key={mode.value} value={mode.value}>
+                  {mode.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
-
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <Label className="text-xs">Método</Label>
-          <Select
-            value={paymentMethod ?? ''}
-            onValueChange={setPaymentMethod}
-            disabled={paymentMode === 'none'}
-          >
-            <SelectTrigger
-              className="w-full"
-              aria-invalid={Boolean(errorFor('payment_method')) || undefined}
-            >
-              <SelectValue placeholder="Elegir..." />
-            </SelectTrigger>
-            <SelectContent>
-              {SALE_PAYMENT_METHODS.map((m) => (
-                <SelectItem key={m.value} value={m.value}>
-                  {m.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <PaymentMethodSelect
+          value={paymentMethod}
+          onChange={setPaymentMethod}
+          disabled={paymentMode === 'none'}
+          invalid={Boolean(errorFor('payment_method'))}
+        />
       </div>
       <FieldError message={errorFor('payment_method')} />
       {!canCollect && (
@@ -108,7 +97,7 @@ export function PaymentBox({ total, currency, paidNow, balance, canCollect, erro
             value={paymentAmount}
             className="tabular-nums"
             aria-invalid={Boolean(errorFor('payments', true)) || undefined}
-            onValueChange={(n) => setPaymentAmount(n ?? 0)}
+            onValueChange={(amount) => setPaymentAmount(amount ?? 0)}
           />
         </div>
       )}
@@ -116,25 +105,7 @@ export function PaymentBox({ total, currency, paidNow, balance, canCollect, erro
 
       {/* En "Pago completo" no hace falta repetir números: paga el total y no queda saldo. */}
       {paymentMode !== 'full' && (
-        <div className="bg-muted/40 flex flex-col gap-1 rounded-md px-3 py-2 text-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Paga ahora</span>
-            <span className="font-medium tabular-nums">{formatMoney(paidNow, currency)}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Saldo pendiente</span>
-            <span
-              className={cn(
-                'font-semibold tabular-nums',
-                balance > 0
-                  ? 'text-orange-600 dark:text-orange-400'
-                  : 'text-teal-600 dark:text-teal-400'
-              )}
-            >
-              {formatMoney(balance, currency)}
-            </span>
-          </div>
-        </div>
+        <PaymentBalance paidNow={paidNow} balance={balance} currency={currency} />
       )}
     </div>
   )

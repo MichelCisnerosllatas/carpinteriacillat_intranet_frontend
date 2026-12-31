@@ -9,7 +9,7 @@ export function VideosPrimaryButtons() {
     <div className="flex flex-wrap gap-2">
       {/* Solo si tiene permiso de crear (ver ROLES_Y_PERMISOS.md) */}
       <Can permission="videos.create">
-        <Button asChild className="space-x-1">
+        <Button asChild>
           <Link href="/videos/create"><Plus size={18} /><span>Agregar video</span></Link>
         </Button>
       </Can>

@@ -1,4 +1,5 @@
 // src/features/sales/model/sale-api-item.dto.ts
+import type { InstallmentDto } from '../lib/installments'
 
 export type SaleStatusApi = 'GUARDADA' | 'EMITIDA' | 'ANULADA'
 export type SalePaymentStatusApi = 'PENDIENTE' | 'PARCIAL' | 'PAGADO'
@@ -25,8 +26,7 @@ export type SaleDetailApiItem = {
   updated_at: string | null
 }
 
-// Pago tal como viene en el join — de solo lectura por ahora (ver TODO(sale-payments) en
-// sale-detail.tsx). El CRUD interactivo de pagos se agrega en un paso posterior.
+// Pago tal como viene dentro de la venta (en el listado y en el detalle).
 export type SalePaymentApiItem = {
   id: number
   sale_id: number
@@ -34,6 +34,8 @@ export type SalePaymentApiItem = {
   payment_date: string
   payment_method: string | null
   observation: string | null
+  /** Hora local en que se registró. */
+  salepayment_created_at?: string | null
   created_at: string
   updated_at: string | null
 }
@@ -55,12 +57,47 @@ export type SaleBillingApiBlock = {
   sunat_code: string | null
   observations: string[]
   files: SaleBillingFilesApi | null
+  void?: {
+    accepted: boolean
+    reason: string | null
+    requested_at: string | null
+    ticket: string | null
+    files: SaleBillingFilesApi
+  } | null
   can_send: boolean
   can_correct: boolean
   can_void: boolean
+  /** Días que quedan para anular (0 = hoy es el último). null = no se puede anular. */
+  void_days_left?: number | null
+  /** Venció el plazo para anular. */
+  void_expired?: boolean
+  /** Nota de crédito que dejó la venta sin efecto. */
+  cancelled_by_note?: { id: number; code: string } | null
   can_check: boolean
   can_create_note: boolean
+  can_recover?: boolean
+  auto_check?: boolean
 }
+
+/** Respuesta de "Recuperar archivos". */
+export type RecoverFilesResult = {
+  /** false = alguno no se pudo recuperar (`message` dice cuáles). */
+  complete: boolean
+  message: string
+}
+
+/** Respuesta de anular varias boletas a la vez: números de las boletas ("B001-12"). */
+export type VoidBatchResult = {
+  /** SUNAT las recibió: están anuladas o en proceso. */
+  sent: string[]
+  /** Se cortó la conexión antes de enviarlas: se pueden volver a anular. */
+  not_sent: string[]
+  /** SUNAT no aceptó anularlas: siguen vigentes. */
+  rejected: string[]
+}
+
+/** Enlaces de los PDF con la marca "ANULADO". */
+export type VoidPdfLinks = { pdf_a4: string | null; pdf_ticket_80: string | null }
 
 // Item plano — devuelto por GET /sales (sin relaciones). A diferencia de proformas, sales NO
 // tiene motor de PDF ni campos de plantilla/firma/lugar de emisión/atención — ver sales.md.
@@ -79,6 +116,8 @@ export type SaleApiItem = {
   is_taxed: boolean
   // Solo lectura — snapshot de la tasa de IGV aplicada por el servidor al crear.
   igv_rate_applied: number | null
+  /** Código SUNAT: 10 gravada, 20 exonerada, 30 inafecta. null en ventas antiguas. */
+  igv_affectation?: string | null
   payment_method: string | null
   // subtotal/tax/total: solo lectura, recalculados en servidor desde sale_details.
   subtotal: number
@@ -104,6 +143,8 @@ export type SaleApiItem = {
   /** Opcional por si el backend aún no lo manda. */
   billing?: SaleBillingApiBlock
   observation: string | null
+  /** true = la observación sale en el PDF del cliente. */
+  show_observation?: boolean
   // Columnas propias (hora local del cliente, "Y-m-d H:i:s" — ver FECHAS.md del backend).
   sale_created_at: string | null
   sale_created_at_formatted: string | null
@@ -127,4 +168,8 @@ export type SaleJoinApiItem = SaleApiItem & {
   } | null
   details: SaleDetailApiItem[]
   payments: SalePaymentApiItem[]
+  /** Cuotas pactadas al vender (solo en el detalle de una venta). */
+  installments?: InstallmentDto[]
+  /** Las que valen hoy: una nota de crédito con motivo 13 las cambia. */
+  current_installments?: InstallmentDto[]
 }

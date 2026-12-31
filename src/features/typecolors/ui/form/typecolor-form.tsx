@@ -5,14 +5,13 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useRouter } from 'next/navigation'
-import { Loader2 } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { NumberInput } from '@/shared/ui/number-input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { swalConfirm, swalSuccess } from '@/shared/lib/swal'
 import { applyApiErrors } from '@/shared/lib/api-errors'
@@ -100,7 +99,7 @@ export function TypeColorForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
       await swalSuccess(isEdit ? 'Actualizado' : 'Creado', values.typecolor_name)
       router.push('/typecolors')
     } else {
-      applyApiErrors(form, fieldErrors)
+      applyApiErrors(form, useTypeColorFormStore.getState().fieldErrors)
     }
   }
 
@@ -111,8 +110,8 @@ export function TypeColorForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex max-w-2xl flex-col gap-4">
 
         {/* ── Información básica ── */}
-        <Card>
-          <CardHeader className="pb-3">
+        <Card className="gap-4 py-4">
+          <CardHeader>
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Información básica
             </CardTitle>
@@ -153,7 +152,7 @@ export function TypeColorForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
                     disabled={isSubmitting}
                     onValueChange={(v) => field.onChange(Number(v))}
                   >
-                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                    <FormControl><SelectTrigger className="w-full"><SelectValue /></SelectTrigger></FormControl>
                     <SelectContent>
                       {ENTITY_STATES.map((s) => (
                         <SelectItem key={s.value} value={String(s.value)}>{s.label}</SelectItem>
@@ -200,8 +199,8 @@ export function TypeColorForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
         </Card>
 
         {/* ── Apariencia ── */}
-        <Card>
-          <CardHeader className="pb-3">
+        <Card className="gap-4 py-4">
+          <CardHeader>
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Apariencia del color
             </CardTitle>
@@ -246,30 +245,18 @@ export function TypeColorForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
           </CardContent>
         </Card>
 
-        <Separator />
-        {error && (
-          <AlertError
-            title={isEdit ? 'Error al actualizar' : 'Error al crear'}
-            message={error}
-            apiError={fieldErrors ? { errors: fieldErrors } : undefined}
-          />
-        )}
-
-        <div className="flex items-center justify-end gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.push('/typecolors')}
-            disabled={isSubmitting}
-          >
-            Cancelar
-          </Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-28">
-            {isSubmitting
-              ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{isEdit ? 'Guardando...' : 'Creando...'}</>
-              : isEdit ? 'Guardar cambios' : 'Crear color'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => router.push('/typecolors')}
+          alert={error && (
+            <AlertError
+              title={isEdit ? 'Error al actualizar' : 'Error al crear'}
+              message={error}
+              apiError={fieldErrors ? { errors: fieldErrors } : undefined}
+            />
+          )}
+        />
       </form>
     </Form>
   )

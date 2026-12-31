@@ -92,7 +92,7 @@ export function ForgotPasswordForm({ className, ...props }: ForgotPasswordFormPr
                     type="email"
                     autoComplete="email"
                     placeholder="usuario@empresa.com"
-                    className="h-11 pl-10"
+                    className="h-10 pl-10"
                     disabled={isSubmitting}
                     {...field}
                   />
@@ -103,9 +103,9 @@ export function ForgotPasswordForm({ className, ...props }: ForgotPasswordFormPr
           )}
         />
 
-        <Button type="submit" className="mt-2 h-11 w-full font-semibold" disabled={isSubmitting}>
+        <Button type="submit" className="mt-2 h-10 w-full font-semibold" disabled={isSubmitting}>
           {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-          {isSubmitting ? 'Enviando...' : 'Enviar enlace de recuperación'}
+          {isSubmitting ? 'Enviando...' : 'Enviar enlace'}
         </Button>
       </form>
     </Form>

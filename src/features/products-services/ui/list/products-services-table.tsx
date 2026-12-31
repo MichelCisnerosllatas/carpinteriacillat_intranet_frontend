@@ -19,6 +19,7 @@ import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { PRODUCT_SERVICE_TYPES } from '../../data/data'
 import { useProductServiceListStore } from '../../stores/useProductServiceListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useProductServiceDeleteStore } from '../../stores/useProductServiceDeleteStore'
 import { useCan } from '@/features/auth/hooks/usePermission'
 import { productsServicesColumns } from './products-services-columns'
@@ -57,7 +58,7 @@ export function ProductsServicesTable() {
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useProductServiceListStore) }, [])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
   // disparar la petición y encender la barra, para no parpadear en cada tecla.

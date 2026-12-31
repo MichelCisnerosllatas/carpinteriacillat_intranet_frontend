@@ -5,13 +5,11 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useRouter } from 'next/navigation'
-import { Loader2 } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { NumberInput } from '@/shared/ui/number-input'
 import { Card, CardContent } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { VisibilityToggle } from '@/shared/ui/visibility-toggle'
 import { swalConfirm, swalSuccess } from '@/shared/lib/swal'
 import { applyApiErrors } from '@/shared/lib/api-errors'
@@ -97,17 +95,17 @@ export function NavigationForm({ mode, id }: { mode: 'create' | 'edit'; id?: str
       await swalSuccess(isEdit ? 'Actualizado' : 'Creado', values.navigation_name)
       router.push('/navigations')
     } else {
-      applyApiErrors(form, fieldErrors)
+      applyApiErrors(form, useNavigationFormStore.getState().fieldErrors)
     }
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4 max-w-lg">
-        <Card>
-          <CardContent className="pt-6 flex flex-col gap-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4 max-w-2xl">
+        <Card className="gap-4 py-4">
+          <CardContent className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
             <FormField control={form.control} name="navigation_name" render={({ field }) => (
-              <FormItem>
+              <FormItem className="sm:col-span-2">
                 <FormLabel>Nombre <span className="text-destructive">*</span></FormLabel>
                 <FormControl><Input placeholder="Ej: Inicio" {...field} /></FormControl>
                 <FormMessage />
@@ -138,8 +136,8 @@ export function NavigationForm({ mode, id }: { mode: 'create' | 'edit'; id?: str
             )} />
 
             <FormField control={form.control} name="navigation_state" render={({ field }) => (
-              <FormItem className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                <FormLabel className="font-normal">Mostrar en el sitio web</FormLabel>
+              <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 sm:col-span-2">
+                <FormLabel>Mostrar en el sitio web</FormLabel>
                 <FormControl>
                   <VisibilityToggle checked={field.value === 1} onCheckedChange={(v) => field.onChange(v ? 1 : 0)} />
                 </FormControl>
@@ -149,16 +147,12 @@ export function NavigationForm({ mode, id }: { mode: 'create' | 'edit'; id?: str
           </CardContent>
         </Card>
 
-        <Separator />
-        {error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => router.push('/navigations')} disabled={isSubmitting}>Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-28">
-            {isSubmitting
-              ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{isEdit ? 'Guardando...' : 'Creando...'}</>
-              : isEdit ? 'Guardar' : 'Crear'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => router.push('/navigations')}
+          alert={error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
     </Form>
   )

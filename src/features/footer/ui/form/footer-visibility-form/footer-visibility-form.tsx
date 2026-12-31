@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2, Building2, Navigation2, LayoutList, Link2, PanelBottom, Ruler } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
+import { Building2, Navigation2, LayoutList, Link2, PanelBottom, Ruler } from 'lucide-react'
 import { NumberInput } from '@/shared/ui/number-input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { Badge } from '@/shared/ui/badge'
 import { LogoField } from '@/shared/ui/logo-field'
@@ -152,7 +152,7 @@ export function FooterVisibilityForm() {
       setLogoChange(null)
       form.setValue('logo', logo, { shouldDirty: false, shouldValidate: false })
     } else {
-      applyApiErrors(form, fieldErrors)
+      applyApiErrors(form, useFooterSettingStore.getState().fieldErrors)
     }
   }
 
@@ -181,8 +181,8 @@ export function FooterVisibilityForm() {
         {/* A todo el ancho en desktop: logo a la izquierda, el resto de la config a la derecha —
             en vez de una sola columna angosta que deja medio ancho de pantalla vacío. */}
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-          <Card className="xl:col-span-5">
-            <CardHeader><CardTitle className="text-base">Logo del footer</CardTitle></CardHeader>
+          <Card className="gap-4 py-4 xl:col-span-5">
+            <CardHeader><CardTitle className="text-sm">Logo del footer</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-5">
               {/* Una sola imagen: el mismo recuadro sirve para subir/cambiar/quitar Y para ver
                   cómo se vería a tamaño real (usa el alto/ancho/ajuste elegidos abajo). Antes
@@ -275,15 +275,15 @@ export function FooterVisibilityForm() {
           </Card>
 
           <div className="flex flex-col gap-4 xl:col-span-7">
-            <Card>
-              <CardHeader><CardTitle className="text-base">Footer completo</CardTitle></CardHeader>
+            <Card className="gap-4 py-4">
+              <CardHeader><CardTitle className="text-sm">Footer completo</CardTitle></CardHeader>
               <CardContent>
                 <FormField control={form.control} name="footer_state" render={({ field }) => (
-                  <FormItem className="flex items-center justify-between gap-3 rounded-lg border border-dashed p-3">
+                  <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
                     <div className="flex items-start gap-2.5">
                       <PanelBottom className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                       <div>
-                        <FormLabel className="font-normal">Mostrar footer en el sitio web</FormLabel>
+                        <FormLabel>Mostrar footer en el sitio web</FormLabel>
                         <p className="text-xs text-muted-foreground">Apagarlo lo oculta en TODAS las páginas del sitio público, sin borrar ningún dato.</p>
                       </div>
                     </div>
@@ -295,8 +295,8 @@ export function FooterVisibilityForm() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader><CardTitle className="text-base">Columnas del footer</CardTitle></CardHeader>
+            <Card className="gap-4 py-4">
+              <CardHeader><CardTitle className="text-sm">Columnas del footer</CardTitle></CardHeader>
               <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {columnsDisabled && (
                   <p className="text-xs text-muted-foreground sm:col-span-2">
@@ -322,8 +322,8 @@ export function FooterVisibilityForm() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader><CardTitle className="text-base">Vista previa</CardTitle></CardHeader>
+            <Card className="gap-4 py-4">
+              <CardHeader><CardTitle className="text-sm">Vista previa</CardTitle></CardHeader>
               <CardContent>
                 {!watched.footer_state ? (
                   <p className="text-center text-xs text-muted-foreground">El footer no se pintaría en el sitio web.</p>
@@ -352,15 +352,11 @@ export function FooterVisibilityForm() {
 
         </fieldset>
 
-        <Separator />
-        {error && <AlertError title="Error al actualizar" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        {canEdit && (
-          <div className="flex items-center justify-end gap-3 pb-6">
-            <Button type="submit" disabled={isSubmitting} className="min-w-28">
-              {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Guardando...</> : 'Guardar'}
-            </Button>
-          </div>
-        )}
+        <FormActions
+          isSubmitting={isSubmitting}
+          canSubmit={canEdit}
+          alert={error && <AlertError title="Error al actualizar" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
     </Form>
   )

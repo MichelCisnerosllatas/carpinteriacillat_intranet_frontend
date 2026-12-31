@@ -4,9 +4,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { clientsService } from '@/features/clients/services/clients.service'
 import type { ClientJoinApiItem } from '@/features/clients/model/client-api-item.dto'
-import { useSalePosStore } from '../stores/useSalePosStore'
-import { useSaleTabsStore } from '../stores/useSaleTabsStore'
-import { DNI_LENGTH, cleanDocumentInput, validateClientDocument } from '../lib/sale-pos'
+import {
+  DNI_LENGTH,
+  cleanDocumentInput,
+  validateClientDocument,
+  type PosClient,
+} from '../lib/sale-pos'
 
 /**
  * Estado del campo:
@@ -19,6 +22,14 @@ import { DNI_LENGTH, cleanDocumentInput, validateClientDocument } from '../lib/s
 export type DocumentLookupStatus = 'idle' | 'searching' | 'found' | 'notFound' | 'error'
 
 type Options = {
+  /** Cliente elegido ahora, o null. */
+  client: PosClient | null
+  /** Se llama al encontrar el cliente, o con null al cambiar el número. */
+  onClientChange: (client: PosClient | null) => void
+  /** Cuando cambia, el campo se vuelve a llenar con el documento del cliente (ej. otra pestaña). */
+  resetKey?: string
+  /** true = también sirve un cliente inactivo (notas: su venta ya existe). */
+  allowInactive?: boolean
   /** Factura exige RUC (11); Boleta acepta DNI (8) o RUC (11). */
   isInvoice: boolean
   /** Se llama cuando se encontró el cliente (la pantalla pasa el cursor a productos). */
@@ -42,16 +53,20 @@ async function buscarClienteRegistrado(documento: string): Promise<ClientJoinApi
 }
 
 /**
- * Campo "DNI / RUC" de "Realizar venta": se escribe el número y se busca solo (o con Enter).
+ * Campo "DNI / RUC" de "Realizar venta" y de las notas: se escribe el número y se busca
+ * solo (o con Enter).
  *
  * EMPIEZA A LEER POR `buscar`: ahí está la condición "si existe / si no existe".
  */
-export function useClientDocumentLookup({ isInvoice, onFound, confirmClient }: Options) {
-  const client = useSalePosStore((s) => s.client)
-  const isGenericClient = useSalePosStore((s) => s.isGenericClient)
-  const setClient = useSalePosStore((s) => s.setClient)
-  const activeTabId = useSaleTabsStore((s) => s.activeTabId)
-
+export function useClientDocumentLookup({
+  client,
+  onClientChange,
+  resetKey,
+  allowInactive = false,
+  isInvoice,
+  onFound,
+  confirmClient,
+}: Options) {
   // El número que se está escribiendo vive aquí: todavía no es dato de la venta.
   const [value, setValue] = useState('')
   const [status, setStatus] = useState<DocumentLookupStatus>('idle')
@@ -103,7 +118,7 @@ export function useClientDocumentLookup({ isInvoice, onFound, confirmClient }: O
 
   /** SÍ EXISTE: se elige en la venta y el cursor pasa a productos. */
   const siExiste = async (cliente: ClientJoinApiItem) => {
-    if (cliente.status !== 1) {
+    if (cliente.status !== 1 && !allowInactive) {
       return mostrarError(
         `"${cliente.business_name}" está registrado pero inactivo. Actívalo en Clientes.`
       )
@@ -115,7 +130,7 @@ export function useClientDocumentLookup({ isInvoice, onFound, confirmClient }: O
       return
     }
 
-    setClient({
+    onClientChange({
       id: cliente.id,
       name: cliente.business_name,
       document: cliente.document_number,
@@ -151,7 +166,7 @@ export function useClientDocumentLookup({ isInvoice, onFound, confirmClient }: O
     // Cambiar el número = otro cliente: se suelta el que estaba elegido.
     if (client && documento !== client.document) {
       typingRef.current = true
-      setClient(null)
+      onClientChange(null)
     }
 
     const estaCompleto = validateClientDocument(documento, isInvoice) === null
@@ -172,7 +187,7 @@ export function useClientDocumentLookup({ isInvoice, onFound, confirmClient }: O
     setValue(client?.document ?? '')
     setStatus(client?.document ? 'found' : 'idle')
     setError(null)
-  }, [client?.id, isGenericClient, activeTabId])
+  }, [client?.id, resetKey])
 
   // Al salir de la pantalla no debe quedar una búsqueda pendiente.
   useEffect(() => () => cancelarBusqueda(), [])

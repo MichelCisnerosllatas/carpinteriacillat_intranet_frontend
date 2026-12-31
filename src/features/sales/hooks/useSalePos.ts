@@ -11,10 +11,11 @@ import { useCan } from '@/features/auth/hooks/usePermission'
 import { useSellerSelectStore } from '@/features/sellers'
 import { useAuthStore } from '@/features/auth/stores/auth.store'
 import { salesService } from '../services/sales.service'
-import { mapSaleFromApi } from '../stores/useSaleListStore'
+import { mapSaleFromApi, useSaleListStore } from '../stores/useSaleListStore'
 import { useSaleFormStore } from '../stores/useSaleFormStore'
 import { useSaleFormDataStore } from '../stores/useSaleFormDataStore'
 import { useSalePosStore } from '../stores/useSalePosStore'
+import { useInstallmentsModalStore, type CreditTerms } from '../stores/useInstallmentsModalStore'
 import {
   buildCreatePayload,
   buildUpdatePayload,
@@ -23,13 +24,19 @@ import {
   summarizePosErrors,
   formatCorrelative,
   formatMoney,
+  getAffectation,
+  round2,
   validatePosSale,
   INVOICE_CODE,
+  type PaymentMode,
   type TaxConfig,
 } from '../lib/sale-pos'
+import { isEqualSplit, splitEqually } from '../lib/installments'
 import { isTooOldForSunat, OLD_DATE_NOTICE } from '../data/billing'
 import { notifyBillingResult } from '../lib/billing'
 import type { Sale } from '../data/schema'
+
+export type FormDataStatus = 'loading' | 'error' | 'ready'
 
 type Options = {
   mode: 'create' | 'edit'
@@ -64,8 +71,14 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
   // Cobrar al emitir exige `sales.payments`. Sin el permiso la venta queda "Sin pago", aunque el
   // borrador (o una pestaña guardada) traiga otra condición.
   const canCollect = useCan('sales.payments')
-  const paymentMode = canCollect ? pos.paymentMode : 'none'
   const formData = useSaleFormDataStore()
+  // Comprobantes, serie e IGV: 'loading' = cargando, 'error' = falló, 'ready' = listos. Sin ellos no
+  // se puede emitir, aunque hayan quedado datos de una visita anterior (podrían estar viejos).
+  const formDataStatus: FormDataStatus = formData.isError
+    ? 'error'
+    : formData.isLoading || !formData.hasLoaded
+      ? 'loading'
+      : 'ready'
   const {
     isSubmitting,
     error,
@@ -102,6 +115,15 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
     }
   }, [])
 
+  // Cada sucursal tiene sus series: al cambiar de sucursal se piden otra vez el N° y el IGV.
+  const activeBranchId = useAuthStore((state) => state.activeBranchId)
+  const loadedBranchRef = useRef(activeBranchId)
+  useEffect(() => {
+    if (isEdit || loadedBranchRef.current === activeBranchId) return
+    loadedBranchRef.current = activeBranchId
+    void useSaleFormDataStore.getState().load(true)
+  }, [isEdit, activeBranchId])
+
   // Comprobante por defecto al crear: Boleta (code "03") si existe, si no el primero.
   useEffect(() => {
     if (isEdit || pos.documentTypeId || formData.documentTypes.length === 0) return
@@ -125,6 +147,8 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
           return
         }
         setEditSale(sale)
+        // La sección "Cobros" actualiza esta copia cuando se agrega o elimina un pago.
+        useSaleListStore.getState().setCurrentItem(sale)
         useSalePosStore.getState().loadFromSale(sale)
       })
       .catch((err: any) => {
@@ -136,12 +160,33 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
   // Al editar, el IGV queda fijo desde que se creó la venta; al crear manda la configuración.
   const taxConfig: TaxConfig =
     isEdit && editSale
-      ? { taxed: editSale.isTaxed, rate: editSale.igvRateApplied ?? 0 }
-      : { taxed: formData.igvEnabled, rate: formData.igvRate }
+      ? {
+          taxed: editSale.isTaxed,
+          rate: editSale.igvRateApplied ?? 0,
+          affectation: editSale.igvAffectation,
+        }
+      : {
+          taxed: formData.igvEnabled,
+          rate: formData.igvRate,
+          affectation: getAffectation(
+            formData.igvEnabled ? '10' : formData.igvExemptCode,
+            formData.igvEnabled
+          ),
+        }
 
   const totals = calculateTotals(pos.lines, taxConfig)
   const documentType = formData.documentTypes.find((t) => t.id === pos.documentTypeId) ?? null
   const isInvoice = documentType?.code === INVOICE_CODE
+  // Tener cuotas es lo que hace que la factura sea al crédito (ver guardarCuotas).
+  const wantsCredit = isInvoice && pos.installments.length > 0
+  // Cuánto paga ahora. En una boleta se elige en "Cobro"; en una factura sale de la forma de pago.
+  const getPaymentMode = (): PaymentMode => {
+    if (!canCollect) return 'none'
+    if (!isInvoice) return pos.paymentMode
+    if (!wantsCredit) return 'full' // contado: paga todo
+    return pos.paymentAmount > 0 ? 'partial' : 'none' // crédito: con o sin adelanto
+  }
+  const paymentMode = getPaymentMode()
   const willSendToSunat =
     formData.billingAutoSend && (isInvoice || documentType?.code === RECEIPT_CODE)
 
@@ -151,7 +196,7 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
     isEdit && editSale
       ? { series: editSale.series, number: formatCorrelative(editSale.correlative) }
       : {
-          series: documentType?.series ?? null,
+          series: formDataStatus === 'ready' ? (documentType?.series ?? null) : null,
           number:
             documentType?.next_correlative != null
               ? formatCorrelative(documentType.next_correlative)
@@ -167,6 +212,60 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
         : Math.min(pos.paymentAmount, totals.total)
   const balance = Math.max(totals.total - paidNow, 0)
 
+  // Lo que se reparte en cuotas. Al editar, el saldo descuenta los pagos que ya
+  // tiene, incluidos los que se agreguen en esta misma pantalla (sección "Cobros").
+  const currentSale = useSaleListStore((state) => state.currentItem)
+  const savedSale = currentSale?.id === editSale?.id ? currentSale : editSale
+  const alreadyPaid = isEdit ? (savedSale?.amountPaid ?? 0) : 0
+  const creditBalance = isEdit ? Math.max(round2(totals.total - alreadyPaid), 0) : round2(balance)
+  const isFullyPaid = isEdit && alreadyPaid > 0 && creditBalance <= 0
+  const isCredit = wantsCredit && !isFullyPaid
+  const installments = isCredit ? pos.installments : []
+
+  // Si cambia el saldo (otro producto, otro adelanto), las cuotas iguales se vuelven a repartir.
+  // Si se cambió un monto a mano no se toca: la pantalla avisa que no suman.
+  const previousBalanceRef = useRef(creditBalance)
+  useEffect(() => {
+    const previous = previousBalanceRef.current
+    previousBalanceRef.current = creditBalance
+    const current = useSalePosStore.getState().installments
+    if (previous === creditBalance || current.length === 0) return
+    if (isEqualSplit(current, previous)) pos.setInstallments(splitEqually(current, creditBalance))
+  }, [creditBalance])
+
+  /** Forma de pago de la factura. Crédito abre el modal: recién al guardarlo cambia la venta. */
+  const cambiarFormaDePago = (credit: boolean) => {
+    if (credit) abrirCuotas()
+    else pos.setInstallments([])
+  }
+
+  /** Abre el modal con lo que ya está pactado (o en blanco la primera vez). */
+  const abrirCuotas = () => {
+    const total = isEdit ? creditBalance : totals.total
+    if (total <= 0) {
+      toastWarning('Agrega productos primero', 'Las cuotas se calculan con el total de la venta.')
+      return
+    }
+    // Si venía de una boleta con adelanto, se propone ese monto.
+    const hasAdvance = canCollect && (isCredit || pos.paymentMode === 'partial')
+    useInstallmentsModalStore.getState().abrir({
+      total,
+      issueDate: pos.issueDate,
+      currency: pos.currency,
+      canAdvance: !isEdit && canCollect,
+      advance: !isEdit && hasAdvance ? pos.paymentAmount : 0,
+      paymentMethod: pos.paymentMethod,
+      installments,
+    })
+  }
+
+  /** "Guardar cuotas" del modal: aquí la venta pasa a ser al crédito. */
+  const guardarCuotas = (terms: CreditTerms) => {
+    pos.setPaymentAmount(terms.advance)
+    if (terms.paymentMethod) pos.setPaymentMethod(terms.paymentMethod)
+    pos.setInstallments(terms.installments)
+  }
+
   const validate = (emit: boolean) =>
     validatePosSale({
       isEdit,
@@ -176,12 +275,16 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
       isInvoice,
       documentTypeId: pos.documentTypeId,
       issueDate: pos.issueDate,
+      observation: pos.showObservation ? pos.observation : '',
       lines: pos.lines,
       taxConfig,
       totals,
       paymentMode,
       paymentAmount: pos.paymentAmount,
       paymentMethod: pos.paymentMethod,
+      currency: pos.currency,
+      installments,
+      balance: creditBalance,
     })
 
   const localErrors = submitAttempted ? validate(attemptedEmit) : {}
@@ -261,6 +364,7 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
       )
       parts.push(`Saldo: ${formatMoney(balance, pos.currency)}`)
     }
+    parts.push(isCredit ? `Al crédito en ${installments.length} cuota(s)` : 'Al contado')
     // Envío automático: se avisa antes, porque después de enviado ya no se puede editar.
     if (emit && willSendToSunat) {
       parts.push('Se enviará a SUNAT')
@@ -279,6 +383,7 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
    */
   const submit = async (emit = true) => {
     if (isSubmitting) return // ya se está enviando: evita el doble clic
+    if (formDataStatus !== 'ready') return // faltan el comprobante y el IGV (el botón está bloqueado)
 
     // PASO 1: revisar que no falte nada
     if (!revisarDatos(emit)) return
@@ -333,11 +438,13 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
     issueDate: pos.issueDate,
     currency: pos.currency,
     observation: pos.observation,
+    showObservation: pos.showObservation,
     proformaId: pos.proforma?.id ?? null,
     lines: pos.lines, // los productos del carrito
     paymentMode, // completo, adelanto o sin pago
     paymentAmount: pos.paymentAmount,
     paymentMethod: pos.paymentMethod,
+    installments, // solo si es una factura al crédito
     sellerId,
     total: totals.total,
   })
@@ -387,8 +494,6 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
     pos.reset()
     onCreated?.() // cierra la pestaña de este cliente
 
-    // El correlativo avanzó: se refresca para mostrar el siguiente N°.
-    void useSaleFormDataStore.getState().load(true)
     // Si se llegó con ?proforma=..., se limpia la URL para no volver a importarla.
     if (proformaId) router.replace('/sales/create')
   }
@@ -401,11 +506,13 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
 
   return {
     isEdit,
-    editSale,
+    /** La venta que se edita, con sus pagos al día. */
+    savedSale: isEdit ? savedSale : null,
     clearErrors,
     isLoadingSale,
     loadError,
     formData,
+    formDataStatus,
     taxConfig,
     totals,
     documentType,
@@ -413,6 +520,13 @@ export function useSalePos({ mode, id, proformaId, onCreated, onInvalid }: Optio
     isInvoice,
     paidNow,
     balance,
+    creditBalance,
+    isCredit,
+    isFullyPaid,
+    paymentMode,
+    cambiarFormaDePago,
+    abrirCuotas,
+    guardarCuotas,
     errorFor,
     selectDocumentType,
     importProforma,

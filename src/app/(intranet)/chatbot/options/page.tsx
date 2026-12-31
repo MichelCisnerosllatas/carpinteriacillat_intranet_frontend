@@ -12,8 +12,8 @@ export default function ChatbotOptionsPage() {
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Opciones de inicio</h2>
-            <p className="text-muted-foreground">Lo que el cliente ve al abrir el chatbot: cada opción abre el chat, WhatsApp o un enlace</p>
+            <h2 className="text-lg font-semibold tracking-tight">Opciones de inicio</h2>
+            <p className="text-[13px] text-muted-foreground">Lo que el cliente ve al abrir el chatbot: cada opción abre el chat, WhatsApp o un enlace</p>
           </div>
           <ChatbotOptionsPrimaryButtons />
         </div>

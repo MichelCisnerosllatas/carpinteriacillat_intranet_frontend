@@ -12,6 +12,7 @@ import {
 } from '@/features/clients'
 import type { ClientApiItem, ClientJoinApiItem } from '@/features/clients/model/clientget.dto'
 import { useSalePosStore } from '../../stores/useSalePosStore'
+import { useSaleTabsStore } from '../../stores/useSaleTabsStore'
 import { useClientDocumentLookup } from '../../hooks/useClientDocumentLookup'
 import { useConfirmClientInTabs } from '../../hooks/useConfirmClientInTabs'
 import { AutocompleteInput } from './autocomplete-input'
@@ -63,6 +64,7 @@ export function ClientField({
   checkOtherTabs = false,
 }: ClientFieldProps) {
   const { client, isGenericClient, setClient, setGenericClient } = useSalePosStore()
+  const activeTabId = useSaleTabsStore((s) => s.activeTabId)
   const { options, load, setForceReload } = useClientSelectStore()
   const [query, setQuery] = useState('')
   const [quickCreateOpen, setQuickCreateOpen] = useState(false)
@@ -76,7 +78,14 @@ export function ClientField({
   // Antes de elegir un cliente: ¿ya está en otra pestaña? (pregunta "Ir a esa / Usar aquí").
   const confirmClient = useConfirmClientInTabs(checkOtherTabs)
   // N° de documento → busca el cliente. Si lo encuentra, el cursor pasa a productos.
-  const documentLookup = useClientDocumentLookup({ isInvoice, onFound: onPicked, confirmClient })
+  const documentLookup = useClientDocumentLookup({
+    client,
+    onClientChange: setClient,
+    resetKey: `${isGenericClient}-${activeTabId}`,
+    isInvoice,
+    onFound: onPicked,
+    confirmClient,
+  })
 
   useEffect(() => {
     void load()

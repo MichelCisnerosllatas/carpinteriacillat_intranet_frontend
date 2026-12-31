@@ -20,6 +20,7 @@ import { toastSuccess } from '@/shared/lib/toast'
 import { ErrorState } from '@/widgets/error/error-state'
 import { CircleProgressIndicatorPage } from '@/widgets/CircleProgressIndicatorPage'
 import { useWebAlertListStore } from '../../stores/useWebAlertListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useWebAlertDeleteStore } from '../../stores/useWebAlertDeleteStore'
 import { ALERT_STATES, MAX_ALERTS_ON_WEB } from '../../data/data'
 import { webAlertsColumns } from './web-alerts-columns'
@@ -43,7 +44,7 @@ export function WebAlertsTable() {
   }), [filters.page, filters.per_page])
 
   // Al entrar a la pantalla se pide la lista
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useWebAlertListStore) }, [])
 
   // La búsqueda espera medio segundo después de dejar de escribir
   useEffect(() => {

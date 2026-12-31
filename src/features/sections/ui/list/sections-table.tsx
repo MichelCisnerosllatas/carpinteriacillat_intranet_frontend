@@ -10,7 +10,10 @@ import { cn } from '@/shared/lib/utils'
 import { VISIBILITY_STATES } from '@/shared/config/entity-states'
 import { TableLoadingBar } from '@/shared/ui/data-table/table-loading-bar'
 import { DataTableFilterActions } from '@/shared/ui/data-table/filter-actions'
+import { DataTableFilterChips, getDateChips } from '@/shared/ui/data-table/filter-chips'
+import { DataTableFilterPanel } from '@/shared/ui/data-table/filter-panel'
 import { useSectionListStore } from '../../stores/useSectionListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { SectionsGroupTable } from './sections-group-table'
 import { SectionStatsBar } from './section-stats-bar'
 import type { Section } from '../../data/schema'
@@ -69,7 +72,7 @@ export function SectionsTable() {
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load({ per_page: GROUPED_PER_PAGE, page: 1 }) }, [])
+  useEffect(() => { void loadOnEnter(useSectionListStore, { per_page: GROUPED_PER_PAGE, page: 1 }) }, [])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
   // disparar la petición y encender la barra, para no parpadear en cada tecla.
@@ -105,6 +108,7 @@ export function SectionsTable() {
   const handleStateChange = (value: string) => { setState(value); applyFilters({ state: value }) }
   const handleDateFromChange = (value: string) => { setDateFrom(value); applyFilters({ dateFrom: value }) }
   const handleDateToChange = (value: string) => { setDateTo(value); applyFilters({ dateTo: value }) }
+  const handleDatesClear = () => { setDateFrom(''); setDateTo(''); applyFilters({ dateFrom: '', dateTo: '' }) }
 
   const groups = useMemo(() => groupByNavigation(items), [items])
 
@@ -138,6 +142,9 @@ export function SectionsTable() {
   }
 
   const hasActiveFilters = search !== '' || state !== 'all' || dateFrom !== '' || dateTo !== ''
+
+  // Filtros del panel que están puestos (se muestran como etiquetas bajo la barra)
+  const filterChips = getDateChips(dateFrom, dateTo, handleDatesClear)
 
   if (!hasLoaded && !isInitialLoading) {
     return (
@@ -184,14 +191,14 @@ export function SectionsTable() {
             </SelectContent>
           </Select>
         </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Fecha desde</span>
-          <Input type="date" value={dateFrom} disabled={isFetching} onChange={(e) => handleDateFromChange(e.target.value)} className="h-8 w-full sm:w-[145px]" />
-        </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Fecha hasta</span>
-          <Input type="date" value={dateTo} disabled={isFetching} onChange={(e) => handleDateToChange(e.target.value)} className="h-8 w-full sm:w-[145px]" />
-        </div>
+        <DataTableFilterPanel
+          activeCount={filterChips.length}
+          dateFrom={dateFrom}
+          dateTo={dateTo}
+          onDateFromChange={handleDateFromChange}
+          onDateToChange={handleDateToChange}
+          disabled={isFetching}
+        />
         <div className="flex flex-col justify-end">
           <DataTableFilterActions
             onClear={resetFilters}
@@ -201,6 +208,8 @@ export function SectionsTable() {
           />
         </div>
       </div>
+
+      <DataTableFilterChips chips={filterChips} disabled={isFetching} />
 
       {groups.length === 0 ? (
         <div className="flex min-h-[160px] items-center justify-center rounded-lg border text-sm text-muted-foreground">

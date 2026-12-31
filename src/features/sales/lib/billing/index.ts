@@ -1,3 +1,5 @@
 export { BILLING_FILES, openBillingFile, type BillingFileKey } from './open-billing-file'
 export { notifyBillingResult } from './notify-billing-result'
-export { ejecutarEnSunat, mostrarResultado } from './sunat-dialogs'
+export { ejecutarEnSunat, mostrarAnulacion, mostrarResultado } from './sunat-dialogs'
+export { getVoidFiles, openVoidFile } from './void-files'
+export { waitVoidResult } from './wait-void-result'

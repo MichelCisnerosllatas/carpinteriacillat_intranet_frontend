@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
 import { userService } from '@/features/users/services/user.service'
 import { getImageUrl } from '@/features/images/lib/image-url'
 import type { UserGetRequestDto } from '@/features/users/model/userget.dto'
@@ -198,3 +199,6 @@ export const useUserListStore = create<State & Action>((set, get) => ({
     })
   },
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useUserListStore)

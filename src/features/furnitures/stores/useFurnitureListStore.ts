@@ -1,5 +1,6 @@
 // src/features/furnitures/stores/useFurnitureListStore.ts
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
 import { furnituresService } from '../services/furnitures.service'
 import { getStateOption } from '@/shared/config/entity-states'
 import type { FurnitureListRequestDto } from '../model/furnitureget.dto'
@@ -140,3 +141,6 @@ export const useFurnitureListStore = create<State & Action>((set, get) => ({
     filters: defaultFilters 
   }),
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useFurnitureListStore)

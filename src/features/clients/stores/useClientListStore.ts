@@ -1,5 +1,6 @@
 // src/features/clients/stores/useClientListStore.ts
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
 import { clientsService } from '../services/clients.service'
 import { getStateOption } from '@/shared/config/entity-states'
 import type { ClientListRequestDto } from '../model/clientget.dto'
@@ -100,3 +101,6 @@ export const useClientListStore = create<State & Action>((set, get) => ({
 
   reset: () => set({ hasLoaded: false, isInitialLoading: false, isFetching: false, isError: false, message: null, items: [], links: null, meta: null, filters: defaultFilters }),
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useClientListStore)

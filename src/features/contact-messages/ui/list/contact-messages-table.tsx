@@ -14,10 +14,13 @@ import { DataTableViewOptions } from '@/shared/ui/data-table/view-options'
 import { DataTableBulkActions } from '@/shared/ui/data-table/bulk-actions'
 import { TableLoadingBar } from '@/shared/ui/data-table/table-loading-bar'
 import { DataTableFilterActions } from '@/shared/ui/data-table/filter-actions'
+import { DataTableFilterChips, getDateChips, type FilterChip } from '@/shared/ui/data-table/filter-chips'
+import { DataTableFilterPanel } from '@/shared/ui/data-table/filter-panel'
 import { toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { CONTACT_MESSAGE_STATUSES, CONTACT_MESSAGE_PROJECT_TYPES } from '../../data/data'
 import { useContactMessageListStore } from '../../stores/useContactMessageListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useContactMessageDeleteStore } from '../../stores/useContactMessageDeleteStore'
 import { contactMessagesColumns } from './contact-messages-columns'
 import { ContactMessageStatsBar } from './contact-message-stats-bar'
@@ -49,7 +52,7 @@ export function ContactMessagesTable() {
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useContactMessageListStore) }, [])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
   // disparar la petición y encender la barra, para no parpadear en cada tecla.
@@ -98,6 +101,7 @@ export function ContactMessagesTable() {
   const handleProjectTypeChange = (value: string) => { setProjectType(value); applyFilters({ projectType: value }) }
   const handleDateFromChange = (value: string) => { setDateFrom(value); applyFilters({ dateFrom: value }) }
   const handleDateToChange = (value: string) => { setDateTo(value); applyFilters({ dateTo: value }) }
+  const handleDatesClear = () => { setDateFrom(''); setDateTo(''); applyFilters({ dateFrom: '', dateTo: '' }) }
 
   // Acciones masivas según permisos (ver ROLES_Y_PERMISOS.md)
   const canDelete = useCan('contact_messages.delete')
@@ -148,6 +152,14 @@ export function ContactMessagesTable() {
   }
 
   const hasActiveFilters = search !== '' || status !== 'all' || projectType !== 'all' || dateFrom !== '' || dateTo !== ''
+
+  // Filtros del panel que están puestos (se muestran como etiquetas bajo la barra)
+  const filterChips: FilterChip[] = [
+    ...(projectType !== 'all'
+      ? [{ label: 'Proyecto', value: CONTACT_MESSAGE_PROJECT_TYPES.find((o) => o.value === projectType)?.label ?? projectType, onRemove: () => handleProjectTypeChange('all') }]
+      : []),
+    ...getDateChips(dateFrom, dateTo, handleDatesClear),
+  ]
 
   const handleBulkDelete = async () => {
     await swalDeleteConfirm(
@@ -210,24 +222,25 @@ export function ContactMessagesTable() {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Proyecto</span>
-            <Select value={projectType} disabled={isFetching} onValueChange={handleProjectTypeChange}>
-              <SelectTrigger className="h-8 w-full sm:w-[170px]"><SelectValue placeholder="Proyecto" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos los proyectos</SelectItem>
-                {CONTACT_MESSAGE_PROJECT_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Fecha desde</span>
-            <Input type="date" value={dateFrom} disabled={isFetching} onChange={(e) => handleDateFromChange(e.target.value)} className="h-8 w-full sm:w-[145px]" />
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Fecha hasta</span>
-            <Input type="date" value={dateTo} disabled={isFetching} onChange={(e) => handleDateToChange(e.target.value)} className="h-8 w-full sm:w-[145px]" />
-          </div>
+          <DataTableFilterPanel
+            activeCount={filterChips.length}
+            dateFrom={dateFrom}
+            dateTo={dateTo}
+            onDateFromChange={handleDateFromChange}
+            onDateToChange={handleDateToChange}
+            disabled={isFetching}
+          >
+            <div className="flex flex-col gap-1">
+              <span className="text-xs text-muted-foreground">Proyecto</span>
+              <Select value={projectType} disabled={isFetching} onValueChange={handleProjectTypeChange}>
+                <SelectTrigger className="h-8 w-full"><SelectValue placeholder="Proyecto" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos los proyectos</SelectItem>
+                  {CONTACT_MESSAGE_PROJECT_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+          </DataTableFilterPanel>
           <div className="flex flex-col justify-end">
             <DataTableFilterActions
               onClear={resetFilters}
@@ -239,6 +252,8 @@ export function ContactMessagesTable() {
         </div>
         <DataTableViewOptions table={table} />
       </div>
+
+      <DataTableFilterChips chips={filterChips} disabled={isFetching} />
 
       <div className="overflow-hidden rounded-lg border">
         <Table>

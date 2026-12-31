@@ -7,7 +7,7 @@ import Thumbnails from 'yet-another-react-lightbox/plugins/thumbnails'
 import 'yet-another-react-lightbox/styles.css'
 import 'yet-another-react-lightbox/plugins/thumbnails.css'
 import {
-  CheckSquare2, Download, Folder, FolderPlus, Loader2, MoveRight,
+  AlertCircle, CheckSquare2, Download, Folder, FolderPlus, Loader2, Lock, MoveRight,
   RefreshCw, Search, SquareDashed, Trash2, Upload, X,
 } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
@@ -25,6 +25,8 @@ import { useStorageFolderActionStore } from '../../stores/useStorageFolderAction
 import { useStorageFileListStore } from '@/features/storage-files/stores/useStorageFileListStore'
 import { useStorageFileActionStore } from '@/features/storage-files/stores/useStorageFileActionStore'
 import { isImage } from '@/features/storage-files/data/schema'
+import { getPreviewMime } from '@/features/storage-files/lib/preview-mime'
+import { canModify, canWriteInside } from '../../lib/server-storage'
 import { FolderBreadcrumb } from './folder-breadcrumb'
 import { StorageItemCard } from './storage-item-card/storage-item-card'
 import { StorageItemSkeleton } from './storage-item-card/storage-item-skeleton'
@@ -32,7 +34,7 @@ import { FileUploadModal } from '@/features/storage-files/ui/modals/file-upload-
 import { FileRenameModal } from '@/features/storage-files/ui/modals/file-rename-modal'
 import { FileMoveModal } from '@/features/storage-files/ui/modals/file-move-modal'
 import { FileDeleteDialog } from '@/features/storage-files/ui/modals/file-delete-dialog'
-import { FolderMoveModal } from '../modals/folder-move-modal'
+import { FOLDER_PATHS_WARNING } from '../modals/folder-paths-warning'
 import { StorageBulkMoveModal } from './storage-bulk-move-modal'
 import type { StorageFolder } from '../../data/schema'
 import type { StorageFile } from '@/features/storage-files/data/schema'
@@ -59,17 +61,21 @@ interface StorageExplorerProps {
   onNavigate:  (path: string | null) => void
   onNewFolder: () => void
   onRename:    (folder: StorageFolder) => void
+  onMove:      (folder: StorageFolder) => void
   onDelete:    (folder: StorageFolder) => void
-  onMutation?: () => void  // called after any data mutation so parent can refresh tree
+  onMutation?: () => void  // tras cambiar algo: el padre actualiza el árbol
+  onRefresh:   () => void  // botón Actualizar: el padre recarga el árbol y esta carpeta
+  isBusy:      boolean     // hay algo cargando en la pantalla: no se puede actualizar
 }
 
 // ── Component ────────────────────────────────────────────────────────────────
 
-export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, onMutation }: StorageExplorerProps) {
+export function StorageExplorer({ onNavigate, onNewFolder, onRename, onMove, onDelete, onMutation, onRefresh, isBusy }: StorageExplorerProps) {
   // ── Stores ────────────────────────────────────────────────────────────────
   const {
     items: folders, filters: folderFilters, breadcrumb,
     hasLoaded: foldersLoaded, isFetching: foldersFetching, load: loadFolders,
+    isError: foldersError, message: foldersMessage,
   } = useStorageFolderListStore()
 
   const folderActionStore = useStorageFolderActionStore()
@@ -77,6 +83,7 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
   const {
     items: files, meta: fileMeta, hasLoaded: filesLoaded,
     isFetching: filesFetching, load: loadFiles, navigate: navigateFiles,
+    isError: filesError, message: filesMessage,
   } = useStorageFileListStore()
 
   const fileActionStore = useStorageFileActionStore()
@@ -94,7 +101,6 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
   const [uploadOpen,  setUploadOpen]  = useState(false)
   const [renameFile,  setRenameFile]  = useState<StorageFile | null>(null)
   const [moveFile,    setMoveFile]    = useState<StorageFile | null>(null)
-  const [moveFolder,  setMoveFolder]  = useState<StorageFolder | null>(null)
   const [deleteFile,  setDeleteFile]  = useState<StorageFile | null>(null)
   const [bulkMove,    setBulkMove]    = useState(false)
   const [lbIndex,     setLbIndex]     = useState(-1)
@@ -104,6 +110,9 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
   const currentPath  = folderFilters.path ?? null
   const bothLoaded   = foldersLoaded && filesLoaded
   const isFetching   = foldersFetching || filesFetching
+  const loadError    = foldersError ? foldersMessage : filesError ? filesMessage : null
+  // En la raíz y en facturación no se crea ni se sube nada (ver lib/server-storage)
+  const canWriteHere = canWriteInside(currentPath)
 
   // ── Loads ─────────────────────────────────────────────────────────────────
 
@@ -139,8 +148,8 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
     onMutation?.()
   }
 
-  const refreshAll = async () => {
-    await mutateRefresh()
+  const refreshAll = () => {
+    onRefresh()
     setSelected(new Map())
   }
 
@@ -176,6 +185,7 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
   const allSelected     = selectedCount === totalItems && totalItems > 0
   const selectedFolders = filteredFolders.filter((f) => selected.get(f.path) === 'folder')
   const selectedFiles   = files.filter((f) => selected.get(f.path) === 'file')
+  const canModifySelection = [...selected.keys()].every(canModify)
 
   // ── Bulk delete (folders + files mixed) ──────────────────────────────────
 
@@ -194,15 +204,17 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
 
     setIsActing(true)
     let done = 0, errors = 0
+    let lastError: string | null = null
 
     for (const folder of selectedFolders) {
       const ok = await folderActionStore.deleteFolder({ path_encoded: folder.path_encoded, force: true })
-      if (ok) done++; else errors++
+      if (ok) done++
+      else { errors++; lastError = useStorageFolderActionStore.getState().error }
     }
 
     if (selectedFiles.length > 0) {
-      const { done: fd, errors: fe } = await fileActionStore.deleteBulk(selectedFiles.map((f) => f.path_encoded))
-      done += fd; errors += fe
+      const { done: fd, errors: fe, lastError: fileError } = await fileActionStore.deleteBulk(selectedFiles.map((f) => f.path_encoded))
+      done += fd; errors += fe; lastError = fileError ?? lastError
     }
 
     setIsActing(false)
@@ -211,7 +223,7 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
     await mutateRefresh()
 
     if (errors === 0) toastSuccess('Eliminados', `${done} elemento${done !== 1 ? 's' : ''} eliminado${done !== 1 ? 's' : ''}.`)
-    else toastError('Eliminación parcial', `${done} ok, ${errors} con error.`)
+    else toastError('Eliminación parcial', `${done} ok, ${errors} con error. ${lastError ?? ''}`)
   }
 
   // ── Bulk download (solo archivos; las carpetas se ignoran) ───────────────
@@ -248,9 +260,31 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
 
   // ── File preview ──────────────────────────────────────────────────────────
 
+  const handleDownload = async (file: StorageFile) => {
+    try {
+      await fileActionStore.download(file.path_encoded, file.name)
+    } catch {
+      toastError('Error', `No se pudo descargar "${file.name}".`)
+    }
+  }
+
+  // Privados y facturación: no tienen link, se piden al backend con la sesión
+  const previewWithSession = async (file: StorageFile) => {
+    const mime = getPreviewMime(file)
+    if (!mime) {
+      toastInfo('Sin vista previa', `"${file.name}" se descargará.`)
+      await handleDownload(file)
+      return
+    }
+    const failure = await fileActionStore.openPreview(file.path_encoded, mime)
+    if (failure) toastError(`No se pudo abrir "${file.name}"`, failure)
+  }
+
   const handleFilePreview = (file: StorageFile) => {
-    if (isImage(file.extension)) {
-      const imgs = files.filter((f) => isImage(f.extension))
+    if (!file.url) {
+      void previewWithSession(file)
+    } else if (isImage(file.extension)) {
+      const imgs = files.filter((f) => f.url && isImage(f.extension))
       const idx  = imgs.findIndex((f) => f.path === file.path)
       if (idx >= 0) setLbIndex(idx)
     } else {
@@ -283,6 +317,7 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
   const handleDragEnd = () => setDraggingPaths(new Set())
 
   const handleFolderDragOver = (e: React.DragEvent, folder: StorageFolder) => {
+    if (!canWriteInside(folder.path)) return
     e.preventDefault()
     e.dataTransfer.dropEffect = 'move'
     if (dragOverFolder !== folder.path) setDragOverFolder(folder.path)
@@ -307,13 +342,19 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
     // Prevent dropping a folder onto itself
     if (payload.kind === 'folder' && payload.paths.includes(targetFolder.path)) return
 
+    if (payload.kind === 'folder') {
+      const confirmed = await swalConfirm({ title: `¿Mover a "${targetFolder.name}"?`, text: FOLDER_PATHS_WARNING, confirmText: 'Mover' })
+      if (!confirmed) return
+    }
+
     let done = 0, errors = 0
+    let lastError: string | null = null
 
     if (payload.kind === 'file') {
       const result = await fileActionStore.moveBulk(
         payload.encodeds.map((enc) => ({ pathEncoded: enc, newFolder: targetFolder.path }))
       )
-      done = result.done; errors = result.errors
+      done = result.done; errors = result.errors; lastError = result.lastError
     } else {
       const result = await folderActionStore.moveFoldersBulk(
         payload.encodeds.map((enc) => ({ path_encoded: enc, new_folder: targetFolder.path }))
@@ -334,12 +375,12 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
     if (errors === 0)
       toastSuccess(`${payload.kind === 'file' ? 'Archivos' : 'Carpetas'} movidos`, `${done} ${label}${done !== 1 ? 's' : ''} movido${done !== 1 ? 's' : ''} a "${targetFolder.name}".`)
     else
-      toastError('Movimiento parcial', `${done} de ${payload.encodeds.length} ok, ${errors} con error.`)
+      toastError('Movimiento parcial', `${done} de ${payload.encodeds.length} ok, ${errors} con error. ${lastError ?? ''}`)
   }
 
   // ── Lightbox ──────────────────────────────────────────────────────────────
 
-  const imageFiles = files.filter((f) => isImage(f.extension))
+  const imageFiles = files.filter((f) => f.url && isImage(f.extension))
   const lbSlides   = imageFiles.map((f) => ({ src: f.url, alt: f.name }))
 
   // ── Pagination dummy ──────────────────────────────────────────────────────
@@ -369,23 +410,29 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
             onNavigate={(path) => onNavigate(path)}
           />
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={refreshAll} disabled={isFetching} className="gap-1.5 h-8">
-              <RefreshCw className={cn('size-3.5', isFetching && 'animate-spin')} />
+            {currentPath !== null && !canWriteHere && (
+              <span
+                title="Los comprobantes electrónicos se pueden ver y descargar, pero no modificar."
+                className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground"
+              >
+                <Lock className="size-3" />Solo lectura
+              </span>
+            )}
+            <Button variant="outline" size="sm" onClick={refreshAll} disabled={isBusy} className="gap-1.5 h-8">
+              <RefreshCw className={cn('size-3.5', isBusy && 'animate-spin')} />
               <span className="hidden sm:inline text-xs">Actualizar</span>
             </Button>
             {/* Solo si tiene permiso de crear (ver ROLES_Y_PERMISOS.md) */}
-            <Can permission="storage_folders.create">
+            {canWriteHere && <Can permission="storage_folders.create">
               <Button variant="outline" size="sm" onClick={onNewFolder} className="gap-1.5 h-8">
                 <FolderPlus className="size-3.5" />
                 <span className="hidden sm:inline text-xs">Nueva carpeta</span>
               </Button>
-            </Can>
-            <Can permission="storage_folders.create">
               <Button size="sm" onClick={() => setUploadOpen(true)} className="gap-1.5 h-8">
                 <Upload className="size-3.5" />
                 <span className="text-xs">Subir archivo</span>
               </Button>
-            </Can>
+            </Can>}
           </div>
         </div>
 
@@ -440,12 +487,27 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
         </div>
       </div>
 
+      {/* ── Error al cargar: no confundir con una carpeta vacía ───────── */}
+      {loadError && !isFetching && (
+        <div className="flex h-52 flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-destructive/40 text-center">
+          <AlertCircle className="size-10 text-destructive/60" />
+          <div>
+            <p className="text-sm font-medium">No se pudieron cargar los archivos</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">{loadError}</p>
+          </div>
+          <Button size="sm" variant="outline" onClick={refreshAll} disabled={isBusy} className="gap-1.5">
+            <RefreshCw className="size-3.5" />Reintentar
+          </Button>
+        </div>
+      )}
+
       {/* ── Grid: skeleton → real content ────────────────────────────── */}
       <div className={cn(
         'grid gap-3 transition-opacity duration-200',
         'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6',
         // Dim (not hide) when re-fetching after first load
         isFetching && bothLoaded && 'opacity-50 pointer-events-none',
+        loadError && !isFetching && 'hidden',
       )}>
 
         {/* Skeleton on first load */}
@@ -462,7 +524,7 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
               item:       folder,
               onNavigate: () => onNavigate(folder.path),
               onRename:   () => onRename(folder),
-              onMove:     () => setMoveFolder(folder),
+              onMove:     () => onMove(folder),
               onDelete:   () => onDelete(folder),
             }}
             selected={selected.has(folder.path)}
@@ -486,7 +548,7 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
               kind:       'file',
               item:       file,
               onPreview:  () => handleFilePreview(file),
-              onDownload: () => void fileActionStore.download(file.path_encoded, file.name),
+              onDownload: () => void handleDownload(file),
               onRename:   () => setRenameFile(file),
               onMove:     () => setMoveFile(file),
               onDelete:   () => setDeleteFile(file),
@@ -514,10 +576,10 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
               <p className="text-xs mt-0.5">
                 {search
                   ? `Nada coincide con "${search}"`
-                  : 'Crea una carpeta o sube el primer archivo'}
+                  : canWriteHere ? 'Crea una carpeta o sube el primer archivo' : 'Aún no hay archivos aquí'}
               </p>
             </div>
-            {!search && (
+            {!search && canWriteHere && (
               <div className="flex gap-2">
                 {/* Solo si tiene permiso de crear */}
                 <Can permission="storage_folders.create">
@@ -559,12 +621,6 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
         onClose={() => { setMoveFile(null); clearSelection() }}
         onMoved={() => mutateRefresh()}
       />
-      <FolderMoveModal
-        open={moveFolder !== null}
-        folder={moveFolder}
-        onClose={() => { setMoveFolder(null); clearSelection() }}
-        onMoved={() => mutateRefresh()}
-      />
       <FileDeleteDialog
         open={deleteFile !== null}
         file={deleteFile}
@@ -600,12 +656,12 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
             </div>
 
             {/* Mover en bloque: permiso de editar */}
-            <Can permission="storage_folders.update">
+            {canModifySelection && <Can permission="storage_folders.update">
               <Button size="sm" variant="outline" className="shrink-0 gap-1.5 h-8 px-2 text-foreground pointer-coarse:h-10 pointer-coarse:px-4" disabled={isActing} onClick={() => setBulkMove(true)}>
                 <MoveRight className="size-3.5" />
                 <span className="hidden sm:inline">Mover</span>
               </Button>
-            </Can>
+            </Can>}
 
             <Button size="sm" variant="outline" className="shrink-0 gap-1.5 h-8 px-2 text-foreground pointer-coarse:h-10 pointer-coarse:px-4" disabled={isActing || selectedFiles.length === 0} onClick={() => void handleBulkDownload()}>
               <Download className="size-3.5" />
@@ -613,12 +669,12 @@ export function StorageExplorer({ onNavigate, onNewFolder, onRename, onDelete, o
             </Button>
 
             {/* Eliminar en bloque: permiso de eliminar */}
-            <Can permission="storage_folders.delete">
+            {canModifySelection && <Can permission="storage_folders.delete">
               <Button size="sm" variant="destructive" className="shrink-0 gap-1.5 h-8 px-2 pointer-coarse:h-10 pointer-coarse:px-4" disabled={isActing} onClick={() => void handleBulkDelete()}>
                 {isActing ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
                 <span className="hidden sm:inline">Eliminar</span>
               </Button>
-            </Can>
+            </Can>}
 
             <Tooltip>
               <TooltipTrigger asChild>

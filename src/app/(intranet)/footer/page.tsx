@@ -10,8 +10,8 @@ export default function FooterGuidePage() {
       <Header fixed title="Footer del Sitio Web" />
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Footer del Sitio Web</h2>
-          <p className="text-muted-foreground">Visibilidad y dónde se gestiona cada parte del pie de página público</p>
+          <h2 className="text-lg font-semibold tracking-tight">Footer del Sitio Web</h2>
+          <p className="text-[13px] text-muted-foreground">Visibilidad y dónde se gestiona cada parte del pie de página público</p>
         </div>
         <FooterSettingsTabs />
       </main>

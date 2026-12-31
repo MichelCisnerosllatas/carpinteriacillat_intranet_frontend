@@ -38,14 +38,14 @@ export function ProductsSeriesPicker({ options, selectedKeys, maxSeries, currenc
         Productos a comparar ({selectedKeys.length} de máx. {maxSeries})
       </legend>
       <div className='relative'>
-        <Search className='text-muted-foreground absolute top-2.5 left-2.5 h-4 w-4' aria-hidden='true' />
+        <Search className='text-muted-foreground absolute top-2 left-2.5 h-4 w-4' aria-hidden='true' />
         <Input
           type='search'
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder='Buscar producto o servicio'
           aria-label='Buscar producto o servicio'
-          className='h-9 pl-8'
+          className='h-8 pl-8'
         />
       </div>
       <div className='grid gap-1.5 sm:grid-cols-2'>

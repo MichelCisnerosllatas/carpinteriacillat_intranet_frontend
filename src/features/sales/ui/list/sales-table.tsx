@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   type PaginationState,
+  type RowSelectionState,
   type SortingState,
   type VisibilityState,
   flexRender,
@@ -19,50 +20,63 @@ import { DataTableViewOptions } from '@/shared/ui/data-table/view-options'
 import { DataTableBulkActions } from '@/shared/ui/data-table/bulk-actions'
 import { TableLoadingBar } from '@/shared/ui/data-table/table-loading-bar'
 import { DataTableFilterActions } from '@/shared/ui/data-table/filter-actions'
+import { DataTableFilterChips, getDateChips, type FilterChip } from '@/shared/ui/data-table/filter-chips'
+import { DataTableFilterPanel } from '@/shared/ui/data-table/filter-panel'
 import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
-import { ClientSelect } from '@/features/clients'
-import { SellerSelect } from '@/features/sellers'
-import { BranchMultiSelect, useShowBranchFilter } from '@/features/company/branches'
+import { ClientSelect, useClientSelectStore } from '@/features/clients'
+import { SellerSelect, useSellerSelectStore } from '@/features/sellers'
+import { BranchMultiSelect, useShowBranchFilter, useVisibleBranches } from '@/features/company/branches'
 import { useSaleListStore } from '../../stores/useSaleListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useSaleDeleteStore } from '../../stores/useSaleDeleteStore'
 import { SALE_STATUS_OPTIONS, SALE_PAYMENT_STATUS_OPTIONS } from '../../data/data'
-import { BILLING_FILTERS } from '../../data/billing'
-import type { SaleStatus, SalePaymentStatus } from '../../data/schema'
+import { SALE_BILLING_FILTERS, UNBILLED_STATUSES } from '../../data/billing'
+import type { Sale, SaleStatus, SalePaymentStatus } from '../../data/schema'
+import { SendManyButton } from '../billing/send-many-button'
 import { salesColumns } from './sales-columns'
 import { ErrorState } from '@/widgets/error/error-state'
 import { CircleProgressIndicatorPage } from '@/widgets/CircleProgressIndicatorPage'
 import { useCan } from '@/features/auth/hooks/usePermission'
 
-/** Opción elegida en el filtro SUNAT → estados que se piden al backend. */
+/** Opción elegida en el filtro SUNAT → estados que se piden. "Todos" = todo lo que falta facturar. */
 const billingStatuses = (option: string) =>
-  BILLING_FILTERS.find((f) => f.value === option)?.statuses
+  SALE_BILLING_FILTERS.find((f) => f.value === option)?.statuses ?? UNBILLED_STATUSES
 
 export function SalesTable() {
   const { items, meta, filters, hasLoaded, isInitialLoading, isFetching, isError, message, load, reset } =
     useSaleListStore()
   const { bulkDeleteItems } = useSaleDeleteStore()
 
-  // La única acción masiva es eliminar (ver ROLES_Y_PERMISOS.md)
+  // Acciones con varias ventas marcadas: eliminar y enviar a SUNAT (ver ROLES_Y_PERMISOS.md)
   const canDelete = useCan('sales.delete')
+  const canSend = useCan('billing.send')
+  const canSelect = canDelete || canSend
   // Solo quien ve las ventas de TODOS puede filtrar por vendedor (contrato §11).
   const canViewAll = useCan('sales.view_all')
   // Filtro de sucursales: solo si el usuario puede ver más de una (company_branches.view_all).
   const showBranchFilter = useShowBranchFilter()
+  // Nombres para las etiquetas de los filtros puestos
+  const visibleBranches = useVisibleBranches()
+  const clientOptions = useClientSelectStore((st) => st.options)
+  const sellerOptions = useSellerSelectStore((st) => st.options)
   // Sin acciones masivas no tiene sentido la columna de selección
   const columns = useMemo(
-    () => (canDelete ? salesColumns : salesColumns.filter((c) => c.id !== 'select')),
-    [canDelete]
+    () => (canSelect ? salesColumns : salesColumns.filter((c) => c.id !== 'select')),
+    [canSelect]
   )
 
-  const [rowSelection, setRowSelection] = useState({})
+  // Ventas marcadas, por id
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+  const selectSales = (sales: Sale[]) =>
+    setRowSelection(Object.fromEntries(sales.map((sale) => [String(sale.id), true])))
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
   const [sorting, setSorting] = useState<SortingState>([])
   const [search, setSearch] = useState(filters.search ?? '')
   const [status, setStatus] = useState<string>(filters.status ?? 'all')
   const [paymentStatus, setPaymentStatus] = useState<string>(filters.payment_status ?? 'all')
   const [billing, setBilling] = useState<string>(
-    BILLING_FILTERS.find((f) => f.statuses === filters.billing_status)?.value ?? 'all'
+    SALE_BILLING_FILTERS.find((f) => f.statuses === filters.billing_status)?.value ?? 'all'
   )
   const [clientId, setClientId] = useState<number | null>(filters.client_id ?? null)
   const [sellerId, setSellerId] = useState<number | null>(filters.user_id ?? null)
@@ -84,7 +98,7 @@ export function SalesTable() {
   const appliedSearch = useRef(search)
 
   useEffect(() => {
-    void load()
+    void loadOnEnter(useSaleListStore)
   }, [])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
@@ -153,6 +167,7 @@ export function SalesTable() {
   const handleBranchIdsChange = (value: number[]) => { setBranchIds(value); applyFilters({ branchIds: value }) }
   const handleDateFromChange = (value: string) => { setDateFrom(value); applyFilters({ dateFrom: value }) }
   const handleDateToChange = (value: string) => { setDateTo(value); applyFilters({ dateTo: value }) }
+  const handleDatesClear = () => { setDateFrom(''); setDateTo(''); applyFilters({ dateFrom: '', dateTo: '' }) }
 
   const table = useReactTable({
     data: items,
@@ -160,7 +175,8 @@ export function SalesTable() {
     pageCount: meta?.last_page ?? 1,
     manualPagination: true,
     state: { sorting, pagination, rowSelection, columnVisibility },
-    enableRowSelection: canDelete,
+    getRowId: (sale) => String(sale.id),
+    enableRowSelection: canSelect,
     onPaginationChange: (updater) => {
       const next = typeof updater === 'function' ? updater(pagination) : updater
       setIsUserFetching(true)
@@ -192,7 +208,7 @@ export function SalesTable() {
       search: '',
       status: undefined,
       payment_status: undefined,
-      billing_status: undefined,
+      billing_status: UNBILLED_STATUSES,
       client_id: undefined,
       user_id: undefined,
       branch_ids: undefined,
@@ -209,6 +225,23 @@ export function SalesTable() {
   }
 
   const hasActiveFilters = search !== '' || status !== 'all' || paymentStatus !== 'all' || billing !== 'all' || clientId !== null || sellerId !== null || branchIds.length > 0 || dateFrom !== '' || dateTo !== ''
+
+  // Filtros del panel que están puestos (se muestran como etiquetas bajo la barra)
+  const filterChips: FilterChip[] = [
+    ...(billing !== 'all'
+      ? [{ label: 'SUNAT', value: SALE_BILLING_FILTERS.find((o) => o.value === billing)?.label ?? billing, onRemove: () => handleBillingChange('all') }]
+      : []),
+    ...(clientId !== null
+      ? [{ label: 'Cliente', value: clientOptions.find((o) => o.id === clientId)?.business_name ?? `#${clientId}`, onRemove: () => handleClientIdChange(null) }]
+      : []),
+    ...(sellerId !== null
+      ? [{ label: 'Vendedor', value: sellerOptions.find((o) => o.id === sellerId)?.name ?? `#${sellerId}`, onRemove: () => handleSellerIdChange(null) }]
+      : []),
+    ...(branchIds.length > 0
+      ? [{ label: 'Sucursales', value: visibleBranches.filter((b) => branchIds.includes(b.id)).map((b) => b.name).join(', '), onRemove: () => handleBranchIdsChange([]) }]
+      : []),
+    ...getDateChips(dateFrom, dateTo, handleDatesClear),
+  ]
 
   const handleBulkDelete = async () => {
     await swalDeleteConfirm(
@@ -298,81 +331,70 @@ export function SalesTable() {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">SUNAT</span>
-            <Select value={billing} disabled={isFetching} onValueChange={handleBillingChange}>
-              <SelectTrigger className="h-8 w-full sm:w-[140px]">
-                <SelectValue placeholder="SUNAT" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos</SelectItem>
-                {BILLING_FILTERS.map((f) => (
-                  <SelectItem key={f.value} value={f.value}>
-                    {f.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">Cliente</span>
-            <div className="w-full sm:w-[200px]">
-              <ClientSelect
-                value={clientId}
-                onValueChange={handleClientIdChange}
-                showAll
-                disabled={isFetching}
-                placeholder="Todos"
-              />
-            </div>
-          </div>
-          {canViewAll && (
+          <DataTableFilterPanel
+            activeCount={filterChips.length}
+            dateFrom={dateFrom}
+            dateTo={dateTo}
+            onDateFromChange={handleDateFromChange}
+            onDateToChange={handleDateToChange}
+            disabled={isFetching}
+          >
             <div className="flex flex-col gap-1">
-              <span className="text-muted-foreground text-xs">Vendedor</span>
-              <div className="w-full sm:w-[180px]">
-                <SellerSelect
-                  value={sellerId}
-                  onValueChange={handleSellerIdChange}
+              <span className="text-muted-foreground text-xs">SUNAT</span>
+              <Select value={billing} disabled={isFetching} onValueChange={handleBillingChange}>
+                <SelectTrigger className="h-8 w-full">
+                  <SelectValue placeholder="SUNAT" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos</SelectItem>
+                  {SALE_BILLING_FILTERS.map((f) => (
+                    <SelectItem key={f.value} value={f.value}>
+                      {f.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="text-muted-foreground text-xs">Cliente</span>
+              <div className="w-full">
+                <ClientSelect
+                  value={clientId}
+                  onValueChange={handleClientIdChange}
                   showAll
-                  allLabel="Todos"
                   disabled={isFetching}
-                  className="h-8"
+                  placeholder="Todos"
                 />
               </div>
             </div>
-          )}
-          {showBranchFilter && (
-            <div className="flex flex-col gap-1">
-              <span className="text-muted-foreground text-xs">Sucursales</span>
-              <div className="w-full sm:w-[180px]">
-                <BranchMultiSelect
-                  value={branchIds}
-                  onValueChange={handleBranchIdsChange}
-                  disabled={isFetching}
-                />
+            {canViewAll && (
+              <div className="flex flex-col gap-1">
+                <span className="text-muted-foreground text-xs">Vendedor</span>
+                <div className="w-full">
+                  <SellerSelect
+                    value={sellerId}
+                    onValueChange={handleSellerIdChange}
+                    showAll
+                    allLabel="Todos"
+                    disabled={isFetching}
+                    className="h-8"
+                  />
+                </div>
               </div>
-            </div>
-          )}
-          <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">Fecha desde</span>
-            <Input
-              type="date"
-              value={dateFrom}
-              disabled={isFetching}
-              onChange={(e) => handleDateFromChange(e.target.value)}
-              className="h-8 w-full sm:w-[145px]"
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">Fecha hasta</span>
-            <Input
-              type="date"
-              value={dateTo}
-              disabled={isFetching}
-              onChange={(e) => handleDateToChange(e.target.value)}
-              className="h-8 w-full sm:w-[145px]"
-            />
-          </div>
+            )}
+            {showBranchFilter && (
+              <div className="flex flex-col gap-1">
+                <span className="text-muted-foreground text-xs">Sucursales</span>
+                <div className="w-full">
+                  <BranchMultiSelect
+                    value={branchIds}
+                    onValueChange={handleBranchIdsChange}
+                    disabled={isFetching}
+                  />
+                </div>
+              </div>
+            )}
+          </DataTableFilterPanel>
           <div className="flex flex-col justify-end">
             <DataTableFilterActions
               onClear={resetFilters}
@@ -384,6 +406,8 @@ export function SalesTable() {
         </div>
         <DataTableViewOptions table={table} />
       </div>
+
+      <DataTableFilterChips chips={filterChips} disabled={isFetching} />
 
       <div className="overflow-hidden rounded-lg border">
         <Table>
@@ -439,7 +463,11 @@ export function SalesTable() {
         isLoading={isBulkLoading}
         onDelete={canDelete ? handleBulkDelete : undefined}
         onClear={() => table.resetRowSelection()}
-      />
+      >
+        {canSend && (
+          <SendManyButton sales={selectedRows.map((row) => row.original)} onSelect={selectSales} />
+        )}
+      </DataTableBulkActions>
     </div>
   )
 }

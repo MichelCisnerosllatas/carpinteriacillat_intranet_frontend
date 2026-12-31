@@ -28,6 +28,8 @@ interface ProductServiceSelectProps {
   placeholder?: string
   disabled?: boolean
   showAll?: boolean
+  /** Clases del botón (ej. `h-8` en una barra de filtros). */
+  className?: string
 }
 
 // Selector liviano de productos/servicios — usado por proformas para armar líneas de detalle.
@@ -37,6 +39,7 @@ export function ProductServiceSelect({
   placeholder = 'Seleccionar producto o servicio...',
   disabled,
   showAll = false,
+  className,
 }: ProductServiceSelectProps) {
   const [open, setOpen] = useState(false)
   const [previewItem, setPreviewItem] = useState<ProductServiceJoinApiItem | null>(null)
@@ -51,7 +54,7 @@ export function ProductServiceSelect({
 
   if (isError)
     return (
-      <div className="border-destructive/40 bg-background grid h-9 w-full grid-cols-2 items-center rounded-md border px-3 text-sm">
+      <div className={cn('border-destructive/40 bg-background grid h-9 w-full grid-cols-2 items-center rounded-md border px-3 text-sm', className)}>
         <span className="text-destructive flex items-center gap-1.5 text-xs">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
           Error al cargar
@@ -82,7 +85,7 @@ export function ProductServiceSelect({
             role="combobox"
             aria-expanded={open}
             disabled={disabled || isLoading}
-            className="w-full justify-between font-normal"
+            className={cn('h-9 w-full justify-between text-sm font-normal', className)}
           >
             {isLoading ? (
               <span className="text-muted-foreground flex items-center gap-2">

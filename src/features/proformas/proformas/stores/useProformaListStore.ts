@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
 import { proformasService } from '../services/proformas.service'
 import type { ProformaListRequestDto, ProformaJoinApiItem } from '../model/proformaget.dto'
 import type { LinksPaginationType } from '@/shared/type/linksPagination.type'
@@ -191,3 +192,6 @@ export const useProformaListStore = create<State & Action>((set, get) => ({
       filters: defaultFilters,
     }),
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useProformaListStore)

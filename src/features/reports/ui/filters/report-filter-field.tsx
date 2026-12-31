@@ -12,7 +12,7 @@ type Props = {
 // Etiqueta + control de un filtro, con el mismo tamaño que los filtros de periodo y moneda.
 export function ReportFilterField({ label, className = 'sm:w-56', children }: Props) {
   return (
-    <div className={cn('grid w-full gap-1.5', className)}>
+    <div className={cn('grid w-full gap-1', className)}>
       <Label className='text-muted-foreground text-xs'>{label}</Label>
       {children}
     </div>

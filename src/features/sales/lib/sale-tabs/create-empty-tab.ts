@@ -12,12 +12,15 @@ export function createEmptyDraft(): SaleDraft {
     issueDate: todayLocal(),
     currency: 'PEN',
     observation: '',
+    // Apagado: que nadie le muestre al cliente una nota interna por olvido.
+    showObservation: false,
     proforma: null,
     lines: [],
     paymentMode: 'full',
     paymentAmount: 0,
     // Efectivo por defecto: es el caso más común en caja y ahorra un paso.
     paymentMethod: 'EFECTIVO',
+    installments: [],
     sellerId: null,
   }
 }

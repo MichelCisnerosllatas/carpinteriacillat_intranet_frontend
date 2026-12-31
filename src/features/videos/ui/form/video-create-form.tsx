@@ -8,12 +8,11 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { Clapperboard, FileText, Loader2 } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
+import { Clapperboard, FileText } from 'lucide-react'
 import { Input } from '@/shared/ui/input'
 import { Card, CardContent } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { swalConfirm } from '@/shared/lib/swal'
 import { toastSuccess } from '@/shared/lib/toast'
 import { applyApiErrors } from '@/shared/lib/api-errors'
@@ -100,8 +99,8 @@ export function VideoCreateForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
-        <Card>
-          <CardContent className="flex flex-col gap-4 pt-6">
+        <Card className="gap-4 py-4">
+          <CardContent className="flex flex-col gap-4">
             <FormSectionTitle icon={Clapperboard} title="¿De dónde viene el video?" description="Elige una opción. Los links no ocupan espacio en el servidor." />
             <VideoModeSelector
               value={mode}
@@ -131,23 +130,20 @@ export function VideoCreateForm() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent className="flex flex-col gap-4 pt-6">
+        <Card className="gap-4 py-4">
+          <CardContent className="flex flex-col gap-4">
             <FormSectionTitle icon={FileText} title="Datos del video" />
             <VideoMetaFields disabled={isSubmitting} nameOptional onPosterPreviewChange={setPosterPreview} />
           </CardContent>
         </Card>
 
-        <Separator />
-        {error && <AlertError title="Error al agregar el video" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => goBackOrFallback(router, '/videos')} disabled={isSubmitting}>Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-28">
-            {isSubmitting
-              ? <><Loader2 className="mr-2 size-4 animate-spin" />{mode === 'file' ? 'Subiendo...' : 'Guardando...'}</>
-              : mode === 'file' ? 'Subir video' : 'Agregar video'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          onCancel={() => goBackOrFallback(router, '/videos')}
+          submitLabel={mode === 'file' ? 'Subir video' : 'Agregar video'}
+          submittingLabel={mode === 'file' ? 'Subiendo...' : 'Guardando...'}
+          alert={error && <AlertError title="Error al agregar el video" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
     </Form>
   )

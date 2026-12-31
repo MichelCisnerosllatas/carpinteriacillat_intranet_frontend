@@ -1,5 +1,5 @@
 import apiClient from '@/shared/api/apiClient'
-import { STORAGE_FOLDERS_ENDPOINTS } from './storage-folders.endpoint'
+import { SERVER_FOLDERS_ENDPOINTS, STORAGE_FOLDERS_ENDPOINTS } from './storage-folders.endpoint'
 import type {
   StorageFolderListRequestDto,
   StorageFolderListResponseDto,
@@ -21,10 +21,10 @@ import type {
 const clean = (params: Record<string, unknown>) =>
   Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''))
 
-export const storageFoldersService = {
+const createFoldersService = (endpoints: typeof STORAGE_FOLDERS_ENDPOINTS) => ({
   getList: async (params: StorageFolderListRequestDto = {}): Promise<StorageFolderListResponseDto> => {
     const { data } = await apiClient.get<StorageFolderListResponseDto>(
-      STORAGE_FOLDERS_ENDPOINTS.v1.get,
+      endpoints.v1.get,
       { params: clean(params as Record<string, unknown>) }
     )
     return data
@@ -32,7 +32,7 @@ export const storageFoldersService = {
 
   getAll: async (params: StorageFolderTreeRequestDto = {}): Promise<StorageFolderTreeResponseDto> => {
     const { data } = await apiClient.get<StorageFolderTreeResponseDto>(
-      STORAGE_FOLDERS_ENDPOINTS.v1.all,
+      endpoints.v1.all,
       { params: clean(params as Record<string, unknown>) }
     )
     return data
@@ -40,7 +40,7 @@ export const storageFoldersService = {
 
   create: async (payload: StorageFolderPostRequestDto): Promise<StorageFolderPostResponseDto> => {
     const { data } = await apiClient.post<StorageFolderPostResponseDto>(
-      STORAGE_FOLDERS_ENDPOINTS.v1.post,
+      endpoints.v1.post,
       payload
     )
     return data
@@ -48,7 +48,7 @@ export const storageFoldersService = {
 
   rename: async (payload: StorageFolderPatchRequestDto): Promise<StorageFolderPatchResponseDto> => {
     const { data } = await apiClient.patch<StorageFolderPatchResponseDto>(
-      STORAGE_FOLDERS_ENDPOINTS.v1.patch,
+      endpoints.v1.patch,
       payload
     )
     return data
@@ -56,7 +56,7 @@ export const storageFoldersService = {
 
   move: async (payload: StorageFolderMoveRequestDto): Promise<StorageFolderPatchResponseDto> => {
     const { data } = await apiClient.patch<StorageFolderPatchResponseDto>(
-      STORAGE_FOLDERS_ENDPOINTS.v1.patch,
+      endpoints.v1.patch,
       payload
     )
     return data
@@ -64,9 +64,12 @@ export const storageFoldersService = {
 
   delete: async (payload: StorageFolderDeleteRequestDto): Promise<StorageFolderDeleteResponseDto> => {
     const { data } = await apiClient.delete<StorageFolderDeleteResponseDto>(
-      STORAGE_FOLDERS_ENDPOINTS.v1.delete,
+      endpoints.v1.delete,
       { data: payload }
     )
     return data
   },
-}
+})
+
+export const storageFoldersService = createFoldersService(STORAGE_FOLDERS_ENDPOINTS)
+export const serverFoldersService = createFoldersService(SERVER_FOLDERS_ENDPOINTS)

@@ -47,8 +47,8 @@ export function SectionsTab({ form }: { form: UseFormReturn<ProformaTemplateForm
                           control={form.control}
                           name={name}
                           render={({ field }) => (
-                            <FormItem className="flex flex-row items-center justify-between gap-2 rounded-md border p-3">
-                              <FormLabel className="text-sm font-normal">
+                            <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
+                              <FormLabel>
                                 <FieldTip label={label} tip={tip} />
                               </FormLabel>
                               <FormControl>

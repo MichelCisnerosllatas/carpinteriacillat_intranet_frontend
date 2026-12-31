@@ -9,17 +9,17 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
 import {
-  AlignCenter, AlignLeft, AlignRight, CalendarClock, Loader2,
+  AlignCenter, AlignLeft, AlignRight, CalendarClock,
   MousePointerClick, Palette, Settings2, Type,
 } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Label } from '@/shared/ui/label'
 import { Switch } from '@/shared/ui/switch'
 import { RadioGroup, RadioGroupItem } from '@/shared/ui/radio-group'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { FormSkeleton } from '@/shared/ui/form-skeleton'
 import { FieldTip } from '@/shared/ui/field-tip'
 import { toastSuccess } from '@/shared/lib/toast'
@@ -158,8 +158,8 @@ export function WebAlertForm({ mode, id }: { mode: 'create' | 'edit'; id?: strin
         <div className="@container">
         <div className="grid grid-cols-1 items-start gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3 @7xl:grid-cols-4">
           {/* ── Texto ── */}
-          <Card>
-            <CardContent className="flex flex-col gap-4 pt-6">
+          <Card className="gap-4 py-4">
+            <CardContent className="flex flex-col gap-4">
               <CardTitle icon={Type} title="Texto" tip="Escriba al menos uno de los dos. El título va en negrita y el subtítulo debajo, más pequeño." />
               <FormField control={form.control} name="webalert_title" render={({ field }) => (
                 <FormItem>
@@ -179,8 +179,8 @@ export function WebAlertForm({ mode, id }: { mode: 'create' | 'edit'; id?: strin
           </Card>
 
           {/* ── Aspecto ── */}
-          <Card>
-            <CardContent className="flex flex-col gap-4 pt-6">
+          <Card className="gap-4 py-4">
+            <CardContent className="flex flex-col gap-4">
               <CardTitle icon={Palette} title="Aspecto" />
               <FormField control={form.control} name="webalert_style" render={({ field }) => (
                 <FormItem>
@@ -213,7 +213,7 @@ export function WebAlertForm({ mode, id }: { mode: 'create' | 'edit'; id?: strin
                 </FormItem>
               )} />
               <FormField control={form.control} name="webalert_show_icon" render={({ field }) => (
-                <FormItem className="flex items-center justify-between gap-3 rounded-md border p-3">
+                <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
                   <FormLabel><FieldTip label="Mostrar icono" tip="El dibujo a la izquierda del texto. Cambia según el color elegido." /></FormLabel>
                   <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl>
                 </FormItem>
@@ -222,8 +222,8 @@ export function WebAlertForm({ mode, id }: { mode: 'create' | 'edit'; id?: strin
           </Card>
 
           {/* ── Al tocar la alerta ── */}
-          <Card>
-            <CardContent className="flex flex-col gap-4 pt-6">
+          <Card className="gap-4 py-4">
+            <CardContent className="flex flex-col gap-4">
               <CardTitle icon={MousePointerClick} title="Al tocar la alerta" tip="Si elige un enlace, toda la barra se puede tocar y lleva a esa página." />
               <FormField control={form.control} name="link_mode" render={({ field }) => (
                 <FormItem>
@@ -282,11 +282,11 @@ export function WebAlertForm({ mode, id }: { mode: 'create' | 'edit'; id?: strin
           </Card>
 
           {/* ── Comportamiento ── */}
-          <Card>
-            <CardContent className="flex flex-col gap-4 pt-6">
+          <Card className="gap-4 py-4">
+            <CardContent className="flex flex-col gap-4">
               <CardTitle icon={Settings2} title="Comportamiento" />
               <FormField control={form.control} name="webalert_dismissible" render={({ field }) => (
-                <FormItem className="flex items-center justify-between gap-3 rounded-md border p-3">
+                <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
                   <FormLabel><FieldTip label="¿El cliente la puede cerrar?" tip="Muestra una ✕ a la derecha. Si la cierra, no la vuelve a ver en esa visita (si usted edita la alerta, vuelve a aparecer)." /></FormLabel>
                   <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl>
                 </FormItem>
@@ -311,8 +311,8 @@ export function WebAlertForm({ mode, id }: { mode: 'create' | 'edit'; id?: strin
           </Card>
 
           {/* ── Cuándo se muestra ── (se estira: 2 cols → toda la fila · 3 cols → 2 · 4 cols → toda la fila) */}
-          <Card className="@2xl:col-span-2 @5xl:col-span-2 @7xl:col-span-4">
-            <CardContent className="flex flex-col gap-4 pt-6">
+          <Card className="gap-4 py-4 @2xl:col-span-2 @5xl:col-span-2 @7xl:col-span-4">
+            <CardContent className="flex flex-col gap-4">
               <CardTitle
                 icon={CalendarClock}
                 title="Cuándo se muestra"
@@ -321,7 +321,7 @@ export function WebAlertForm({ mode, id }: { mode: 'create' | 'edit'; id?: strin
               {/* Interruptor "Activada" (una fila). Las alertas nuevas se crean activadas; también
                   se puede cambiar desde la tabla de alertas. */}
               <FormField control={form.control} name="webalert_state" render={({ field }) => (
-                <FormItem className="flex items-center justify-between gap-3 rounded-md border p-3">
+                <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
                   <FormLabel>
                     <FieldTip label="Activada" tip="Apagada: la alerta se guarda, pero no aparece en la web hasta que la active (aquí o desde la tabla)." />
                   </FormLabel>
@@ -353,14 +353,12 @@ export function WebAlertForm({ mode, id }: { mode: 'create' | 'edit'; id?: strin
         </div>
         </div>
 
-        {error && <AlertError title={isEdit ? 'Error al guardar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => goBackOrFallback(router, '/web-alerts')} disabled={isSubmitting}>Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-28">
-            {isSubmitting ? <><Loader2 className="mr-2 size-4 animate-spin" />Guardando...</> : isEdit ? 'Guardar' : 'Crear alerta'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => goBackOrFallback(router, '/web-alerts')}
+          alert={error && <AlertError title={isEdit ? 'Error al guardar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
     </Form>
   )

@@ -1,7 +1,11 @@
 // src/features/sales/lib/sale-pos/validate.ts
 import { calculateLine, round2, type CartTotals } from './calculate'
 import type { CartLine, PaymentMode, PosClient, TaxConfig } from './types'
+import { validateInstallments, type Installment } from '../installments'
 import { validateInvoiceClient } from './document-rules'
+
+/** Máximo que imprime el servicio de facturación. */
+export const MAX_SHOWN_OBSERVATION = 500
 
 export type PosValidationInput = {
   isEdit: boolean
@@ -13,12 +17,19 @@ export type PosValidationInput = {
   isInvoice: boolean
   documentTypeId: number | null
   issueDate: string
+  /** Observación que verá el cliente ('' si es interna o no hay). */
+  observation: string
   lines: CartLine[]
   taxConfig: TaxConfig
   totals: CartTotals
   paymentMode: PaymentMode
   paymentAmount: number
   paymentMethod: string | null
+  currency: string
+  /** Cuotas de la factura. Vacío = al contado. */
+  installments: Installment[]
+  /** Lo que queda por pagar: las cuotas deben sumar esto. */
+  balance: number
 }
 
 /**
@@ -55,6 +66,10 @@ export function validatePosSale(input: PosValidationInput): Record<string, strin
     }
   })
 
+  if (input.observation.trim().length > MAX_SHOWN_OBSERVATION) {
+    errors.observation = `Para mostrarla en el comprobante, no debe superar ${MAX_SHOWN_OBSERVATION} caracteres.`
+  }
+
   // En edición los pagos van por la sección de pagos existente, no por esta pantalla.
   if (!input.isEdit && input.paymentMode !== 'none') {
     if (input.paymentMode === 'partial') {
@@ -67,6 +82,19 @@ export function validatePosSale(input: PosValidationInput): Record<string, strin
     if (!input.paymentMethod) errors.payment_method = 'Elige el método de pago.'
   }
 
+  if (input.installments.length > 0 && input.totals.total > 0 && input.balance <= 0) {
+    errors.installments = 'El adelanto cubre todo el total. Baja el adelanto o elige Contado.'
+  } else if (input.installments.length > 0) {
+    const installmentsError = validateInstallments({
+      installments: input.installments,
+      total: input.balance,
+      issueDate: input.issueDate,
+      currency: input.currency,
+      exact: true,
+    })
+    if (installmentsError) errors.installments = installmentsError
+  }
+
   return errors
 }
 
@@ -76,7 +104,9 @@ const FIELD_LABELS: { prefix: string; label: string }[] = [
   { prefix: 'issue_date', label: 'fecha' },
   { prefix: 'client_id', label: 'cliente' },
   { prefix: 'details', label: 'productos del carrito' },
+  { prefix: 'observation', label: 'observaciones' },
   { prefix: 'payment', label: 'pago' },
+  { prefix: 'installments', label: 'cuotas' },
 ]
 
 /**

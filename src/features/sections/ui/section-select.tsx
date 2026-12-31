@@ -14,6 +14,8 @@ interface SectionSelectProps {
   placeholder?: string
   disabled?: boolean
   showAll?: boolean
+  /** Clases del botón (ej. `h-8` en una barra de filtros). */
+  className?: string
 }
 
 export function SectionSelect({
@@ -22,6 +24,7 @@ export function SectionSelect({
   placeholder = 'Seleccionar sección',
   disabled = false,
   showAll = false,
+  className,
 }: SectionSelectProps) {
   const { options, isLoading, isError, load, setForceReload } = useSectionSelectStore()
   const [open, setOpen] = useState(false)
@@ -32,7 +35,7 @@ export function SectionSelect({
 
   if (isLoading) {
     return (
-      <Button variant="outline" disabled className="w-full justify-start font-normal">
+      <Button variant="outline" disabled className={cn('h-9 w-full justify-start text-sm font-normal', className)}>
         <Loader2 className="mr-2 size-4 animate-spin" />
         Cargando secciones...
       </Button>
@@ -41,7 +44,7 @@ export function SectionSelect({
 
   if (isError) {
     return (
-      <div className="grid grid-cols-2 h-9 w-full items-center rounded-md border border-destructive/40 bg-background px-3 text-sm">
+      <div className={cn('grid grid-cols-2 h-9 w-full items-center rounded-md border border-destructive/40 bg-background px-3 text-sm', className)}>
         <span className="flex items-center gap-1.5 text-destructive text-xs">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
           Error al cargar
@@ -68,7 +71,7 @@ export function SectionSelect({
           role="combobox"
           aria-expanded={open}
           disabled={disabled}
-          className="w-full justify-between font-normal"
+          className={cn('h-9 w-full justify-between text-sm font-normal', className)}
         >
           <span className="truncate">
             {selected ? selected.section_name : <span className="text-muted-foreground">{placeholder}</span>}

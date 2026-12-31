@@ -24,6 +24,7 @@ import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { useProformaTypeSelectStore } from '@/features/proformas/types'
 import { useProformaTemplateListStore } from '../../stores/useProformaTemplateListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useProformaTemplateDeleteStore } from '../../stores/useProformaTemplateDeleteStore'
 import { proformaTemplatesColumns } from './proforma-templates-columns'
 import { ProformaTemplateStatsBar } from './proforma-template-stats-bar'
@@ -79,7 +80,7 @@ export function ProformaTemplatesTable() {
   const appliedSearch = useRef(search)
 
   useEffect(() => {
-    void loadProformaTypes().then(() => load())
+    void loadProformaTypes().then(() => loadOnEnter(useProformaTemplateListStore))
   }, [])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de

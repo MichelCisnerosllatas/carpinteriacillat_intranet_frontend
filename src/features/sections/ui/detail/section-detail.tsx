@@ -131,7 +131,7 @@ export function SectionDetail({ id }: { id: string }) {
             </div>
             <div className="flex min-w-0 flex-col gap-2">
               <div>
-                <h2 className="break-words text-xl font-bold leading-tight @md:text-2xl">{item.name}</h2>
+                <h2 className="break-words text-lg font-semibold leading-tight">{item.name}</h2>
                 {item.title && <p className="text-sm text-muted-foreground">{item.title}</p>}
                 {item.subtitle && <p className="text-xs text-muted-foreground">{item.subtitle}</p>}
               </div>

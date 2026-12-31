@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { todayLocal } from '../lib/sale-pos/calculate'
+import { createInstallment, type Installment } from '../lib/installments'
 import type { CartLine, PaymentMode, PosClient, ProductToAdd } from '../lib/sale-pos/types'
 import { createEmptyDraft, type SaleDraft } from '../lib/sale-tabs'
 import type { Sale } from '../data/schema'
@@ -20,6 +21,8 @@ type State = {
   issueDate: string
   currency: string
   observation: string
+  /** true = la observación sale en el PDF del cliente. */
+  showObservation: boolean
   /** Proforma de la que se importó el carrito — se manda como proforma_id al crear. */
   proforma: { id: number; code: string } | null
   lines: CartLine[]
@@ -27,6 +30,8 @@ type State = {
   /** Solo se usa en "Adelanto" — en "Completo" el monto siempre es el total. */
   paymentAmount: number
   paymentMethod: string | null
+  /** Con cuotas, la factura se vende al crédito. Vacío = al contado. */
+  installments: Installment[]
   /** Vendedor elegido (solo con `sales.view_all`). null = el usuario actual (lo decide el hook). */
   sellerId: number | null
 }
@@ -38,6 +43,7 @@ type Action = {
   setIssueDate: (date: string) => void
   setCurrency: (currency: string) => void
   setObservation: (text: string) => void
+  setShowObservation: (show: boolean) => void
   /** Agrega un producto con cantidad 1; si ya está en el carrito, le suma 1. Devuelve la key. */
   addProduct: (product: ProductToAdd) => string
   /** Agrega una línea sin producto del catálogo. Devuelve la key para enfocarla. */
@@ -47,6 +53,7 @@ type Action = {
   setPaymentMode: (mode: PaymentMode) => void
   setPaymentAmount: (amount: number) => void
   setPaymentMethod: (method: string) => void
+  setInstallments: (installments: Installment[]) => void
   setSellerId: (id: number | null) => void
   loadFromDraft: (draft: ProformaSaleDraftDto) => void
   clearProforma: () => void
@@ -65,6 +72,8 @@ const newKey = () => `line-${Date.now()}-${keyCounter++}`
 // La venta en blanco se arma en un solo lugar (createEmptyDraft) y la usan también las pestañas.
 const initialState = (): State => ({
   saleId: null,
+  showObservation: false,
+  installments: [],
   ...createEmptyDraft(),
 })
 
@@ -77,6 +86,7 @@ export const useSalePosStore = create<State & Action>((set, get) => ({
   setIssueDate: (date) => set({ issueDate: date }),
   setCurrency: (currency) => set({ currency }),
   setObservation: (text) => set({ observation: text }),
+  setShowObservation: (show) => set({ showObservation: show }),
 
   addProduct: (product) => {
     const existing = get().lines.find((l) => l.productServiceId === product.id)
@@ -125,6 +135,7 @@ export const useSalePosStore = create<State & Action>((set, get) => ({
   setPaymentMode: (mode) => set({ paymentMode: mode }),
   setPaymentAmount: (amount) => set({ paymentAmount: amount }),
   setPaymentMethod: (method) => set({ paymentMethod: method }),
+  setInstallments: (installments) => set({ installments }),
   setSellerId: (id) => set({ sellerId: id }),
 
   // Reemplaza cliente, moneda y líneas con lo que trae la proforma. El IGV NO se copia: se
@@ -175,6 +186,8 @@ export const useSalePosStore = create<State & Action>((set, get) => ({
       issueDate: sale.issueDate?.slice(0, 10) ?? todayLocal(),
       currency: sale.currency,
       observation: sale.observation ?? '',
+      showObservation: sale.showObservation,
+      installments: sale.installments.map(({ amount, dueDate }) => createInstallment(amount, dueDate)),
       proforma: sale.proformaId ? { id: sale.proformaId, code: sale.proformaCode ?? '' } : null,
       lines: sale.details.map((d) => ({
         key: newKey(),
@@ -197,17 +210,19 @@ export const useSalePosStore = create<State & Action>((set, get) => ({
       issueDate: s.issueDate,
       currency: s.currency,
       observation: s.observation,
+      showObservation: s.showObservation,
       proforma: s.proforma,
       lines: s.lines,
       paymentMode: s.paymentMode,
       paymentAmount: s.paymentAmount,
       paymentMethod: s.paymentMethod,
+      installments: s.installments,
       sellerId: s.sellerId,
     }
   },
 
   // saleId null: las pestañas solo existen al CREAR ventas.
-  loadDraft: (draft) => set({ ...draft, saleId: null }),
+  loadDraft: (draft) => set({ showObservation: false, installments: [], ...draft, saleId: null }),
 
   reset: () => set(initialState()),
 }))

@@ -6,12 +6,12 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { ChevronRight, Loader2, MousePointerClick, Type } from 'lucide-react'
+import { ChevronRight, MousePointerClick, Type } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { FormSkeleton } from '@/shared/ui/form-skeleton'
 import { IconPicker } from '@/shared/ui/icon-picker/icon-picker'
 import { FaIcon } from '@/shared/ui/icon-picker/fa-icon'
@@ -106,8 +106,8 @@ export function ChatbotOptionForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Card>
-            <CardContent className="flex flex-col gap-4 pt-6">
+          <Card className="gap-4 py-4">
+            <CardContent className="flex flex-col gap-4">
               <SectionTitle icon={Type} title="Contenido" />
               <FormField control={form.control} name="title" render={({ field }) => (
                 <FormItem>
@@ -134,7 +134,7 @@ export function ChatbotOptionForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
                 <FormItem>
                   <FormLabel>Clave</FormLabel>
                   <FormControl><Input maxLength={50} placeholder="cotizacion" className="font-mono" {...field} /></FormControl>
-                  <FormDescription className="text-xs">
+                  <FormDescription>
                     Identificador interno (no lo ve el cliente). El asistente lo usa para saber de qué trata la conversación. Ej.: assistant, quote.
                   </FormDescription>
                   <FormMessage />
@@ -144,8 +144,8 @@ export function ChatbotOptionForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
           </Card>
 
           <div className="flex flex-col gap-4">
-            <Card>
-              <CardContent className="flex flex-col gap-4 pt-6">
+            <Card className="gap-4 py-4">
+              <CardContent className="flex flex-col gap-4">
                 <SectionTitle icon={MousePointerClick} title="Al tocar la opción" />
                 <FormField control={form.control} name="action" render={({ field }) => (
                   <FormItem>
@@ -168,7 +168,7 @@ export function ChatbotOptionForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
                         )
                       })}
                     </div>
-                    <FormDescription className="text-xs">
+                    <FormDescription>
                       {CHATBOT_OPTION_ACTIONS.find((a) => a.value === field.value)?.description}
                     </FormDescription>
                     <FormMessage />
@@ -185,22 +185,22 @@ export function ChatbotOptionForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
                           {...field}
                         />
                       </FormControl>
-                      {values.action === 'whatsapp' && <FormDescription className="text-xs">Con código de país, sin espacios ni «+».</FormDescription>}
+                      {values.action === 'whatsapp' && <FormDescription>Con código de país, sin espacios ni «+».</FormDescription>}
                       <FormMessage />
                     </FormItem>
                   )} />
                 )}
                 <FormField control={form.control} name="state" render={({ field }) => (
-                  <FormItem className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                    <FormLabel className="font-normal">Mostrar en el chatbot</FormLabel>
+                  <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
+                    <FormLabel>Mostrar en el chatbot</FormLabel>
                     <FormControl><ChatbotOptionStateSwitch checked={field.value} onCheckedChange={field.onChange} /></FormControl>
                   </FormItem>
                 )} />
               </CardContent>
             </Card>
 
-            <Card>
-              <CardContent className="flex flex-col gap-3 pt-6">
+            <Card className="gap-4 py-4">
+              <CardContent className="flex flex-col gap-3">
                 <h3 className="border-b pb-2 text-sm font-semibold">Así se verá en la pantalla inicial</h3>
                 <div className="flex items-center gap-3 rounded-lg border px-3 py-2.5">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -217,13 +217,12 @@ export function ChatbotOptionForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
           </div>
         </div>
 
-        {error && <AlertError title="Error al guardar" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        <div className="flex items-center justify-end gap-3 pb-6">
-          <Button type="button" variant="outline" onClick={() => goBackOrFallback(router, '/chatbot/options')} disabled={isSubmitting}>Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-28">
-            {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Guardando...</> : isEdit ? 'Guardar cambios' : 'Crear opción'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => goBackOrFallback(router, '/chatbot/options')}
+          alert={error && <AlertError title="Error al guardar" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
     </Form>
   )

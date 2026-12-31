@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { DashboardPageHeader, ChatbotDashboard } from '@/features/dashboard'
+import { DashboardHeaderBreadcrumb, DashboardPageHeader, ChatbotDashboard } from '@/features/dashboard'
 
 export const metadata: Metadata = { title: 'Dashboard · Conversaciones del chatbot' }
 
@@ -9,7 +9,9 @@ export const metadata: Metadata = { title: 'Dashboard · Conversaciones del chat
 export default function ChatbotPage() {
   return (
     <>
-      <Header fixed title='Conversaciones del chatbot' />
+      <Header fixed>
+        <DashboardHeaderBreadcrumb page='customer-service.chatbot' />
+      </Header>
       <main className='flex min-w-0 flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6'>
         <DashboardPageHeader page='customer-service.chatbot' />
         <ChatbotDashboard />

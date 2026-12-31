@@ -20,7 +20,7 @@ export function ReportOptionFilter({ label, options, value, onChange }: Props) {
   return (
     <ReportFilterField label={label} className='sm:w-48'>
       <Select value={value ?? ALL} onValueChange={(next) => onChange(next === ALL ? null : next)}>
-        <SelectTrigger className='w-full'>
+        <SelectTrigger size='sm' className='w-full'>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

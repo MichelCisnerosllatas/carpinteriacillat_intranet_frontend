@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
 import { sectionImagesService } from '../services/sectionimages.service'
 import { getVisibilityStateOption } from '@/shared/config/entity-states'
 import { buildImageUrl } from '@/shared/lib/images'
@@ -131,3 +132,6 @@ export const useSectionImageListStore = create<State & Action>((set, get) => ({
 
   reset: () => set({ hasLoaded: false, isInitialLoading: false, isFetching: false, isError: false, message: null, items: [], links: null, meta: null, filters: defaultFilters, loadedFilters: null }),
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useSectionImageListStore)

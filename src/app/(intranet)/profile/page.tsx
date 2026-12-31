@@ -10,8 +10,8 @@ export default function ProfilePage() {
       <Header fixed title="Mi perfil" />
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Mi perfil</h2>
-          <p className="text-muted-foreground">
+          <h2 className="text-lg font-semibold tracking-tight">Mi perfil</h2>
+          <p className="text-[13px] text-muted-foreground">
             Tus datos, tu rol, las sucursales donde trabajas y tu contraseña.
           </p>
         </div>

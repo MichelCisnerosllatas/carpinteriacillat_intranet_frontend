@@ -10,10 +10,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DataTableBulkActions } from '@/shared/ui/data-table/bulk-actions'
 import { TableLoadingBar } from '@/shared/ui/data-table/table-loading-bar'
 import { DataTableFilterActions } from '@/shared/ui/data-table/filter-actions'
+import { DataTableFilterChips, getDateChips } from '@/shared/ui/data-table/filter-chips'
+import { DataTableFilterPanel } from '@/shared/ui/data-table/filter-panel'
 import { ENTITY_STATES } from '@/shared/config/entity-states'
 import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalConfirmAction, swalDeleteConfirm } from '@/shared/lib/swal'
 import { useFurnitureListStore } from '../../stores/useFurnitureListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useFurnitureDeleteStore } from '../../stores/useFurnitureDeleteStore'
 import type { Furniture } from '../../data/schema'
 import { FurnitureStatsBar } from './furniture-stats-bar'
@@ -48,7 +51,7 @@ export function FurnituresTable() {
 
   // Carga inicial con los filtros que ya tenga el store.
   useEffect(() => {
-    void load()
+    void loadOnEnter(useFurnitureListStore)
   }, [])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
@@ -93,6 +96,7 @@ export function FurnituresTable() {
   const handleStateChange = (value: string) => { setState(value); applyFilters({ state: value }) }
   const handleDateFromChange = (value: string) => { setDateFrom(value); applyFilters({ dateFrom: value }) }
   const handleDateToChange = (value: string) => { setDateTo(value); applyFilters({ dateTo: value }) }
+  const handleDatesClear = () => { setDateFrom(''); setDateTo(''); applyFilters({ dateFrom: '', dateTo: '' }) }
 
   useEffect(() => { setSelected(new Set()) }, [filters.page])
 
@@ -121,6 +125,9 @@ export function FurnituresTable() {
   }
 
   const hasActiveFilters = search !== '' || state !== 'all' || dateFrom !== '' || dateTo !== ''
+
+  // Filtros del panel que están puestos (se muestran como etiquetas bajo la barra)
+  const filterChips = getDateChips(dateFrom, dateTo, handleDatesClear)
 
   // ── Card actions ──
   const handleView = (item: Furniture) => {
@@ -252,14 +259,14 @@ export function FurnituresTable() {
             </SelectContent>
           </Select>
         </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Fecha desde</span>
-          <Input type="date" value={dateFrom} disabled={isFetching} onChange={(e) => handleDateFromChange(e.target.value)} className="h-8 w-full sm:w-[145px]" />
-        </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Fecha hasta</span>
-          <Input type="date" value={dateTo} disabled={isFetching} onChange={(e) => handleDateToChange(e.target.value)} className="h-8 w-full sm:w-[145px]" />
-        </div>
+        <DataTableFilterPanel
+          activeCount={filterChips.length}
+          dateFrom={dateFrom}
+          dateTo={dateTo}
+          onDateFromChange={handleDateFromChange}
+          onDateToChange={handleDateToChange}
+          disabled={isFetching}
+        />
         <div className="flex flex-col justify-end">
           <DataTableFilterActions
             onClear={resetFilters}
@@ -283,6 +290,8 @@ export function FurnituresTable() {
           </div>
         )}
       </div>
+
+      <DataTableFilterChips chips={filterChips} disabled={isFetching} />
 
       {/* Grid */}
       {items.length === 0 ? (

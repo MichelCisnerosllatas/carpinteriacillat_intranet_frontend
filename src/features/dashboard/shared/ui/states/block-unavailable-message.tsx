@@ -11,8 +11,8 @@ type Props = {
 // Es distinto de "vacío" (sí hay datos y son cero) y de "error" (falló la petición).
 export function BlockUnavailableMessage({ reason, status }: Props) {
   return (
-    <div className='flex min-h-[140px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center'>
-      <CircleSlash className='text-muted-foreground/70 h-7 w-7' />
+    <div className='flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-4 text-center'>
+      <CircleSlash className='text-muted-foreground/70 size-6' />
       <p className='text-sm font-medium'>{status === 'not_applicable' ? 'No aplica' : 'No disponible'}</p>
       <p className='text-muted-foreground max-w-sm text-xs'>{reason}</p>
     </div>

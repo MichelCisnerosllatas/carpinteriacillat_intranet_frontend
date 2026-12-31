@@ -77,7 +77,7 @@ export function BillingMenuItems({ doc, actions, showFiles = false }: BillingMen
       {actions.canCreateNote && (
         <>
           <DropdownMenuItem onClick={() => actions.crearNota?.(CREDIT_NOTE)}>
-            Nota de crédito
+            {doc.billing.voidExpired ? 'Crear nota de crédito' : 'Nota de crédito'}
             <DropdownMenuShortcut>
               <FileMinus2 size={16} />
             </DropdownMenuShortcut>

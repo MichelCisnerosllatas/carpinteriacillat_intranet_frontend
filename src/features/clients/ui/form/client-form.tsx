@@ -6,19 +6,18 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useRouter } from 'next/navigation'
-import { Building2, Loader2 } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
+import { Building2 } from 'lucide-react'
 import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { swalConfirm, swalSuccess } from '@/shared/lib/swal'
 import { ENTITY_STATES } from '@/shared/config/entity-states'
 import { applyApiErrors } from '@/shared/lib/api-errors'
 import { AlertError } from '@/widgets/alerts_components'
-import { TypeDocSelect } from '@/features/typedocs'
+import { TypeDocSelect, checkClientDocument, useTypeDocSelectStore } from '@/features/typedocs'
 import { useClientListStore } from '../../stores/useClientListStore'
 import { useClientFormStore } from '../../stores/useClientFormStore'
 
@@ -39,6 +38,7 @@ export function ClientForm({ mode, id }: { mode: 'create' | 'edit'; id?: string 
   const router = useRouter()
   const { currentItem, items, loadById, setCurrentItem }            = useClientListStore()
   const { isSubmitting, error, fieldErrors, create, update, reset } = useClientFormStore()
+  const typeDocs = useTypeDocSelectStore((s) => s.options)
   const isEdit = mode === 'edit'
   const resolved = currentItem ?? (id ? items.find((i) => i.id === Number(id)) ?? null : null)
 
@@ -74,6 +74,20 @@ export function ClientForm({ mode, id }: { mode: 'create' | 'edit'; id?: string 
   useEffect(() => () => { reset(); setCurrentItem(null) }, [])
 
   const onSubmit = async (values: FormValues) => {
+    // El documento es lo que después se envía a SUNAT. Si es de un cliente antiguo y no se tocó, se
+    // deja guardar lo demás (el backend hace lo mismo).
+    const sameDocument =
+      isEdit &&
+      (values.id_typedoc ?? null) === (resolved?.idTypedoc ?? null) &&
+      (values.document_number ?? '') === (resolved?.documentNumber ?? '')
+    const documentError = sameDocument
+      ? null
+      : checkClientDocument(typeDocs.find((t) => t.id_typedoc === values.id_typedoc), values.document_number)
+    if (documentError) {
+      form.setError(documentError.field, { message: documentError.message })
+      return
+    }
+
     const confirmed = await swalConfirm({
       title: isEdit ? '¿Guardar cambios?' : '¿Crear cliente?',
       text: values.business_name, confirmText: isEdit ? 'Sí, guardar' : 'Sí, crear', cancelText: 'Cancelar',
@@ -99,7 +113,7 @@ export function ClientForm({ mode, id }: { mode: 'create' | 'edit'; id?: string 
       await swalSuccess(isEdit ? 'Actualizado' : 'Creado', values.business_name)
       router.push('/clients')
     } else {
-      applyApiErrors(form, fieldErrors)
+      applyApiErrors(form, useClientFormStore.getState().fieldErrors)
     }
   }
 
@@ -107,8 +121,8 @@ export function ClientForm({ mode, id }: { mode: 'create' | 'edit'; id?: string 
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Building2 className="size-4" />Información del cliente</CardTitle></CardHeader>
+          <Card className="gap-4 py-4">
+            <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><Building2 className="size-4" />Información del cliente</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-4">
               <FormField control={form.control} name="business_name" render={({ field }) => (
                 <FormItem>
@@ -118,7 +132,7 @@ export function ClientForm({ mode, id }: { mode: 'create' | 'edit'; id?: string 
                 </FormItem>
               )} />
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField control={form.control} name="id_typedoc" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Tipo de documento</FormLabel>
@@ -137,7 +151,7 @@ export function ClientForm({ mode, id }: { mode: 'create' | 'edit'; id?: string 
                   <FormItem>
                     <FormLabel>Número de documento</FormLabel>
                     <FormControl><Input placeholder="Ej: 20123456789" maxLength={20} {...field} /></FormControl>
-                    <FormDescription>Máximo 20 caracteres.</FormDescription>
+                    <FormDescription>Con 8 dígitos se registra como DNI y con 11 como RUC si no eliges el tipo.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )} />
@@ -147,7 +161,7 @@ export function ClientForm({ mode, id }: { mode: 'create' | 'edit'; id?: string 
                 <FormItem>
                   <FormLabel>Estado</FormLabel>
                   <Select key={`state-${field.value}`} value={String(field.value)} onValueChange={(v) => field.onChange(Number(v))}>
-                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                    <FormControl><SelectTrigger className="w-full"><SelectValue /></SelectTrigger></FormControl>
                     <SelectContent>
                       {ENTITY_STATES.map((s) => (
                         <SelectItem key={s.value} value={String(s.value)}>{s.label}</SelectItem>
@@ -168,8 +182,8 @@ export function ClientForm({ mode, id }: { mode: 'create' | 'edit'; id?: string 
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader><CardTitle className="text-base">Datos de contacto</CardTitle></CardHeader>
+          <Card className="gap-4 py-4">
+            <CardHeader><CardTitle className="text-sm">Datos de contacto</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-4">
               <FormField control={form.control} name="contact_person" render={({ field }) => (
                 <FormItem>
@@ -196,14 +210,12 @@ export function ClientForm({ mode, id }: { mode: 'create' | 'edit'; id?: string 
           </Card>
         </div>
 
-        <Separator />
-        {error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => router.push('/clients')} disabled={isSubmitting}>Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-28">
-            {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{isEdit ? 'Guardando...' : 'Creando...'}</> : isEdit ? 'Guardar' : 'Crear'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => router.push('/clients')}
+          alert={error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
     </Form>
   )

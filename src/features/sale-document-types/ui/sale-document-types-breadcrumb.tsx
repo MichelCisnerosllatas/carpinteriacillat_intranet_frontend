@@ -22,7 +22,7 @@ export function SaleDocumentTypesBreadcrumb({ currentPage, showHeader = true }: 
       {showHeader && (
         <div className="flex items-center gap-3">
           <BackButton fallbackHref="/sale-document-types" label="Volver a tipos de comprobante de venta" />
-          <h2 className="text-xl font-semibold tracking-tight">{currentPage}</h2>
+          <h2 className="text-base font-semibold tracking-tight">{currentPage}</h2>
         </div>
       )}
     </div>

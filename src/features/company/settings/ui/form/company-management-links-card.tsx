@@ -11,8 +11,8 @@ import { ManagementLink } from './management-link'
 
 export function CompanyManagementLinksCard() {
   return (
-    <Card className="overflow-hidden transition-shadow duration-300 hover:shadow-md">
-      <CardHeader className="border-b">
+    <Card className="gap-4 py-4 overflow-hidden transition-shadow duration-300 hover:shadow-md">
+      <CardHeader className="border-b [.border-b]:pb-4">
         <CompanySectionTitle
           title="Contactos y presencia digital"
           help="Administra teléfonos, correos, sitio web y perfiles sociales."

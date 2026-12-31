@@ -70,7 +70,7 @@ export function TestimonyDetail({ id }: { id: string }) {
             </Avatar>
             <div className="flex flex-col gap-2">
               <div>
-                <h2 className="text-xl font-bold leading-tight sm:text-2xl">{item.name}</h2>
+                <h2 className="text-lg font-semibold leading-tight">{item.name}</h2>
                 {(item.role || item.city) && (
                   <p className="text-sm text-muted-foreground">
                     {[item.role, item.city].filter(Boolean).join(' · ')}

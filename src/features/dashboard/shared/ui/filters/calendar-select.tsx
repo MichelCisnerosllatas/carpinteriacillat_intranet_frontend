@@ -25,12 +25,12 @@ type Props = {
 // Select con etiqueta, usado por los filtros de año, mes, día y moneda del dashboard.
 export function CalendarSelect({ id, label, value, options, onChange, disabled, className }: Props) {
   return (
-    <div className={cn('grid w-[calc(50%-0.375rem)] gap-1.5 sm:w-40', className)}>
+    <div className={cn('grid w-[calc(50%-0.375rem)] gap-1 sm:w-36', className)}>
       <Label htmlFor={id} className='text-muted-foreground flex items-center gap-1.5 text-xs'>
         {label}
       </Label>
       <Select value={value} onValueChange={onChange} disabled={disabled}>
-        <SelectTrigger id={id} className='w-full'>
+        <SelectTrigger id={id} size='sm' className='w-full'>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

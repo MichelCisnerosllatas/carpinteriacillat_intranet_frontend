@@ -6,7 +6,7 @@ import { Button } from '@/shared/ui/button'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu'
 
 /**
- * Etiqueta legible en español de cada columna, para el popup de "Columnas" (ver abajo) — no
+ * Etiqueta legible en español de cada columna, para el popup del botón "Col" (ver abajo) — no
  * se puede sacar del `header` de la columna porque ese es un render function (JSX), no un
  * string. Cada `columns.tsx` debe declarar `meta: { label: '...' }` en toda columna con
  * `enableHiding: true`; si falta, se cae al `id` técnico (en inglés) como antes, mejor que
@@ -20,8 +20,8 @@ export function DataTableViewOptions<TData>({ table }: { table: Table<TData> }) 
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="ms-auto hidden h-8 lg:flex">
-          <MixerHorizontalIcon className="size-4" /> Columnas
+        <Button variant="outline" size="sm" aria-label="Columnas visibles" title="Columnas visibles" className="ms-auto hidden h-8 gap-1 px-2 lg:flex">
+          <MixerHorizontalIcon className="size-3.5" /> Col
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">

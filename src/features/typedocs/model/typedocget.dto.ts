@@ -3,6 +3,8 @@ import type { MetaPaginationType } from '@/shared/type/metaPagination.type'
 
 export type TypeDocApiItem = {
   id_typedoc: number
+  /** Código de SUNAT (6 = RUC, 1 = DNI...) o null. No es el id. */
+  typedoc_sunat_code: string | null
   typedoc_name: string
   typedoc_description: string | null
   typedoc_state: number

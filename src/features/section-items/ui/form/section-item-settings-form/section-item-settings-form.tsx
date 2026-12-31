@@ -4,11 +4,10 @@ import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { Loader2 } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Separator } from '@/shared/ui/separator'
 import { Form } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { swalConfirm, swalSuccess } from '@/shared/lib/swal'
 import { applyApiErrors } from '@/shared/lib/api-errors'
 import { AlertError } from '@/widgets/alerts_components/alert-error'
@@ -77,7 +76,7 @@ export function SectionItemSettingsForm({ id }: { id: string }) {
       await swalSuccess('Configuración actualizada', resolved.title || resolved.label || `Item #${resolved.id}`)
       router.push(`/section-items/${resolved.id}`)
     } else {
-      applyApiErrors(form, fieldErrors)
+      applyApiErrors(form, useSectionItemSettingsFormStore.getState().fieldErrors)
     }
   }
 
@@ -93,16 +92,16 @@ export function SectionItemSettingsForm({ id }: { id: string }) {
         )}
         {/* fieldset disabled: deshabilita todos los switches de una vez */}
         <fieldset disabled={!canEdit} className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Card>
-            <CardHeader><CardTitle className="text-base">Pestañas visibles</CardTitle></CardHeader>
+          <Card className="gap-4 py-4">
+            <CardHeader><CardTitle className="text-sm">Pestañas visibles</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-3">
               <SwitchRow control={form.control} name="tab_info" label="Info del item" />
               <SwitchRow control={form.control} name="tab_details" label="Detalles" />
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader><CardTitle className="text-base">Detalles</CardTitle></CardHeader>
+          <Card className="gap-4 py-4">
+            <CardHeader><CardTitle className="text-sm">Detalles</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-3">
               <SwitchRow control={form.control} name="details_add" label="Agregar" />
               <SwitchRow control={form.control} name="details_reorder" label="Reordenar" />
@@ -113,8 +112,8 @@ export function SectionItemSettingsForm({ id }: { id: string }) {
 
         {/* Vista previa — así quedaría el detalle de ESTE item con los valores de arriba,
             sin tener que guardar para verlo. */}
-        <Card>
-          <CardHeader><CardTitle className="text-base">Vista previa</CardTitle></CardHeader>
+        <Card className="gap-4 py-4">
+          <CardHeader><CardTitle className="text-sm">Vista previa</CardTitle></CardHeader>
           <CardContent className="flex flex-col gap-4">
             <div className="flex flex-wrap gap-2">
               <TabPreviewChip label="Info del item" visible={watched.tab_info} />
@@ -127,16 +126,12 @@ export function SectionItemSettingsForm({ id }: { id: string }) {
           </CardContent>
         </Card>
 
-        <Separator />
-        {error && <AlertError title="Error al actualizar" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => router.push(`/section-items/${resolved.id}`)} disabled={isSubmitting}>Cancelar</Button>
-          {canEdit && (
-            <Button type="submit" disabled={isSubmitting} className="min-w-28">
-              {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Guardando...</> : 'Guardar'}
-            </Button>
-          )}
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          onCancel={() => router.push(`/section-items/${resolved.id}`)}
+          canSubmit={canEdit}
+          alert={error && <AlertError title="Error al actualizar" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
     </Form>
   )

@@ -23,9 +23,14 @@ export function BillingStatusCard({ sale, onDone }: BillingStatusCardProps) {
     <BillingStatusBox doc={sale} issueDate={sale.issueDate} actions={actions}>
       {actions.canCreateNote && (
         <>
-          <Button size="sm" variant="outline" onClick={() => actions.crearNota(CREDIT_NOTE)}>
+          {/* Con el plazo vencido, la nota de crédito reemplaza a "Anular en SUNAT". */}
+          <Button
+            size="sm"
+            variant={sale.billing.voidExpired ? 'default' : 'outline'}
+            onClick={() => actions.crearNota(CREDIT_NOTE)}
+          >
             <FileMinus2 className="size-4" />
-            Nota de crédito
+            {sale.billing.voidExpired ? 'Crear nota de crédito' : 'Nota de crédito'}
           </Button>
           <Button size="sm" variant="outline" onClick={() => actions.crearNota(DEBIT_NOTE)}>
             <FilePlus2 className="size-4" />

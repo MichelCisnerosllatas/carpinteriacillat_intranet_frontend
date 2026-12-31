@@ -41,8 +41,8 @@ export default async function ReportPage({ params, searchParams }: ReportPagePro
       <main className='flex min-w-0 flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6'>
         <div className='flex flex-col gap-2'>
           <ReportsBreadcrumb currentPage={page.title} group={page.group} />
-          <h2 className='text-2xl font-bold tracking-tight'>{page.title}</h2>
-          <p className='text-muted-foreground'>{REPORTS[page.report].description}</p>
+          <h2 className='text-lg font-semibold tracking-tight'>{page.title}</h2>
+          <p className='text-muted-foreground text-[13px]'>{REPORTS[page.report].description}</p>
         </div>
         {/* key: al pasar de un reporte a otro se monta de nuevo y se aplican los filtros de la URL. */}
         <ReportPageView key={page.slug} slug={page.slug} searchParams={search} />

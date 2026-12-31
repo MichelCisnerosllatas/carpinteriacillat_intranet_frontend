@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
 import { categoriesService } from '../services/categories.service'
 import { getStateOption } from '@/shared/config/entity-states'
 import type { CategoryListRequestDto, CategoryApiItem } from '../model/categoryget.dto'
@@ -83,3 +84,6 @@ export const useCategoryListStore = create<State & Action>((set, get) => ({
 
   reset: () => set({ hasLoaded: false, isInitialLoading: false, isFetching: false, isError: false, message: null, items: [], links: null, meta: null, filters: defaultFilters }),
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useCategoryListStore)

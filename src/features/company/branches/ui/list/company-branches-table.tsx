@@ -18,6 +18,7 @@ import { ENTITY_STATES } from '@/shared/config/entity-states'
 import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { useCompanyBranchListStore } from '../../stores/useCompanyBranchListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useCompanyBranchDeleteStore } from '../../stores/useCompanyBranchDeleteStore'
 import { useCan } from '@/features/auth/hooks/usePermission'
 import { companyBranchesColumns } from './company-branches-columns'
@@ -55,7 +56,7 @@ export function CompanyBranchesTable() {
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useCompanyBranchListStore) }, [])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
   // disparar la petición y encender la barra, para no parpadear en cada tecla.

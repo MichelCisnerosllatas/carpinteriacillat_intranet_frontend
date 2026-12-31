@@ -16,7 +16,7 @@ interface CompanySectionTitleProps {
 export function CompanySectionTitle({title, help }: CompanySectionTitleProps) {
   return (
     <div className="flex items-center">
-      <CardTitle className="text-base font-semibold"> {title} </CardTitle>
+      <CardTitle className="text-sm font-semibold"> {title} </CardTitle>
 
       <Tooltip>
         <TooltipTrigger asChild>

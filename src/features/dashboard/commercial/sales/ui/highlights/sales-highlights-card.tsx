@@ -28,7 +28,7 @@ export function SalesHighlightsCard({ view, onRetry, currency, year }: Props) {
     return (
       <Card className='min-w-0 gap-2 py-4'>
         <CardHeader>
-          <CardTitle className='text-base'>Lo destacado</CardTitle>
+          <CardTitle className='text-sm'>Lo destacado</CardTitle>
         </CardHeader>
         <CardContent className='text-muted-foreground text-sm'>Sin ventas todavía.</CardContent>
       </Card>

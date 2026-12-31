@@ -29,15 +29,15 @@ export function SidebarMenuCollapsedDropdown({ item, pathname }: { item: NavColl
           </SidebarMenuButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="right" align="start" sideOffset={4}>
-          <DropdownMenuLabel>{item.title}{item.badge ? ` (${item.badge})` : ''}</DropdownMenuLabel>
+          <DropdownMenuLabel className="text-xs text-muted-foreground">{item.title}{item.badge ? ` (${item.badge})` : ''}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           {item.items.map((sub) => (
             <DropdownMenuItem key={`${sub.title}-${sub.url}`} asChild>
               <Link
                 href={sub.url}
                 className={cn(
-                  'focus:bg-sidebar-primary/20 focus:text-sidebar-foreground active:bg-sidebar-primary/45',
-                  checkIsActive(pathname, sub as NavLink) && 'bg-sidebar-primary/45 font-medium focus:bg-sidebar-primary/55'
+                  'text-[13px] focus:bg-sidebar-primary/10 focus:text-sidebar-foreground active:bg-sidebar-primary/25',
+                  checkIsActive(pathname, sub as NavLink) && 'bg-sidebar-primary/20 font-semibold focus:bg-sidebar-primary/25'
                 )}
               >
                 {sub.icon && <sub.icon />}

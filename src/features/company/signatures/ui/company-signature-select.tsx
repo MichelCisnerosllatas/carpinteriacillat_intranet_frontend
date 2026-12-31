@@ -90,7 +90,7 @@ export function CompanySignatureSelect({
           aria-expanded={open}
           aria-invalid={ariaInvalid}
           disabled={disabled || isLoading}
-          className="w-full justify-between font-normal"
+          className="h-9 w-full justify-between text-sm font-normal"
         >
           {isLoading ? (
             <span className="text-muted-foreground flex items-center gap-2">

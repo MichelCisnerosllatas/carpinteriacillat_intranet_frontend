@@ -6,9 +6,11 @@ import { Button } from '@/shared/ui/button'
 import { Label } from '@/shared/ui/label'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/shared/ui/dialog'
 import { FolderPicker } from '@/shared/ui/folder-picker'
+import { BILLING_SECTION, SERVER_FOLDERS_API } from '@/features/storage-folders/lib/server-storage'
 import { toastSuccess, toastError } from '@/shared/lib/toast'
 import { useStorageFolderActionStore } from '../../stores/useStorageFolderActionStore'
 import { useStorageFileActionStore } from '@/features/storage-files/stores/useStorageFileActionStore'
+import { FolderPathsWarning } from '../modals/folder-paths-warning'
 import type { StorageFolder } from '../../data/schema'
 import type { StorageFile } from '@/features/storage-files/data/schema'
 
@@ -53,7 +55,7 @@ export function StorageBulkMoveModal({ open, folders, files, onClose, onDone }: 
       const result = await moveBulk(
         files.map((f) => ({ pathEncoded: f.path_encoded, newFolder: destFolder.trim() })),
       )
-      done += result.done; errors += result.errors
+      done += result.done; errors += result.errors; lastError = result.lastError ?? lastError
     }
 
     setIsActing(false)
@@ -61,7 +63,7 @@ export function StorageBulkMoveModal({ open, folders, files, onClose, onDone }: 
     if (done > 0 && errors === 0) {
       toastSuccess('Elementos movidos', `${done} elemento${done !== 1 ? 's' : ''} movido${done !== 1 ? 's' : ''}.`)
     } else if (done > 0) {
-      toastError('Movimiento parcial', `${done} exitoso${done !== 1 ? 's' : ''}, ${errors} con error.`)
+      toastError('Movimiento parcial', `${done} exitoso${done !== 1 ? 's' : ''}, ${errors} con error. ${lastError ?? ''}`)
     } else {
       toastError('Error al mover', lastError ?? 'No se pudo mover los elementos seleccionados.')
     }
@@ -86,9 +88,12 @@ export function StorageBulkMoveModal({ open, folders, files, onClose, onDone }: 
         </DialogHeader>
 
         <div className="flex flex-col gap-4">
+          <FolderPathsWarning />
           <div className="flex flex-col gap-1.5">
             <Label className="text-xs">Carpeta destino</Label>
             <FolderPicker
+              apiPath={SERVER_FOLDERS_API}
+              hiddenPaths={[BILLING_SECTION]}
               value={destFolder || undefined}
               onChange={setDestFolder}
               onClear={() => setDestFolder('')}

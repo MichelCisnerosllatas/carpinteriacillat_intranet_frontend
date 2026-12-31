@@ -67,17 +67,6 @@ export function SalesDashboard() {
       toolbar={{ seller: { canFilter: canViewAll, ownLabel: 'Mis ventas' } }}
       expectsNoBlocks={!anyVisible}
     >
-      <SalesFlowCard
-        annual={annualSales}
-        daily={dailySales}
-        growth={salesGrowth}
-        onRetry={reload}
-        currency={currency}
-        selectedMonth={selection.month}
-        onToggleMonth={selection.toggleMonth}
-        onClearMonth={selection.clearMonth}
-      />
-
       <KpiGrid>
         {salesKpis.visible && (
           <SoldKpi
@@ -94,6 +83,17 @@ export function SalesDashboard() {
         )}
         {goal.visible && <GoalSummaryKpi view={goal.view} onRetry={reload} currency={currency} period={period} />}
       </KpiGrid>
+
+      <SalesFlowCard
+        annual={annualSales}
+        daily={dailySales}
+        growth={salesGrowth}
+        onRetry={reload}
+        currency={currency}
+        selectedMonth={selection.month}
+        onToggleMonth={selection.toggleMonth}
+        onClearMonth={selection.clearMonth}
+      />
 
       {highlights.visible && (
         <SalesHighlightsCard view={highlights.view} onRetry={reload} currency={currency} year={year} />

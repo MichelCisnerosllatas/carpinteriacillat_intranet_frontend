@@ -7,10 +7,11 @@ import { Card, CardContent } from '@/shared/ui/card'
 import { IconButton } from '@/shared/ui/icon-button'
 import { AlertError } from '@/widgets/alerts_components'
 import { SalePaymentsSection } from '@/features/sale-payments'
+import { cn } from '@/shared/lib/utils'
 import { useSalePos, useSalePosShortcuts, useSaleTabs, useSaleTabsShortcuts } from '../../hooks'
 import { useSalePosStore } from '../../stores/useSalePosStore'
+import { useInstallmentsModalStore } from '../../stores/useInstallmentsModalStore'
 import { useSaleTabsStore } from '../../stores/useSaleTabsStore'
-import { cn } from '@/shared/lib/utils'
 import { SalePosTitleBar } from './tabs/sale-pos-title-bar'
 import { CartTable } from './cart-table'
 import { ClientField } from './client-field'
@@ -19,7 +20,8 @@ import { ProductSearchField } from './product-search-field'
 import { ProformaChip } from './proforma-chip'
 import { ProformaImportModal } from './proforma-import-modal'
 import { SaleHeaderCard } from './sale-header-card'
-import { SaleNoteField } from './sale-note-field'
+import { SaleObservationField } from './sale-observation-field'
+import { SellerCard } from './seller-card'
 import { ShortcutsHint } from './shortcuts-hint'
 import { SummaryPanel } from './summary-panel'
 import { useCan } from '@/features/auth/hooks/usePermission'
@@ -35,8 +37,8 @@ interface SalePosPageProps {
 
 /**
  * Pantalla "Realizar venta" tipo caja.
- * Izquierda: cabecera del comprobante (tipo, serie-N°, fecha, moneda, cliente) y el carrito.
- * Derecha: resumen sticky (solo escritorio) con ficha rápida, totales, pago y "Emitir venta".
+ * De arriba abajo: cabecera del comprobante (tipo, serie-N°, fecha, moneda, cliente) con el vendedor
+ * a su derecha, carrito a todo el ancho y resumen (pago, montos, total y "Emitir venta").
  * Al emitir: modal de confirmación → toast (con "Ver") + pantalla limpia + tira "Última venta".
  */
 export function SalePosPage({ mode, id, proformaId, startNew = false }: SalePosPageProps) {
@@ -54,6 +56,10 @@ export function SalePosPage({ mode, id, proformaId, startNew = false }: SalePosP
       else if (field === 'payment')
         document
           .getElementById('pos-payment')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      else if (field === 'installments')
+        document
+          .getElementById('pos-installments')
           ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       else window.scrollTo({ top: 0, behavior: 'smooth' })
     },
@@ -111,16 +117,18 @@ export function SalePosPage({ mode, id, proformaId, startNew = false }: SalePosP
     window.setTimeout(focusClient, 50)
   }, [activeTabId])
 
-  const anyModalOpen = clientModalOpen || productModalOpen || proformaModalOpen
+  const installmentsModalOpen = useInstallmentsModalStore((s) => s.isOpen)
+  const anyModalOpen =
+    clientModalOpen || productModalOpen || proformaModalOpen || installmentsModalOpen
 
   useSaleTabsShortcuts({
-    enabled: showTabs && !anyModalOpen,
+    enabled: showTabs && !anyModalOpen && !sale.isSubmitting,
     onNewTab: tabs.openNewTab,
     onSelectTab: tabs.selectTabByIndex,
   })
 
   useSalePosShortcuts({
-    enabled: !anyModalOpen,
+    enabled: !anyModalOpen && !sale.isSubmitting,
     onProduct: focusProductSearch,
     onClient: focusClient,
     onProforma: sale.isEdit || !canViewProformas ? undefined : () => setProformaModalOpen(true),
@@ -163,7 +171,8 @@ export function SalePosPage({ mode, id, proformaId, startNew = false }: SalePosP
   )
 
   return (
-    <div className="flex flex-col gap-3">
+    // inert: mientras se guarda no se puede tocar nada (ej. cambiar a la pestaña de otro cliente).
+    <div className="flex flex-col gap-3" inert={sale.isSubmitting}>
       {/* Título + pestañas + botón "+" (solo al crear; al editar el título lo pone la página). */}
       {showTabs && (
         <SalePosTitleBar
@@ -173,36 +182,49 @@ export function SalePosPage({ mode, id, proformaId, startNew = false }: SalePosP
       )}
 
       {/* pb-24 en móvil: deja espacio para la barra inferior fija con el total. */}
-      <div className="grid grid-cols-1 gap-4 pb-24 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:pb-0 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="pb-24 lg:pb-0">
         <div className="flex min-w-0 flex-col gap-4">
-          <SaleHeaderCard
-            documentTypes={sale.formData.documentTypes}
-            currencies={sale.formData.currencies}
-            onSelectDocumentType={sale.selectDocumentType}
-            documentNumber={sale.documentNumber}
-            errorFor={sale.errorFor}
-            clientSlot={
-              <ClientField
-                inputRef={clientInputRef}
-                isInvoice={sale.isInvoice}
-                checkOtherTabs={showTabs}
-                modalOpen={clientModalOpen}
-                onModalOpenChange={setClientModalOpen}
-                onPicked={focusProductSearch}
-                error={sale.errorFor('client_id')}
-                trailing={proformaButton}
-              />
-            }
-            proformaSlot={
-              proforma && (
-                <ProformaChip
-                  code={proforma.code}
-                  // Al editar no se puede desvincular (el backend no acepta proforma_id en el PUT).
-                  onRemove={sale.isEdit ? undefined : clearProforma}
+          {/* Cabecera + vendedor. Sin permiso para elegir vendedor, la cabecera usa todo el ancho. */}
+          <div
+            className={cn(
+              'grid grid-cols-1 gap-4',
+              sale.canChooseSeller && 'lg:grid-cols-[minmax(0,1fr)_240px]'
+            )}
+          >
+            <SaleHeaderCard
+              status={sale.formDataStatus}
+              statusMessage={sale.formData.message}
+              onRetry={() => void sale.formData.load(true)}
+              documentTypes={sale.formData.documentTypes}
+              currencies={sale.formData.currencies}
+              onSelectDocumentType={sale.selectDocumentType}
+              documentNumber={sale.documentNumber}
+              errorFor={sale.errorFor}
+              clientSlot={
+                <ClientField
+                  inputRef={clientInputRef}
+                  isInvoice={sale.isInvoice}
+                  checkOtherTabs={showTabs}
+                  modalOpen={clientModalOpen}
+                  onModalOpenChange={setClientModalOpen}
+                  onPicked={focusProductSearch}
+                  error={sale.errorFor('client_id')}
+                  trailing={proformaButton}
                 />
-              )
-            }
-          />
+              }
+              proformaSlot={
+                proforma && (
+                  <ProformaChip
+                    code={proforma.code}
+                    // Al editar no se puede desvincular (el backend no acepta proforma_id en el PUT).
+                    onRemove={sale.isEdit ? undefined : clearProforma}
+                  />
+                )
+              }
+            />
+
+            {sale.canChooseSeller && <SellerCard sellerId={sale.sellerId} />}
+          </div>
 
           <Card className="py-4">
             <CardContent className="flex flex-col gap-4 px-4 sm:px-6">
@@ -221,8 +243,8 @@ export function SalePosPage({ mode, id, proformaId, startNew = false }: SalePosP
                 focusProductSearch={focusProductSearch}
               />
 
-              {/* key: tras emitir, la nota vuelve a quedar plegada. */}
-              <SaleNoteField key={sale.lastSale?.id ?? 0} error={sale.errorFor('observation')} />
+              {/* key: tras emitir, las observaciones vuelven a quedar plegadas. */}
+              <SaleObservationField key={sale.lastSale?.id ?? 0} error={sale.errorFor('observation')} />
 
               {/* Los atajos solo tienen sentido con teclado físico. */}
               <div className="hidden lg:block">
@@ -235,35 +257,28 @@ export function SalePosPage({ mode, id, proformaId, startNew = false }: SalePosP
             <AlertError title="No se pudo guardar la venta" message={sale.serverError} />
           )}
 
-          {/* Edición: los pagos de una venta ya existente se gestionan con su sección propia. Va a
-            la izquierda para no alargar el resumen sticky. */}
-          {sale.isEdit && sale.editSale && (
-            <SalePaymentsSection
-              saleId={sale.editSale.id}
-              readOnly={false}
-              amountPaid={sale.editSale.amountPaid}
-              balance={sale.editSale.balance}
-              currency={sale.editSale.currency}
-            />
-          )}
-        </div>
+          {/* Edición: los pagos de una venta ya existente se gestionan con su sección propia. Va
+            antes del resumen, que cierra la pantalla. */}
+          {sale.savedSale && <SalePaymentsSection sale={sale.savedSale} />}
 
-        {/* Sticky solo en escritorio; top-20 = debajo del header fijo (h-16) + margen.
-          Con pestañas, top-32 = header + barra de pestañas (también sticky) + margen. */}
-        <div className={cn('lg:sticky', showTabs ? 'lg:top-32' : 'lg:top-20')}>
           <SummaryPanel
             isEdit={sale.isEdit}
-            canChooseSeller={sale.canChooseSeller}
-            sellerId={sale.sellerId}
             canCollect={sale.canCollect}
             pendingErrors={sale.pendingErrors}
-            documentTypeName={sale.documentType?.name ?? null}
-            documentNumber={sale.documentNumber}
             totals={sale.totals}
             taxConfig={sale.taxConfig}
             paidNow={sale.paidNow}
             balance={sale.balance}
+            creditBalance={sale.creditBalance}
+            isInvoice={sale.isInvoice}
+            isCredit={sale.isCredit}
+            isFullyPaid={sale.isFullyPaid}
+            paymentMode={sale.paymentMode}
+            onPaymentTermsChange={sale.cambiarFormaDePago}
+            onEditInstallments={sale.abrirCuotas}
+            onSaveInstallments={sale.guardarCuotas}
             errorFor={sale.errorFor}
+            status={sale.formDataStatus}
             isSubmitting={sale.isSubmitting}
             onEmit={() => void sale.submit(true)}
             onSaveDraft={sale.isEdit ? () => void sale.submit(false) : undefined}
@@ -274,6 +289,7 @@ export function SalePosPage({ mode, id, proformaId, startNew = false }: SalePosP
         <MobileTotalBar
           total={sale.totals.total}
           currency={currency}
+          disabled={sale.formDataStatus !== 'ready'}
           isSubmitting={sale.isSubmitting}
           onEmit={() => void sale.submit(true)}
         />

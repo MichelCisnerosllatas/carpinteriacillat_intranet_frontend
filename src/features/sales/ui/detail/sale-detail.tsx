@@ -7,11 +7,14 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
 import { cn } from '@/shared/lib/utils'
+import { AlertWarning } from '@/widgets/alerts_components'
+import { ErrorState } from '@/widgets/error/error-state'
 import { SalePaymentsSection } from '@/features/sale-payments'
 import { useSaleDetailPage } from '../../hooks'
 import { formatSaleCurrency } from '../../data/data'
 import { BillingStatusCard } from '../billing/billing-status-card'
-import { SaleNotesSection } from '../notes/sale-notes-section'
+import { SaleNotesSection } from '../notes/detail/sale-notes-section'
+import { SaleAmounts } from '../sale-amounts'
 import { SaleDetailHero } from './sale-detail-hero'
 import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 
@@ -22,7 +25,19 @@ import { DateTimeDetail } from '@/shared/ui/date-time-detail'
  * y, para pagos, en el CRUD de `sale-payments`).
  */
 export function SaleDetail({ id }: { id: string }) {
-  const { item, isFetching, handleRefresh } = useSaleDetailPage(id)
+  const { item, isFetching, error, handleRefresh } = useSaleDetailPage(id)
+
+  if (!item && error) {
+    return (
+      <ErrorState
+        title="No se pudo cargar la venta"
+        message={error}
+        primaryLabel="Reintentar"
+        isPrimaryLoading={isFetching}
+        onPrimaryAction={() => void handleRefresh()}
+      />
+    )
+  }
 
   if (!item) {
     return (
@@ -36,6 +51,13 @@ export function SaleDetail({ id }: { id: string }) {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-3">
       <SaleDetailHero item={item} isRefreshing={isFetching} onRefresh={() => void handleRefresh()} />
+
+      {error && (
+        <AlertWarning
+          title="No se pudieron actualizar los datos"
+          message="Lo que ves puede estar desactualizado. Pulsa el botón de actualizar, arriba a la derecha."
+        />
+      )}
 
       {/* Respuesta de SUNAT: verde aceptado, rojo rechazado, ámbar por revisar */}
       <BillingStatusCard sale={item} onDone={() => void handleRefresh()} />
@@ -61,7 +83,7 @@ export function SaleDetail({ id }: { id: string }) {
             </span>
             <DateTimeDetail value={item.issueDate} align="start" className="text-sm" />
             {item.paymentMethod && (
-              <span className="text-muted-foreground text-xs">Forma de pago: {item.paymentMethod}</span>
+              <span className="text-muted-foreground text-xs">Método de pago: {item.paymentMethod}</span>
             )}
             <span className="text-muted-foreground text-xs">Moneda: {item.currency}</span>
             <span className="text-muted-foreground text-xs">
@@ -102,10 +124,15 @@ export function SaleDetail({ id }: { id: string }) {
       {item.observation && (
         <Card className="gap-2 py-3">
           <CardHeader className="px-4 pb-0">
-            <CardTitle className="text-sm">Observación</CardTitle>
+            <CardTitle className="text-sm">Observaciones</CardTitle>
           </CardHeader>
           <CardContent className="px-4">
-            <p className="text-muted-foreground text-sm">{item.observation}</p>
+            <p className="text-sm whitespace-pre-line">{item.observation}</p>
+            <p className="text-muted-foreground mt-1 text-xs">
+              {item.showObservation
+                ? 'Se muestra al cliente en el comprobante (PDF A4).'
+                : 'Interna: no sale en el comprobante.'}
+            </p>
           </CardContent>
         </Card>
       )}
@@ -175,43 +202,22 @@ export function SaleDetail({ id }: { id: string }) {
             </div>
           )}
 
-          <div className="mt-3 ml-auto flex w-full max-w-xs flex-col gap-1 rounded-lg border p-3 text-sm">
-            {item.discountTotal > 0 && (
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Descuentos</span>
-                <span className="font-medium">
-                  − {formatSaleCurrency(item.discountTotal, item.currency)}
-                </span>
-              </div>
-            )}
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">
-                {item.discountTotal > 0 ? 'Subtotal (con descuento)' : 'Subtotal'}
-              </span>
-              <span className="font-medium">{formatSaleCurrency(item.subtotal, item.currency)}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">IGV</span>
-              <span className="font-medium">{formatSaleCurrency(item.tax, item.currency)}</span>
-            </div>
-            <div className="mt-1 flex justify-between border-t pt-1 text-lg">
-              <span className="font-semibold">Total</span>
-              <span className="font-bold">{formatSaleCurrency(item.total, item.currency)}</span>
-            </div>
+          <div className="mt-3 ml-auto w-full max-w-xs rounded-lg border p-3">
+            <SaleAmounts
+              affectation={item.igvAffectation}
+              igvRate={item.isTaxed ? (item.igvRateApplied ?? 0) : null}
+              subtotal={item.subtotal}
+              discount={item.discountTotal}
+              tax={item.tax}
+              total={item.total}
+              currency={item.currency}
+            />
           </div>
         </CardContent>
       </Card>
 
-      {/* Cobros — CRUD interactivo de pagos/adelantos (ver features/sale-payments). Solo se
-       * bloquea si la venta está ANULADA — a diferencia de las líneas de detalle, sigue editable
-       * en EMITIDA (ver «Conceptos clave» en sale-payments.md). */}
-      <SalePaymentsSection
-        saleId={item.id}
-        readOnly={item.status === 'ANULADA'}
-        amountPaid={item.amountPaid}
-        balance={item.balance}
-        currency={item.currency}
-      />
+      {/* Cuotas (si es al crédito) y pagos: es el único lugar para cobrar. */}
+      <SalePaymentsSection sale={item} showInstallments />
     </div>
   )
 }

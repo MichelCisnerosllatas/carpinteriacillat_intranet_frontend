@@ -16,7 +16,10 @@ export const SALES_ENDPOINTS = {
     billingSend: (id: number) => `${BASE}/${id}/billing/send`,
     billingCorrect: (id: number) => `${BASE}/${id}/billing/correct`,
     billingVoid: (id: number) => `${BASE}/${id}/billing/void`,
+    billingVoidBatch: `${BASE}/billing/void-batch`,
     billingCheck: (id: number) => `${BASE}/${id}/billing/check`,
+    billingRecoverFiles: (id: number) => `${BASE}/${id}/billing/recover-files`,
+    billingVoidPdf: (id: number) => `${BASE}/${id}/billing/void-pdf`,
     billingFile: (id: number, type: string) => `${BASE}/${id}/billing/files/${type}`,
   },
 }

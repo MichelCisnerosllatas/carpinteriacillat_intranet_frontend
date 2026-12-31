@@ -8,15 +8,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/shared/ui/breadcrumb'
+import { NOTES_URL } from '../../data/note'
 
-interface NotesBreadcrumbProps {
-  title: string
-  /** Listado al que se vuelve. */
-  listLabel: string
-  listUrl: string
-}
-
-export function NotesBreadcrumb({ title, listLabel, listUrl }: NotesBreadcrumbProps) {
+export function NotesBreadcrumb({ title }: { title: string }) {
   return (
     <div className="flex flex-col gap-4">
       <Breadcrumb>
@@ -25,7 +19,7 @@ export function NotesBreadcrumb({ title, listLabel, listUrl }: NotesBreadcrumbPr
           <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link href={listUrl}>{listLabel}</Link>
+              <Link href={NOTES_URL}>Notas de crédito y débito</Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
@@ -35,8 +29,8 @@ export function NotesBreadcrumb({ title, listLabel, listUrl }: NotesBreadcrumbPr
         </BreadcrumbList>
       </Breadcrumb>
       <div className="flex items-center gap-3">
-        <BackButton fallbackHref={listUrl} label="Volver" />
-        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+        <BackButton fallbackHref={NOTES_URL} label="Volver" />
+        <h2 className="text-base font-semibold tracking-tight">{title}</h2>
       </div>
     </div>
   )

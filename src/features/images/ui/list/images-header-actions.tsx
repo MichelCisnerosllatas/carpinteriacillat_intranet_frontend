@@ -23,7 +23,7 @@ export function ImagesHeaderActions() {
       </Button>
       {/* Solo si tiene permiso de subir imágenes (ver ROLES_Y_PERMISOS.md) */}
       <Can permission="images.create">
-        <Button asChild className="space-x-1">
+        <Button asChild>
           <Link href="/images/upload"><Upload size={18} /><span>Subir</span></Link>
         </Button>
       </Can>

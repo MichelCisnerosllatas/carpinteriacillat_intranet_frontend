@@ -35,6 +35,8 @@ interface WebWorkSelectProps {
   onValueChange: (value: number | null) => void
   placeholder?:  string
   disabled?:     boolean
+  /** Clases del botón (ej. `h-8` en una barra de filtros). */
+  className?: string
   /** Texto de respaldo para el valor elegido mientras carga la lista (p. ej. el título que ya trae el testimonio). */
   selectedLabel?: string | null
 }
@@ -45,6 +47,7 @@ export function WebWorkSelect({
   placeholder   = 'Seleccionar trabajo',
   disabled      = false,
   selectedLabel = null,
+  className,
 }: WebWorkSelectProps) {
   const [open,    setOpen]    = useState(false)
   const [search,  setSearch]  = useState('')
@@ -108,7 +111,7 @@ export function WebWorkSelect({
           role="combobox"
           aria-expanded={open}
           disabled={disabled}
-          className="h-10 w-full justify-between font-normal"
+          className={cn('h-10 w-full justify-between font-normal', className)}
         >
           <span className="flex min-w-0 flex-1 items-center gap-2">
             {selectedText ? (

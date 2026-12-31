@@ -13,7 +13,8 @@ type Props = {
   section: string
   /** Acordeón del dashboard (ej. Comercial). Enlaza a su ruta, que abre la primera página permitida. */
   group?: { title: string; href: string }
-  currentPage: string
+  /** undefined = no se muestra la página actual (su nombre ya está en el título). */
+  currentPage?: string
 }
 
 // Inicio › Dashboard › Comercial › Resumen de ventas (o Inicio › Administración › Accesos del personal).
@@ -21,7 +22,7 @@ type Props = {
 export function DashboardBreadcrumb({ section, group, currentPage }: Props) {
   return (
     <Breadcrumb>
-      <BreadcrumbList>
+      <BreadcrumbList className='text-[13px]'>
         <BreadcrumbItem>
           <BreadcrumbLink asChild>
             <Link href='/'>Inicio</Link>
@@ -39,10 +40,14 @@ export function DashboardBreadcrumb({ section, group, currentPage }: Props) {
             </BreadcrumbItem>
           </>
         )}
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
-          <BreadcrumbPage>{currentPage}</BreadcrumbPage>
-        </BreadcrumbItem>
+        {currentPage && (
+          <>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>{currentPage}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </>
+        )}
       </BreadcrumbList>
     </Breadcrumb>
   )

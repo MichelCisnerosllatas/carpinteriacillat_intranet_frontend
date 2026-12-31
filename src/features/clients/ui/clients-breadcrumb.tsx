@@ -22,7 +22,7 @@ export function ClientsBreadcrumb({ currentPage, showHeader = true }: ClientsBre
       {showHeader && (
         <div className="flex items-center gap-3">
           <BackButton fallbackHref="/clients" label="Volver a clientes" />
-          <h2 className="text-xl font-semibold tracking-tight">{currentPage}</h2>
+          <h2 className="text-base font-semibold tracking-tight">{currentPage}</h2>
         </div>
       )}
     </div>

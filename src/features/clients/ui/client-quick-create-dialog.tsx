@@ -16,11 +16,14 @@ import {
   DialogTitle,
 } from '@/shared/ui/dialog'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { applyApiErrors } from '@/shared/lib/api-errors'
 import { AlertError } from '@/widgets/alerts_components'
+import { TypeDocSelect, checkClientDocument, useTypeDocSelectStore } from '@/features/typedocs'
 import { useClientFormStore } from '../stores/useClientFormStore'
 import type { ClientApiItem } from '../model/client-api-item.dto'
 
 const schema = z.object({
+  id_typedoc: z.number().nullable(),
   business_name: z.string().min(1, 'La razón social es requerida.').max(255),
   document_number: z.string().max(20, 'Máximo 20 caracteres.').optional(),
   phone: z.string().optional(),
@@ -42,8 +45,8 @@ interface ClientQuickCreateDialogProps {
 /**
  * Versión compacta de <ClientForm /> pensada para crear un cliente sin salir del flujo de armado
  * de proforma — se abre como atajo desde <ClientPickerModal /> cuando la búsqueda no encuentra al
- * cliente. Solo pide lo esencial (razón social, documento, teléfono); el resto (tipo de documento,
- * dirección, contacto, correo) se completa después desde el listado de Clientes si hace falta.
+ * cliente. Solo pide lo esencial (razón social, tipo y número de documento, teléfono); el resto
+ * (dirección, contacto, correo) se completa después desde el listado de Clientes si hace falta.
  */
 export function ClientQuickCreateDialog({
   open,
@@ -53,15 +56,17 @@ export function ClientQuickCreateDialog({
   onCreated,
 }: ClientQuickCreateDialogProps) {
   const { isSubmitting, error, fieldErrors, create, reset } = useClientFormStore()
+  const typeDocs = useTypeDocSelectStore((s) => s.options)
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { business_name: '', document_number: '', phone: '' },
+    defaultValues: { id_typedoc: null, business_name: '', document_number: '', phone: '' },
   })
 
   useEffect(() => {
     if (open) {
       form.reset({
+        id_typedoc: null,
         business_name: initialName ?? '',
         document_number: initialDocument ?? '',
         phone: '',
@@ -72,7 +77,18 @@ export function ClientQuickCreateDialog({
   useEffect(() => () => reset(), [])
 
   const onSubmit = async (values: FormValues) => {
+    const documentError = checkClientDocument(
+      typeDocs.find((t) => t.id_typedoc === values.id_typedoc),
+      values.document_number
+    )
+    if (documentError) {
+      form.setError(documentError.field, { message: documentError.message })
+      return
+    }
+
     const created = await create({
+      // Sin elegir: el backend lo completa (8 dígitos = DNI, 11 = RUC).
+      id_typedoc: values.id_typedoc,
       business_name: values.business_name,
       document_number: values.document_number,
       phone: values.phone,
@@ -81,6 +97,8 @@ export function ClientQuickCreateDialog({
     if (created) {
       onOpenChange(false)
       onCreated(created)
+    } else {
+      applyApiErrors(form, useClientFormStore.getState().fieldErrors)
     }
   }
 
@@ -120,7 +138,25 @@ export function ClientQuickCreateDialog({
               )}
             />
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="id_typedoc"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tipo de documento</FormLabel>
+                    <FormControl>
+                      <TypeDocSelect
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        placeholder="Automático"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
               <FormField
                 control={form.control}
                 name="document_number"
@@ -149,6 +185,9 @@ export function ClientQuickCreateDialog({
                 )}
               />
             </div>
+            <p className="text-xs text-muted-foreground">
+              Automático: 8 dígitos es DNI y 11 dígitos es RUC. Para otros documentos, elige el tipo.
+            </p>
 
             {error && (
               <AlertError

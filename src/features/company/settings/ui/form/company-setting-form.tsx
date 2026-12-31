@@ -6,13 +6,15 @@ import {TooltipProvider} from '@/shared/ui/tooltip'
 import { AlertError } from '@/widgets/alerts_components'
 import { CompanyLogoCard } from './company-logo-card'
 import { CompanyTaxDataCard } from './company-tax-data-card'
+import { BillingSyncOption } from './billing-sync-option'
+import { CompanyBillingDataCard } from './company-billing-data-card'
 import { CompanyManagementLinksCard } from './company-management-links-card'
 import { CompanySettingActions } from './company-setting-actions'
 import { useCompanySettingForm } from '../../lib/use-company-setting-form'
 import { useCan } from '@/features/auth/hooks/usePermission'
 
 export function CompanySettingForm() {
-  const {form, logoFieldRef, message, isSubmitting, onSubmit} = useCompanySettingForm()
+  const {form, logoFieldRef, message, isSubmitting, savingStep, onSubmit} = useCompanySettingForm()
   // Sin permiso de editar, el formulario queda en solo lectura (ver ROLES_Y_PERMISOS.md)
   const canUpdate = useCan('company_settings.update')
 
@@ -37,18 +39,23 @@ export function CompanySettingForm() {
             />
           </div>
 
+          <CompanyBillingDataCard
+            control={form.control}
+            disabled={isSubmitting || !canUpdate}
+            canUpdate={canUpdate}
+          />
+
           <CompanyManagementLinksCard />
 
-          {message && (
-            <div className="animate-in fade-in slide-in-from-top-2 duration-300">
-              <AlertError
-                title="Error al actualizar"
-                message={message}
-              />
-            </div>
-          )}
+          {canUpdate && <BillingSyncOption control={form.control} disabled={isSubmitting} />}
 
-          {canUpdate && <CompanySettingActions isSubmitting={isSubmitting} />}
+          {canUpdate && (
+            <CompanySettingActions
+              isSubmitting={isSubmitting}
+              savingStep={savingStep}
+              alert={message && <AlertError title="Error al actualizar" message={message} />}
+            />
+          )}
         </form>
       </Form>
     </TooltipProvider>

@@ -30,7 +30,7 @@ export function TextField({
         <FormControl>
           <Input placeholder={placeholder} maxLength={maxLength} value={(field.value as string) ?? ''} onChange={field.onChange} onBlur={field.onBlur} />
         </FormControl>
-        {description && <FormDescription className="text-xs">{description}</FormDescription>}
+        {description && <FormDescription>{description}</FormDescription>}
         <FormMessage />
       </FormItem>
     )} />

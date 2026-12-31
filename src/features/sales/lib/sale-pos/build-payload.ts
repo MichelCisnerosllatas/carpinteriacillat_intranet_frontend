@@ -1,6 +1,7 @@
 // src/features/sales/lib/sale-pos/build-payload.ts
 import { round2, todayLocal } from './calculate'
 import { formatDatetime } from '@/shared/lib/utils'
+import { installmentsToDto, type Installment } from '../installments'
 import type { CartLine, PaymentMode, PosClient } from './types'
 import type {
   SaleFullDetailDto,
@@ -15,11 +16,14 @@ type PayloadInput = {
   issueDate: string
   currency: string
   observation: string
+  showObservation: boolean
   proformaId: number | null
   lines: CartLine[]
   paymentMode: PaymentMode
   paymentAmount: number
   paymentMethod: string | null
+  /** Cuotas (factura al crédito). Vacío = al contado. */
+  installments: Installment[]
   /** Vendedor a asignar — null = no se manda y el backend usa al usuario autenticado. */
   sellerId: number | null
   /** Total calculado en pantalla — en "Completo" se paga exactamente esto. */
@@ -59,11 +63,13 @@ export function buildCreatePayload(input: PayloadInput): SaleFullPostRequestDto 
     currency: input.currency,
     ...(input.sellerId ? { user_id: input.sellerId } : {}),
     observation: input.observation.trim() || undefined,
+    show_observation: input.showObservation && input.observation.trim() !== '',
     ...(input.proformaId ? { proforma_id: input.proformaId } : {}),
     status: 'EMITIDA',
     sale_created_at: formatDatetime(),
     details: buildDetails(input.lines, false),
     payments: buildPayments(input),
+    installments: installmentsToDto(input.installments),
   }
 }
 
@@ -75,9 +81,12 @@ export function buildUpdatePayload(input: PayloadInput, emit: boolean): SaleFull
     issue_date: input.issueDate,
     currency: input.currency,
     ...(input.sellerId ? { user_id: input.sellerId } : {}),
-    observation: input.observation.trim() || undefined,
+    // null (y no undefined): al editar, vaciar el campo debe borrar la que tenía.
+    observation: input.observation.trim() || null,
+    show_observation: input.showObservation && input.observation.trim() !== '',
     ...(emit ? { status: 'EMITIDA' as const } : {}),
     sale_updated_at: formatDatetime(),
     details: buildDetails(input.lines, true),
+    installments: installmentsToDto(input.installments),
   }
 }

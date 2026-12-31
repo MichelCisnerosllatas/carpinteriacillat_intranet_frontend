@@ -19,6 +19,7 @@ import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { TypeDocSelect } from '@/features/typedocs'
 import { useClientListStore } from '../../stores/useClientListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useClientDeleteStore } from '../../stores/useClientDeleteStore'
 import { useCan } from '@/features/auth/hooks/usePermission'
 import { clientsColumns } from './clients-columns'
@@ -57,7 +58,7 @@ export function ClientsTable() {
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useClientListStore) }, [])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
   // disparar la petición y encender la barra, para no parpadear en cada tecla.
@@ -206,7 +207,7 @@ export function ClientsTable() {
           <div className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">Tipo de documento</span>
             <div className="w-full sm:w-[180px]">
-              <TypeDocSelect value={idTypedoc} onValueChange={handleIdTypedocChange} placeholder="Todos" showAll disabled={isFetching} />
+              <TypeDocSelect value={idTypedoc} onValueChange={handleIdTypedocChange} placeholder="Todos" showAll disabled={isFetching} className="h-8" />
             </div>
           </div>
           <div className="flex flex-col gap-1">

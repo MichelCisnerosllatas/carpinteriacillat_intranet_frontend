@@ -15,12 +15,12 @@ export default function ProformaTypesPage() {
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Tipos de Proforma</h2>
-            <p className="text-muted-foreground">Catálogo de tipos de proforma</p>
+            <h2 className="text-lg font-semibold tracking-tight">Tipos de Proforma</h2>
+            <p className="text-[13px] text-muted-foreground">Catálogo de tipos de proforma</p>
           </div>
           {/* Solo si tiene permiso de crear (ver ROLES_Y_PERMISOS.md) */}
           <Can permission="proforma_types.create">
-            <Button asChild className="space-x-1">
+            <Button asChild>
               <Link href="/proforma-types/create"><Tags size={18} /><span>Nuevo Tipo</span></Link>
             </Button>
           </Can>

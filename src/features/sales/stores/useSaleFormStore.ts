@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import { salesService } from '../services/sales.service'
 import type { SaleFullPostRequestDto, SaleFullPutRequestDto } from '../model/salefull.dto'
 import type { Sale } from '../data/schema'
+import { refreshSaleLists } from './refresh-sale-lists'
+import { useSaleFormDataStore } from './useSaleFormDataStore'
 import { mapSaleFromApi } from './useSaleListStore'
 
 type State = {
@@ -31,6 +33,7 @@ export const useSaleFormStore = create<State & Action>((set) => ({
   error: null,
   fieldErrors: null,
 
+  // En las dos, "cargando" sigue hasta que los listados también estén al día.
   createFull: async (params) => {
     set({ isSubmitting: true, error: null, fieldErrors: null })
     try {
@@ -39,6 +42,10 @@ export const useSaleFormStore = create<State & Action>((set) => ({
         set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null })
         return null
       }
+      await Promise.all([
+        refreshSaleLists(res.data.billing?.status),
+        useSaleFormDataStore.getState().refresh(), // el próximo número
+      ])
       set({ isSubmitting: false })
       return mapSaleFromApi(res.data)
     } catch (error: any) {
@@ -55,6 +62,7 @@ export const useSaleFormStore = create<State & Action>((set) => ({
         set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null })
         return null
       }
+      await refreshSaleLists(res.data.billing?.status)
       set({ isSubmitting: false })
       return mapSaleFromApi(res.data)
     } catch (error: any) {

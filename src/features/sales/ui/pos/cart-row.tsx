@@ -12,9 +12,12 @@ import { calculateLine, formatMoney, type CartLine, type TaxConfig } from '../..
 import { FieldError } from './field-error'
 import { MobileLabel } from './mobile-label'
 
-/** Columnas del carrito en modo tabla (contenedor ≥ @xl). La cabecera usa las mismas. */
+/**
+ * Columnas del carrito en modo tabla (contenedor ≥ @xl). La cabecera usa las mismas.
+ * El producto ocupa todo lo que sobra; con espacio (≥ @4xl) los números también son más anchos.
+ */
 export const CART_GRID_COLS =
-  '@xl:grid-cols-[minmax(0,1fr)_116px_96px_88px_96px_32px] @xl:items-start'
+  '@xl:grid-cols-[minmax(0,1fr)_116px_96px_88px_96px_32px] @4xl:grid-cols-[minmax(0,1fr)_140px_120px_112px_120px_32px] @xl:items-start'
 
 interface CartRowProps {
   line: CartLine
@@ -141,7 +144,7 @@ export function CartRow({
         label="Quitar línea (Supr)"
         variant="ghost"
         tabIndex={-1}
-        className="text-muted-foreground hover:text-destructive size-8 @xl:order-last @xl:size-7"
+        className="text-destructive hover:bg-destructive/10 hover:text-destructive size-8 @xl:order-last @xl:size-7"
         onClick={onRemove}
         icon={<X />}
       />

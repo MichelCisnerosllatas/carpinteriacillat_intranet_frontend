@@ -9,6 +9,7 @@ import { Button } from '@/shared/ui/button'
 import { Label } from '@/shared/ui/label'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/shared/ui/dialog'
 import { FolderPicker } from '@/shared/ui/folder-picker'
+import { BILLING_SECTION, SERVER_FOLDERS_API } from '@/features/storage-folders/lib/server-storage'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { toastSuccess, toastError } from '@/shared/lib/toast'
 import { nextEntryId } from '../../stores/useStorageFileActionStore'
@@ -58,7 +59,7 @@ export function FileUploadModal({ open, currentPath, onClose, onUploaded }: File
 
     abortRef.current = new AbortController()
     const { signal } = abortRef.current
-    const { storageFilesService } = await import('../../services/storage-files.service')
+    const { serverFilesService } = await import('../../services/storage-files.service')
 
     setIsUploading(true)
     let done = 0; let errors = 0
@@ -70,7 +71,7 @@ export function FileUploadModal({ open, currentPath, onClose, onUploaded }: File
         const fd = new FormData()
         fd.append('file', entry.file)
         if (folder.trim()) fd.append('folder', folder.trim())
-        const res = await storageFilesService.upload(fd, signal)
+        const res = await serverFilesService.upload(fd, signal)
         if (res.success) {
           done++
           updateStatus(entry.id, 'done')
@@ -254,6 +255,8 @@ export function FileUploadModal({ open, currentPath, onClose, onUploaded }: File
                 <span className="ml-1 text-muted-foreground">(se aplica a todos)</span>
               </Label>
               <FolderPicker
+                apiPath={SERVER_FOLDERS_API}
+                hiddenPaths={[BILLING_SECTION]}
                 value={folder || undefined}
                 onChange={setFolder}
                 onClear={() => setFolder('')}

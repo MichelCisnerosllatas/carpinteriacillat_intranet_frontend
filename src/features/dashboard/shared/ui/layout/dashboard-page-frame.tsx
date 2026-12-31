@@ -8,8 +8,10 @@ import type { DashboardPageBaseDto } from '../../model/dashboard-page.dto'
 import type { DashboardComparisonDto } from '../../model/dashboard-common.dto'
 import type { PageStore } from '../../lib/use-dashboard-page'
 import { formatDate } from '../../lib/formatters'
+import { useDashboardFiltersStore } from '../../stores/useDashboardFiltersStore'
 import { DashboardCalendarToolbar } from '../filters/dashboard-calendar-toolbar'
 import { DashboardPeriodInfo } from '../filters/dashboard-period-info'
+import { SellerScopeLabel } from '../filters/seller-scope-label'
 import { DashboardNoWidgets } from '../states/dashboard-no-widgets'
 
 type Props<T extends DashboardPageBaseDto> = {
@@ -47,6 +49,7 @@ export function DashboardPageFrame<T extends DashboardPageBaseDto>({
   const isForbidden = store((state) => state.isForbidden)
   const message = store((state) => state.message)
   const reload = store((state) => state.reload)
+  const sellerId = useDashboardFiltersStore((state) => state.sellerId)
 
   const failed = isError && !data
   const noBlocks = data ? data.page.authorized_blocks.length === 0 : expectsNoBlocks
@@ -62,19 +65,30 @@ export function DashboardPageFrame<T extends DashboardPageBaseDto>({
         showCurrency={toolbar.showCurrency}
         showBranches={toolbar.showBranches}
         showCalendar={toolbar.showCalendar}
-        seller={toolbar.seller ? { ...toolbar.seller, appliedName: data?.period.seller_name } : undefined}
+        showSeller={toolbar.seller?.canFilter}
       />
-      {toolbar.showCalendar === false ? (
-        // Página de fotos ACTUALES: no hay periodo que mostrar, solo la fecha de hoy.
-        data && (
-          <p className='text-muted-foreground text-xs'>
-            Foto actual al <strong className='text-foreground'>{formatDate(data.period.today)}</strong>
-            {data.period.branch_names ? ` · Sucursales: ${data.period.branch_names}` : ''}
-          </p>
-        )
-      ) : (
-        <DashboardPeriodInfo period={data?.period} comparison={comparison} />
-      )}
+      {/* Línea de contexto: qué periodo y de quién son las cifras */}
+      <div className='text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-xs empty:hidden'>
+        {toolbar.showCalendar === false ? (
+          // Página de fotos ACTUALES: no hay periodo que mostrar, solo la fecha de hoy.
+          data && (
+            <span>
+              Foto actual al <strong className='text-foreground'>{formatDate(data.period.today)}</strong>
+              {data.period.branch_names ? ` · Sucursales: ${data.period.branch_names}` : ''}
+            </span>
+          )
+        ) : (
+          <DashboardPeriodInfo period={data?.period} comparison={comparison} />
+        )}
+        {toolbar.seller && (
+          <SellerScopeLabel
+            canViewAll={toolbar.seller.canFilter}
+            sellerId={sellerId}
+            sellerName={data?.period.seller_name}
+            ownLabel={toolbar.seller.ownLabel}
+          />
+        )}
+      </div>
 
       {isForbidden ? (
         <div className='flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-4 py-10 text-center'>

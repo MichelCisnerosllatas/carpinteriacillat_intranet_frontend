@@ -11,6 +11,8 @@ const BILLABLE_CODES = ['01', '03']
 export const isBillable = (sale: Sale): boolean =>
   BILLABLE_CODES.includes(sale.saleDocumentTypeCode ?? '')
 
+export const isReceipt = (sale: Sale): boolean => sale.saleDocumentTypeCode === '03'
+
 /** ¿Tiene sentido mostrar su estado SUNAT? Una venta Guardada que nunca se envió, no. */
 export const showsBilling = (sale: Sale): boolean =>
   sale.billing.status !== 'no_enviado' || (isBillable(sale) && sale.status === 'EMITIDA')
@@ -35,16 +37,31 @@ export const BILLING_BOX: Record<Tone, string> = {
 // ─── Grupos de estados (los usan el filtro y las páginas de Facturación) ───
 export const ACCEPTED_STATUSES = ['aceptado', 'aceptado_con_observaciones']
 export const VOIDED_STATUSES = ['anulado', 'anulacion_en_proceso']
+const REVIEW_STATUSES = ['sin_respuesta', 'error', 'desconocido']
+/** Lo que falta facturar: es lo que muestra "Ventas". Lo demás está en Facturación. */
+export const UNBILLED_STATUSES = ['no_enviado', 'rechazado', ...REVIEW_STATUSES]
 
-/** Opciones del filtro "SUNAT" del listado de ventas. */
-export const BILLING_FILTERS: { value: string; label: string; statuses: string[] }[] = [
-  { value: 'unsent', label: 'No enviado', statuses: ['no_enviado'] },
+type BillingFilter = { value: string; label: string; statuses: string[] }
+
+const UNSENT: BillingFilter = { value: 'unsent', label: 'No enviado', statuses: ['no_enviado'] }
+const REJECTED: BillingFilter = { value: 'rejected', label: 'Rechazado', statuses: ['rechazado'] }
+
+/** Opciones del filtro "SUNAT" de "Ventas" (juntas suman UNBILLED_STATUSES). */
+export const SALE_BILLING_FILTERS: BillingFilter[] = [
+  UNSENT,
+  REJECTED,
+  { value: 'review', label: 'Por revisar', statuses: REVIEW_STATUSES },
+]
+
+/** Opciones del filtro "SUNAT" del listado de notas: ahí se ven todas juntas. */
+export const NOTE_BILLING_FILTERS: BillingFilter[] = [
+  UNSENT,
   { value: 'accepted', label: 'Aceptado', statuses: ACCEPTED_STATUSES },
-  { value: 'rejected', label: 'Rechazado', statuses: ['rechazado'] },
+  REJECTED,
   {
     value: 'review',
     label: 'Por revisar',
-    statuses: ['sin_respuesta', 'error', 'desconocido', 'anulacion_en_proceso'],
+    statuses: [...REVIEW_STATUSES, 'anulacion_en_proceso'],
   },
   { value: 'voided', label: 'Anulado', statuses: ['anulado'] },
 ]
@@ -56,6 +73,20 @@ export const BILLING_FILTERS: { value: string; label: string; statuses: string[]
  */
 export const canCancelWithoutSunat = (sale: Sale): boolean =>
   ['no_enviado', 'rechazado', 'error', 'anulado'].includes(sale.billing.status)
+
+/** Cuánto queda para anular en SUNAT, o que ya venció. null = no corresponde avisar. */
+export const getVoidDeadlineText = ({ billing, isNote }: BillingDocument): string | null => {
+  if (billing.voidExpired) {
+    return isNote
+      ? 'Venció el plazo de 7 días para anular esta nota.'
+      : 'Venció el plazo de 7 días para anular. Para dejarla sin efecto, crea una nota de crédito.'
+  }
+  if (billing.voidDaysLeft === null) return null
+  if (billing.voidDaysLeft === 0) return 'Hoy es el último día para anular.'
+  return billing.voidDaysLeft === 1
+    ? 'Queda 1 día para anular.'
+    : `Quedan ${billing.voidDaysLeft} días para anular.`
+}
 
 const MAX_DAYS = 3
 const DAY_IN_MS = 24 * 60 * 60 * 1000

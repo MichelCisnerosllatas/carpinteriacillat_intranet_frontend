@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { NoteDetail } from '@/features/sales/ui/notes/note-detail'
+import { NoteDetail } from '@/features/sales/ui/notes/detail/note-detail'
 
 export const metadata: Metadata = { title: 'Detalle de la nota' }
 

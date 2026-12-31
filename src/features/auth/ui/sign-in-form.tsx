@@ -81,7 +81,7 @@ export function SignInForm({ className, redirectTo, ...props }: SignInFormProps)
                     type="email"
                     autoComplete="email"
                     placeholder="usuario@empresa.com"
-                    className="h-11 pl-10"
+                    className="h-10 pl-10"
                     disabled={loadingLogin}
                     {...field}
                   />
@@ -99,7 +99,7 @@ export function SignInForm({ className, redirectTo, ...props }: SignInFormProps)
             <FormItem>
               <div className="flex items-center justify-between gap-3">
                 <FormLabel>Contraseña</FormLabel>
-                <Link href="/forgot-password" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+                <Link href="/forgot-password" className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
                   ¿Olvidaste tu contraseña?
                 </Link>
               </div>
@@ -110,7 +110,7 @@ export function SignInForm({ className, redirectTo, ...props }: SignInFormProps)
                   <PasswordInput
                     autoComplete="current-password"
                     placeholder="••••••••"
-                    className="[&_input]:h-11 [&_input]:pl-10 [&_input]:pr-10"
+                    className="[&_input]:h-10 [&_input]:pl-10 [&_input]:pr-10"
                     disabled={loadingLogin}
                     {...field}
                   />
@@ -122,14 +122,14 @@ export function SignInForm({ className, redirectTo, ...props }: SignInFormProps)
           )}
         />
 
-        <Button type="submit" className="mt-2 h-11 w-full font-semibold" disabled={loadingLogin}>
+        <Button type="submit" className="mt-2 h-10 w-full font-semibold" disabled={loadingLogin}>
           {loadingLogin ? <Loader2 className="size-4 animate-spin" /> : <LogIn className="size-4" />}
-          {loadingLogin ? 'Ingresando...' : 'Ingresar al sistema'}
+          {loadingLogin ? 'Ingresando...' : 'Ingresar'}
         </Button>
 
         <div className="relative my-1 flex items-center">
           <div className="flex-1 border-t" />
-          <span className="mx-3 text-xs text-muted-foreground">o continúa con</span>
+          <span className="mx-3 text-xs text-muted-foreground">o</span>
           <div className="flex-1 border-t" />
         </div>
 

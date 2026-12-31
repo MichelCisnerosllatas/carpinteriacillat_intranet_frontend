@@ -14,7 +14,7 @@ import {
 import { Button } from '@/shared/ui/button'
 import { Label } from '@/shared/ui/label'
 import { Card, CardContent } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
+import { FormActionsBar } from '@/shared/ui/form-actions-bar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/shared/ui/dropdown-menu'
 import { toastSuccess, toastError, toastInfo } from '@/shared/lib/toast'
@@ -279,7 +279,7 @@ export function ImageUploadForm() {
         onSubmit={(e) => { e.preventDefault(); void handleUpload() }}
         className="flex flex-col gap-4 max-w-2xl"
       >
-        <Card>
+        <Card className="gap-4 py-4">
           <CardContent className="flex flex-col gap-3">
 
             {/* Indicador de carga al procesar archivos — con una carpeta de miles de fotos
@@ -628,27 +628,25 @@ export function ImageUploadForm() {
           </CardContent>
         </Card>
 
-        <Separator />
-
         {/* Acciones */}
-        <div className="flex items-center justify-between gap-2">
+        <FormActionsBar className="justify-between">
           <p className="text-xs text-muted-foreground">
             {!allDone && pendingCount > 0 && `${pendingCount} pendiente${pendingCount !== 1 ? 's' : ''}`}
             {errorCount > 0 && ` · ${errorCount} con error`}
           </p>
           <div className="flex gap-2">
             {isUploading ? (
-              <Button type="button" variant="destructive" size="sm" onClick={handleAbort}>
+              <Button type="button" variant="destructive" onClick={handleAbort}>
                 <StopCircle className="mr-2 size-4" />
                 Cancelar subida
               </Button>
             ) : (
               <>
-                <Button type="button" variant="outline" size="sm" onClick={() => router.push('/images')}>
+                <Button type="button" variant="outline" onClick={() => router.push('/images')}>
                   {allDone ? 'Ir a galería' : 'Cancelar'}
                 </Button>
                 {!allDone && (
-                  <Button type="submit" size="sm" disabled={pendingCount === 0 || !folder.trim()}>
+                  <Button type="submit" disabled={pendingCount === 0 || !folder.trim()}>
                     <Upload className="mr-2 size-4" />
                     {pendingCount > 1 ? `Subir ${pendingCount} imágenes` : 'Subir imagen'}
                   </Button>
@@ -656,7 +654,7 @@ export function ImageUploadForm() {
               </>
             )}
           </div>
-        </div>
+        </FormActionsBar>
       </form>
 
       {/* Lightbox — fuera del form para evitar conflictos de eventos */}

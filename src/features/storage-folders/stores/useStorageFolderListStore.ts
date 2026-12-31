@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { storageFoldersService } from '../services/storage-folders.service'
+import { serverFoldersService } from '../services/storage-folders.service'
 import type { StorageFolderListRequestDto, StorageFolderListMeta, StorageFolderBreadcrumbItem } from '../model/storagefolder.get.dto'
 import type { StorageFolder } from '../data/schema'
 import type { LinksPaginationType } from '@/shared/type/linksPagination.type'
@@ -25,6 +25,9 @@ type Action = {
   reset:      () => void
 }
 
+// Al navegar rápido, la respuesta de la carpeta anterior no debe pisar a la actual
+let lastRequest = 0
+
 const defaultFilters: StorageFolderListRequestDto = { page: 1, per_page: 20 }
 
 export const useStorageFolderListStore = create<State & Action>((set, get) => ({
@@ -37,10 +40,12 @@ export const useStorageFolderListStore = create<State & Action>((set, get) => ({
 
   load: async (params = {}) => {
     if (!get().forceReload && get().hasLoaded) return true
+    const request = ++lastRequest
     const nextFilters = { ...get().filters, ...params }
-    set({ filters: nextFilters, isFetching: true })
+    set({ filters: nextFilters, isFetching: true, isError: false, message: null })
     try {
-      const res = await storageFoldersService.getList(nextFilters)
+      const res = await serverFoldersService.getList(nextFilters)
+      if (request !== lastRequest) return false
       set({
         hasLoaded:  true,
         isFetching: false,
@@ -56,6 +61,7 @@ export const useStorageFolderListStore = create<State & Action>((set, get) => ({
       })
       return true
     } catch (error: any) {
+      if (request !== lastRequest) return false
       set({
         hasLoaded: true, isFetching: false, isError: true,
         message: error?.response?.data?.message ?? error?.message ?? 'Error al cargar carpetas.',

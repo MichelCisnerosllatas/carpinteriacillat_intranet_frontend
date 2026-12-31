@@ -5,12 +5,11 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { ImageIcon, Info, Loader2, MapPin, Plus, Type } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
+import { ImageIcon, Info, MapPin, Plus, Type } from 'lucide-react'
 import { Card, CardContent } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { VisibilityToggle } from '@/shared/ui/visibility-toggle'
 import { swalConfirm, swalError, swalSuccess } from '@/shared/lib/swal'
@@ -333,8 +332,8 @@ export function SectionImageForm({ mode, id }: { mode: 'create' | 'edit'; id?: s
 
         <div className={FLUID_GRID}>
           {/* ── Ubicación: sección, item, ajuste y visibilidad ── */}
-          <Card>
-            <CardContent className="pt-6 flex flex-col gap-4">
+          <Card className="gap-4 py-4">
+            <CardContent className="flex flex-col gap-4">
               <FormGroupTitle icon={MapPin} title="Ubicación" description="Dónde se muestra y si se ve en el sitio." />
 
               <FormField control={form.control} name="id_section" render={({ field }) => (
@@ -419,8 +418,8 @@ export function SectionImageForm({ mode, id }: { mode: 'create' | 'edit'; id?: s
               )} />
 
               <FormField control={form.control} name="sectionimage_state" render={({ field }) => (
-                <FormItem className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                  <FormLabel className="font-normal">Mostrar en el sitio web</FormLabel>
+                <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
+                  <FormLabel>Mostrar en el sitio web</FormLabel>
                   <FormControl>
                     <VisibilityToggle checked={field.value === 1} onCheckedChange={(v) => field.onChange(v ? 1 : 0)} />
                   </FormControl>
@@ -431,8 +430,8 @@ export function SectionImageForm({ mode, id }: { mode: 'create' | 'edit'; id?: s
           </Card>
 
           {/* ── Foto ── */}
-          <Card>
-            <CardContent className="pt-6 flex flex-col gap-4">
+          <Card className="gap-4 py-4">
+            <CardContent className="flex flex-col gap-4">
               <FormGroupTitle icon={ImageIcon} title="Foto" description="Qué imagen se muestra." />
 
               {/* Carrusel: origen de la imagen (Banco de imágenes | Foto de un trabajo) */}
@@ -489,8 +488,8 @@ export function SectionImageForm({ mode, id }: { mode: 'create' | 'edit'; id?: s
 
           {/* ── Textos (no se muestra en el hero de Servicios, el carrusel ni el encabezado: allí la web no los usa) ── */}
           {!isGrouped && !fieldsConfig?.hideTexts && (
-            <Card>
-              <CardContent className="pt-6 flex flex-col gap-4">
+            <Card className="gap-4 py-4">
+              <CardContent className="flex flex-col gap-4">
                 <FormGroupTitle icon={Type} title="Textos" description="Opcionales: acompañan a la foto en el sitio web." />
                 <SectionImageTextFields control={form.control} captionOnly={false} config={fieldsConfig} />
               </CardContent>
@@ -498,16 +497,12 @@ export function SectionImageForm({ mode, id }: { mode: 'create' | 'edit'; id?: s
           )}
         </div>
 
-        <Separator />
-        {error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => goBackOrFallback(router, '/section-images')} disabled={isSubmitting}>Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-28">
-            {isSubmitting
-              ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{isEdit ? 'Guardando...' : 'Creando...'}</>
-              : isEdit ? 'Guardar' : 'Crear'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => goBackOrFallback(router, '/section-images')}
+          alert={error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
 
       <ImageQuickUploadDialog

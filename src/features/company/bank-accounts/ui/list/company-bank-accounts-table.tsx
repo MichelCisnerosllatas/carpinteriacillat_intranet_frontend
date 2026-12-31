@@ -20,6 +20,7 @@ import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { COMPANY_BANK_ACCOUNT_CURRENCIES } from '../../data/data'
 import { useCompanyBankAccountListStore } from '../../stores/useCompanyBankAccountListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useCompanyBankAccountDeleteStore } from '../../stores/useCompanyBankAccountDeleteStore'
 import { useCan } from '@/features/auth/hooks/usePermission'
 import { companyBankAccountsColumns } from './company-bank-accounts-columns'
@@ -60,7 +61,7 @@ export function CompanyBankAccountsTable() {
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useCompanyBankAccountListStore) }, [])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
   // disparar la petición y encender la barra, para no parpadear en cada tecla.

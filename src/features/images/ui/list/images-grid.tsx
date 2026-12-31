@@ -23,6 +23,7 @@ import { cn } from '@/shared/lib/utils'
 import { downloadUrlAsFile } from '@/shared/lib/download-url'
 import { runBulkDownload } from '@/shared/lib/bulk-download'
 import { useImageListStore } from '../../stores/useImageListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useImageDeleteStore } from '../../stores/useImageDeleteStore'
 import { useImagesViewStore } from '../../stores/useImagesViewStore'
 import { getImageFolder } from '../../lib/image-url'
@@ -55,7 +56,7 @@ export function ImagesGrid() {
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useImageListStore) }, [])
 
   useEffect(() => {
     if (appliedSearch.current === search) return

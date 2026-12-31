@@ -18,6 +18,7 @@ import { VISIBILITY_STATES } from '@/shared/config/entity-states'
 import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { useSectionButtonListStore } from '../../stores/useSectionButtonListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useSectionButtonDeleteStore } from '../../stores/useSectionButtonDeleteStore'
 import { getSectionButtonsColumns, getSectionButtonsScopedColumns } from './section-buttons-columns'
 import { ErrorState } from '@/widgets/error/error-state'
@@ -82,7 +83,7 @@ export function SectionButtonsTable({ idSection, canDelete = true, canReorder = 
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load({ id_section: idSection }) }, [idSection])
+  useEffect(() => { void loadOnEnter(useSectionButtonListStore, { id_section: idSection }) }, [idSection])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
   // disparar la petición y encender la barra, para no parpadear en cada tecla.

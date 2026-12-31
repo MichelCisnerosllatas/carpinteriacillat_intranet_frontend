@@ -5,13 +5,10 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useRouter } from 'next/navigation'
-import { Loader2 } from 'lucide-react'
 
-import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
 import {
   Form,
   FormControl,
@@ -20,6 +17,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import {
   Select,
   SelectContent,
@@ -157,8 +155,8 @@ export function RoleForm({ mode, id }: RoleFormProps) {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
 
-        <Card>
-          <CardContent className="pt-6">
+        <Card className="gap-4 py-4">
+          <CardContent>
             <SectionTitle>Datos del Rol</SectionTitle>
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
 
@@ -188,7 +186,7 @@ export function RoleForm({ mode, id }: RoleFormProps) {
                       onValueChange={(v) => field.onChange(Number(v))}
                     >
                       <FormControl>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {ENTITY_STATES.map((s) => (
@@ -224,32 +222,18 @@ export function RoleForm({ mode, id }: RoleFormProps) {
           </CardContent>
         </Card>
 
-        <Separator />
-
-        {error && (
-          <AlertError
-            title={isEdit ? 'Error al actualizar' : 'Error al crear'}
-            message={error}
-            apiError={fieldErrors ? { errors: fieldErrors } : undefined}
-          />
-        )}
-
-        <div className="flex items-center justify-end gap-3 pb-6">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.push('/roles')}
-            disabled={isSubmitting}
-          >
-            Cancelar
-          </Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-32">
-            {isSubmitting
-              ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{isEdit ? 'Guardando...' : 'Creando...'}</>
-              : isEdit ? 'Guardar Cambios' : 'Crear Rol'
-            }
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => router.push('/roles')}
+          alert={error && (
+            <AlertError
+              title={isEdit ? 'Error al actualizar' : 'Error al crear'}
+              message={error}
+              apiError={fieldErrors ? { errors: fieldErrors } : undefined}
+            />
+          )}
+        />
 
       </form>
     </Form>

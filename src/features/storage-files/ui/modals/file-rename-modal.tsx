@@ -41,7 +41,7 @@ export function FileRenameModal({ open, file, onClose }: FileRenameModalProps) {
       toastSuccess('Archivo renombrado', `"${file.name}" → "${trimmed}.${ext}"`)
       onClose()
     } else {
-      toastError('Error', error ?? 'No se pudo renombrar.')
+      toastError('Error', useStorageFileActionStore.getState().error ?? 'No se pudo renombrar.')
     }
   }
 

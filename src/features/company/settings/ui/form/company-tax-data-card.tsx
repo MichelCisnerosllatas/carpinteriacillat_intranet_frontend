@@ -45,14 +45,14 @@ export function CompanyTaxDataCard({
   return (
     <Card
       className="
-        overflow-hidden
+        gap-4 py-4 overflow-hidden
         transition-shadow duration-300
         hover:shadow-md
         lg:col-span-8
         xl:col-span-9
       "
     >
-      <CardHeader className="border-b ">
+      <CardHeader className="border-b [.border-b]:pb-4">
         <CompanySectionTitle
           title="Datos fiscales"
           help="Información legal, tributaria y comercial de la empresa."

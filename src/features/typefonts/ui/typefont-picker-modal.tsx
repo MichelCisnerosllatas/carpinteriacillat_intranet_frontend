@@ -77,7 +77,7 @@ export function TypeFontPickerModal({ value, onChange, disabled, triggerPlacehol
           variant="outline"
           disabled={disabled}
           onClick={() => setOpen(true)}
-          className="w-full justify-between font-normal"
+          className="h-9 w-full justify-between text-sm font-normal"
         >
           <span className={cn('flex items-center gap-2 truncate', !value && 'text-muted-foreground')} style={fontFamilyStyle(value)}>
             <TypeIcon className="size-4 shrink-0 text-muted-foreground" />

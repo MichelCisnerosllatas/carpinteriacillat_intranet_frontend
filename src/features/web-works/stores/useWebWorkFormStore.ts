@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { refreshList } from '@/shared/lib/list-refresh/refresh-list'
 import { webWorksService } from '../services/web-works.service'
 import type { WebWorkPostRequestDto } from '../model/webworkpost.dto'
 import type { WebWorkPutRequestDto } from '../model/webworkput.dto'
@@ -25,7 +26,7 @@ export const useWebWorkFormStore = create<State & Action>((set) => ({
     try {
       const res = await webWorksService.post(params)
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
-      useWebWorkListStore.getState().setForceReload(true)
+      await refreshList(useWebWorkListStore, 'web_works.view')
       set({ isSubmitting: false })
       return true
     } catch (error: any) {
@@ -39,7 +40,7 @@ export const useWebWorkFormStore = create<State & Action>((set) => ({
     try {
       const res = await webWorksService.put(id, data)
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
-      useWebWorkListStore.getState().setForceReload(true)
+      await refreshList(useWebWorkListStore, 'web_works.view')
       set({ isSubmitting: false })
       return true
     } catch (error: any) {

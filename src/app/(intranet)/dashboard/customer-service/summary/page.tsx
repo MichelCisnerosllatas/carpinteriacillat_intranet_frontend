@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Header } from '@/widgets/header/header'
-import { DashboardPageHeader, CustomerServiceSummaryDashboard } from '@/features/dashboard'
+import { DashboardHeaderBreadcrumb, DashboardPageHeader, CustomerServiceSummaryDashboard } from '@/features/dashboard'
 
 export const metadata: Metadata = { title: 'Dashboard · Resumen de atención' }
 
@@ -9,7 +9,9 @@ export const metadata: Metadata = { title: 'Dashboard · Resumen de atención' }
 export default function CustomerServiceSummaryPage() {
   return (
     <>
-      <Header fixed title='Resumen de atención' />
+      <Header fixed>
+        <DashboardHeaderBreadcrumb page='customer-service.summary' />
+      </Header>
       <main className='flex min-w-0 flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6'>
         <DashboardPageHeader page='customer-service.summary' />
         <CustomerServiceSummaryDashboard />

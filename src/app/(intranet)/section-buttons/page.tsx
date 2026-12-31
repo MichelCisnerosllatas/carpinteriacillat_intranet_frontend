@@ -15,18 +15,18 @@ export default function SectionButtonsPage() {
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Botones de Sección</h2>
-            <p className="text-muted-foreground">Gestión de botones y CTA de las secciones del catálogo</p>
+            <h2 className="text-lg font-semibold tracking-tight">Botones de Sección</h2>
+            <p className="text-[13px] text-muted-foreground">Gestión de botones y CTA de las secciones del catálogo</p>
           </div>
           <div className="flex gap-2">
             {/* Solo si tiene permiso de reordenar / crear botones (ver ROLES_Y_PERMISOS.md) */}
             <Can permission="section_buttons.reorder">
-              <Button asChild variant="outline" className="space-x-1">
+              <Button asChild variant="outline">
                 <Link href="/section-buttons/reorder"><ArrowUpDown size={18} /><span>Reordenar</span></Link>
               </Button>
             </Can>
             <Can permission="section_buttons.create">
-              <Button asChild className="space-x-1">
+              <Button asChild>
                 <Link href="/section-buttons/create"><Plus size={18} /><span>Nuevo Botón</span></Link>
               </Button>
             </Can>

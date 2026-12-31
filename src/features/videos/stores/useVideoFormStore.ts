@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { refreshList } from '@/shared/lib/list-refresh/refresh-list'
 import { isCancel } from 'axios'
 import { videosService } from '../services/videos.service'
 import type { VideoApiItem } from '../model/videoget.dto'
@@ -29,9 +30,10 @@ type Action = {
 
 let uploadController: AbortController | null = null
 
-const markListsStale = () => {
-  useVideoListStore.getState().setForceReload(true)
+/** La galería se actualiza de una vez; el selector de videos, la próxima vez que se abra. */
+const refreshVideoLists = async () => {
   useVideoSelectStore.getState().setForceReload(true)
+  await refreshList(useVideoListStore, 'videos.view')
 }
 
 export const useVideoFormStore = create<State & Action>((set) => ({
@@ -50,7 +52,7 @@ export const useVideoFormStore = create<State & Action>((set) => ({
         set({ isSubmitting: false, uploadProgress: null, error: res.message, fieldErrors: res.errors ?? null })
         return null
       }
-      markListsStale()
+      await refreshVideoLists()
       set({ isSubmitting: false, uploadProgress: null })
       return res.data
     } catch (error: any) {
@@ -76,7 +78,7 @@ export const useVideoFormStore = create<State & Action>((set) => ({
     try {
       const res = await videosService.put(id, data)
       if (!res.success || !res.data) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return null }
-      markListsStale()
+      await refreshVideoLists()
       set({ isSubmitting: false })
       return res.data
     } catch (error: any) {

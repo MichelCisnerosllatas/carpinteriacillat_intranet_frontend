@@ -18,6 +18,7 @@ import { ENTITY_STATES } from '@/shared/config/entity-states'
 import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { useCompanySignatureListStore } from '../../stores/useCompanySignatureListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useCompanySignatureDeleteStore } from '../../stores/useCompanySignatureDeleteStore'
 import { useCan } from '@/features/auth/hooks/usePermission'
 import { companySignaturesColumns } from './company-signatures-columns'
@@ -55,7 +56,7 @@ export function CompanySignaturesTable() {
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useCompanySignatureListStore) }, [])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
   // disparar la petición y encender la barra, para no parpadear en cada tecla.

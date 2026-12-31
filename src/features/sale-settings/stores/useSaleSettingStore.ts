@@ -16,6 +16,7 @@ function mapSaleSettingFromApi(item: SaleSettingApiItem): SaleSetting {
     billingAutoSend: Number(item.billing_auto_send) === 1,
     igvExemptType: item.igv_exempt_type ?? 'exonerado',
     billingAllowPendingBalance: Number(item.billing_allow_pending_balance) === 1,
+    billingAutoCheckVoid: Number(item.billing_auto_check_void) === 1,
     status: item.status,
     statusLabel: state.label,
     statusValue: state.value,

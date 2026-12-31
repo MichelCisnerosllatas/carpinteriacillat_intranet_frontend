@@ -10,6 +10,7 @@ import { Button } from '@/shared/ui/button'
 import { NumberInput } from '@/shared/ui/number-input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { applyApiErrors } from '@/shared/lib/api-errors'
 import { toastSuccess, toastError } from '@/shared/lib/toast'
@@ -152,12 +153,12 @@ export function FurnitureImageForm({ mode, id }: { mode: 'create' | 'edit'; id?:
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-6">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Mueble */}
-          <Card>
+          <Card className="gap-4 py-4">
             <CardHeader>
-              <CardTitle className="text-base">Mueble</CardTitle>
+              <CardTitle className="text-sm">Mueble</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               <FormField
@@ -181,9 +182,9 @@ export function FurnitureImageForm({ mode, id }: { mode: 'create' | 'edit'; id?:
           </Card>
 
           {/* Configuración */}
-          <Card>
+          <Card className="gap-4 py-4">
             <CardHeader>
-              <CardTitle className="text-base">Configuración</CardTitle>
+              <CardTitle className="text-sm">Configuración</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               <FormField
@@ -218,7 +219,7 @@ export function FurnitureImageForm({ mode, id }: { mode: 'create' | 'edit'; id?:
                       disabled={isSubmitting}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Seleccionar estado" />
                         </SelectTrigger>
                       </FormControl>
@@ -237,9 +238,9 @@ export function FurnitureImageForm({ mode, id }: { mode: 'create' | 'edit'; id?:
         </div>
 
         {/* Imagen */}
-        <Card>
+        <Card className="gap-4 py-4">
           <CardHeader>
-            <CardTitle className="text-base">Imagen <span className="text-sm font-normal text-destructive">*</span></CardTitle>
+            <CardTitle className="text-sm">Imagen <span className="text-sm font-normal text-destructive">*</span></CardTitle>
           </CardHeader>
           <CardContent>
             <FormField
@@ -261,20 +262,11 @@ export function FurnitureImageForm({ mode, id }: { mode: 'create' | 'edit'; id?:
           </CardContent>
         </Card>
 
-        <div className="flex items-center gap-3">
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting && <Loader2 className="mr-2 size-4 animate-spin" />}
-            {isEdit ? 'Actualizar' : 'Crear asociación'}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={isSubmitting}
-            onClick={() => router.push('/furniture-images')}
-          >
-            Cancelar
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => router.push('/furniture-images')}
+        />
       </form>
     </Form>
   )

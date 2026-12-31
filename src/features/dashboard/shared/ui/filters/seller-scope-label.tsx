@@ -27,8 +27,8 @@ export function SellerScopeLabel({ canViewAll, sellerId, sellerName, ownLabel = 
       : 'Mostrando: todos los vendedores'
 
   return (
-    <p className='text-muted-foreground flex items-center gap-1.5 text-xs font-medium'>
+    <span className='flex items-center gap-1.5'>
       <Icon className='h-3.5 w-3.5' /> {text}
-    </p>
+    </span>
   )
 }

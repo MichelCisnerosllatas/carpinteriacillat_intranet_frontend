@@ -5,14 +5,13 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useRouter } from 'next/navigation'
-import { Loader2, Plus } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
+import { Plus } from 'lucide-react'
 import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
 import { Switch } from '@/shared/ui/switch'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { VisibilityToggle } from '@/shared/ui/visibility-toggle'
 import { swalConfirm, swalSuccess } from '@/shared/lib/swal'
 import { applyApiErrors } from '@/shared/lib/api-errors'
@@ -178,28 +177,28 @@ export function TestimonyForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
       await swalSuccess(isEdit ? 'Actualizado' : 'Creado', values.testimony_name)
       goBackOrFallback(router, '/testimony')
     } else {
-      applyApiErrors(form, fieldErrors)
+      applyApiErrors(form, useTestimonyFormStore.getState().fieldErrors)
     }
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4 max-w-lg">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4 max-w-2xl">
         {!isEdit && isSectionError && (
           <AlertError title="No se pudo resolver la sección de testimonios" message={sectionError ?? undefined} />
         )}
 
-        <Card>
-          <CardContent className="pt-6 flex flex-col gap-4">
+        <Card className="gap-4 py-4">
+          <CardContent className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
             <FormField control={form.control} name="testimony_name" render={({ field }) => (
-              <FormItem>
+              <FormItem className="sm:col-span-2">
                 <FormLabel>Nombre <span className="text-destructive">*</span></FormLabel>
                 <FormControl><Input placeholder="Ej: María Gómez" {...field} /></FormControl>
                 <FormMessage />
               </FormItem>
             )} />
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-2">
               <FormField control={form.control} name="testimony_role" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Rol / Cargo</FormLabel>
@@ -217,7 +216,7 @@ export function TestimonyForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
             </div>
 
             <FormField control={form.control} name="testimony_email" render={({ field }) => (
-              <FormItem>
+              <FormItem className="sm:col-span-2">
                 <FormLabel>Correo</FormLabel>
                 <FormControl><Input type="email" placeholder="Ej: cliente@correo.com" {...field} /></FormControl>
                 <FormMessage />
@@ -225,7 +224,7 @@ export function TestimonyForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
             )} />
 
             <FormField control={form.control} name="testimony_rating" render={({ field }) => (
-              <FormItem>
+              <FormItem className="sm:col-span-2">
                 <FormLabel>Valoración</FormLabel>
                 <FormControl>
                   <StarRatingInput value={field.value ?? null} onChange={field.onChange} />
@@ -236,7 +235,7 @@ export function TestimonyForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
             )} />
 
             <FormField control={form.control} name="testimony_message" render={({ field }) => (
-              <FormItem>
+              <FormItem className="sm:col-span-2">
                 <FormLabel>Mensaje <span className="text-destructive">*</span></FormLabel>
                 <FormControl><Textarea rows={5} placeholder="Testimonio del cliente..." {...field} /></FormControl>
                 <FormMessage />
@@ -244,7 +243,7 @@ export function TestimonyForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
             )} />
 
             <FormField control={form.control} name="id_image" render={({ field }) => (
-              <FormItem>
+              <FormItem className="sm:col-span-2">
                 <div className="flex items-center justify-between">
                   <FormLabel>Foto</FormLabel>
                   {/* Solo si tiene permiso de crear imágenes (ver ROLES_Y_PERMISOS.md) */}
@@ -273,7 +272,7 @@ export function TestimonyForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
             )} />
 
             <FormField control={form.control} name="id_web_work" render={({ field }) => (
-              <FormItem>
+              <FormItem className="sm:col-span-2">
                 <FormLabel>Trabajo de la galería (opcional)</FormLabel>
                 <FormControl>
                   <WebWorkSelect
@@ -289,24 +288,24 @@ export function TestimonyForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
               </FormItem>
             )} />
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-2">
               <FormField control={form.control} name="testimony_is_delivered" render={({ field }) => (
-                <FormItem className="flex items-center justify-between gap-2 rounded-lg border p-3">
-                  <FormLabel className="font-normal">Proyecto entregado</FormLabel>
+                <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
+                  <FormLabel>Proyecto entregado</FormLabel>
                   <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl>
                 </FormItem>
               )} />
               <FormField control={form.control} name="testimony_is_verified" render={({ field }) => (
-                <FormItem className="flex items-center justify-between gap-2 rounded-lg border p-3">
-                  <FormLabel className="font-normal">Cliente verificado</FormLabel>
+                <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
+                  <FormLabel>Cliente verificado</FormLabel>
                   <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl>
                 </FormItem>
               )} />
             </div>
 
             <FormField control={form.control} name="testimony_state" render={({ field }) => (
-              <FormItem className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                <FormLabel className="font-normal">Mostrar en el sitio web</FormLabel>
+              <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 sm:col-span-2">
+                <FormLabel>Mostrar en el sitio web</FormLabel>
                 <FormControl>
                   <VisibilityToggle checked={field.value === 1} onCheckedChange={(v) => field.onChange(v ? 1 : 0)} />
                 </FormControl>
@@ -316,16 +315,13 @@ export function TestimonyForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
           </CardContent>
         </Card>
 
-        <Separator />
-        {error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => goBackOrFallback(router, '/testimony')} disabled={isSubmitting}>Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting || (!isEdit && sectionIdSection === null)} className="min-w-28">
-            {isSubmitting
-              ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{isEdit ? 'Guardando...' : 'Creando...'}</>
-              : isEdit ? 'Guardar' : 'Crear'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => goBackOrFallback(router, '/testimony')}
+          submitDisabled={!isEdit && sectionIdSection === null}
+          alert={error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
 
       <ImageQuickUploadDialog

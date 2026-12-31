@@ -18,6 +18,7 @@ import { ENTITY_STATES } from '@/shared/config/entity-states'
 import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { useCompanySocialNetworkListStore } from '../../stores/useCompanySocialNetworkListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useCompanySocialNetworkDeleteStore } from '../../stores/useCompanySocialNetworkDeleteStore'
 import { useCan } from '@/features/auth/hooks/usePermission'
 import { companySocialNetworksColumns } from './company-social-networks-columns'
@@ -55,7 +56,7 @@ export function CompanySocialNetworksTable() {
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useCompanySocialNetworkListStore) }, [])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
   // disparar la petición y encender la barra, para no parpadear en cada tecla.

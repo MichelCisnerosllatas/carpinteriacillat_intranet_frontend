@@ -62,7 +62,7 @@ export function LandingPreviewShell() {
           aria-label="Mostrar vista previa del sitio"
           className={cn(
             'fixed z-30 flex items-center gap-1 rounded-s-lg border border-e-0 bg-background px-2 py-2.5 text-muted-foreground shadow-md transition-colors hover:text-foreground',
-            isMobile ? 'inset-e-0 bottom-6 flex-row rounded-lg border-e px-3' : 'inset-e-0 top-1/2 -translate-y-1/2 flex-col'
+            isMobile ? 'inset-e-0 bottom-24 flex-row rounded-lg border-e px-3' : 'inset-e-0 top-1/2 -translate-y-1/2 flex-col'
           )}
         >
           <Eye className="size-4" />

@@ -25,7 +25,7 @@ export function RelatedPagesCard({ group, current }: Props) {
   return (
     <Card className='min-w-0 gap-3 py-4'>
       <CardHeader>
-        <CardTitle className='text-base'>Análisis relacionados</CardTitle>
+        <CardTitle className='text-sm'>Análisis relacionados</CardTitle>
       </CardHeader>
       <CardContent>
         <ul className='flex flex-col gap-3'>

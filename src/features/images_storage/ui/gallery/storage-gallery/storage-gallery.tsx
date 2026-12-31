@@ -164,7 +164,7 @@ export function StorageGallery() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar archivo..."
-            className="pl-9 h-9"
+            className="pl-9 h-8"
           />
           {search && (
             <button

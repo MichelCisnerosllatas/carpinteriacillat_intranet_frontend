@@ -55,7 +55,7 @@ export function UsersBreadcrumb({
             <BackButton fallbackHref={backHref} label={backLabel ?? 'Volver a usuarios'} />
           )}
 
-          <h2 className="text-xl font-semibold tracking-tight">
+          <h2 className="text-base font-semibold tracking-tight">
             {currentPage}
           </h2>
         </div>

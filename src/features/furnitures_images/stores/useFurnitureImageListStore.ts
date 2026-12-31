@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
 import { furnitureImagesService } from '../services/furnitures-images.service'
 import { getStateOption } from '@/shared/config/entity-states'
 import { buildImageUrl } from '@/shared/lib/images'
@@ -96,3 +97,6 @@ export const useFurnitureImageListStore = create<State & Action>((set, get) => (
     filters: defaultFilters,
   }),
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useFurnitureImageListStore)

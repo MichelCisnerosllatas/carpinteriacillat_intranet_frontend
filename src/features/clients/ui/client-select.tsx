@@ -23,6 +23,8 @@ interface ClientSelectProps {
   placeholder?: string
   disabled?: boolean
   showAll?: boolean
+  /** Clases del botón (ej. `h-8` en una barra de filtros). */
+  className?: string
 }
 
 export function ClientSelect({
@@ -31,6 +33,7 @@ export function ClientSelect({
   placeholder = 'Seleccionar cliente...',
   disabled,
   showAll = false,
+  className,
 }: ClientSelectProps) {
   const [open, setOpen] = useState(false)
   const { options, isLoading, isError, load, setForceReload } = useClientSelectStore()
@@ -56,7 +59,7 @@ export function ClientSelect({
 
   if (isError)
     return (
-      <div className="border-destructive/40 bg-background grid h-9 w-full grid-cols-2 items-center rounded-md border px-3 text-sm">
+      <div className={cn('border-destructive/40 bg-background grid h-9 w-full grid-cols-2 items-center rounded-md border px-3 text-sm', className)}>
         <span className="text-destructive flex items-center gap-1.5 text-xs">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
           Error al cargar
@@ -83,7 +86,7 @@ export function ClientSelect({
           role="combobox"
           aria-expanded={open}
           disabled={disabled || isLoading}
-          className="w-full justify-between font-normal"
+          className={cn('h-9 w-full justify-between text-sm font-normal', className)}
         >
           {isLoading ? (
             <span className="text-muted-foreground flex items-center gap-2">

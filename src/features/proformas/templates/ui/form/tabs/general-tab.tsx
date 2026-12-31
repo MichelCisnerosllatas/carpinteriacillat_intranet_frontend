@@ -12,7 +12,7 @@ import type { ProformaTemplateFormValues } from '../proforma-template-form.schem
 
 export function GeneralTab({ form }: { form: UseFormReturn<ProformaTemplateFormValues> }) {
   return (
-    <Card>
+    <Card className="gap-4 py-4">
       <CardHeader>
         <CardTitle className="text-sm">Información general</CardTitle>
       </CardHeader>
@@ -74,7 +74,7 @@ export function GeneralTab({ form }: { form: UseFormReturn<ProformaTemplateFormV
                 onValueChange={(v) => field.onChange(Number(v))}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                 </FormControl>

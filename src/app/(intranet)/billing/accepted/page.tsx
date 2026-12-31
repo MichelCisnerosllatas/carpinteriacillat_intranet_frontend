@@ -10,8 +10,8 @@ export default function BillingAcceptedPage() {
       <Header fixed title="Ventas facturadas" />
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Ventas facturadas</h2>
-          <p className="text-muted-foreground">
+          <h2 className="text-lg font-semibold tracking-tight">Ventas facturadas</h2>
+          <p className="text-[13px] text-muted-foreground">
             Facturas y boletas aceptadas por SUNAT, con su PDF, XML y CDR
           </p>
         </div>

@@ -1,4 +1,5 @@
 // src/features/sales/lib/sale-pos/types.ts
+import type { IgvAffectation } from './tax-operations'
 
 /** Una línea del carrito de "Realizar venta". Vive SOLO en memoria hasta que se emite la venta:
  * ya no hay líneas "guardadas" vs "pendientes", todo se manda junto en una sola petición. */
@@ -33,6 +34,8 @@ export type PaymentMode = 'full' | 'partial' | 'none'
 export type TaxConfig = {
   taxed: boolean
   rate: number
+  /** En qué operación va el subtotal (gravada, exonerada o inafecta). */
+  affectation: IgvAffectation
 }
 
 /** Producto/servicio mínimo para agregarlo al carrito (sirve tanto para lo que viene del

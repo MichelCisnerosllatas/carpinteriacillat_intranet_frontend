@@ -12,6 +12,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/shared/ui/dialog'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { applyApiErrors } from '@/shared/lib/api-errors'
 import { AlertError } from '@/widgets/alerts_components'
 import { formatDatetime } from '@/shared/lib/utils'
 import { typesectionsService } from '../services/typesections.service'
@@ -74,6 +75,7 @@ export function TypeSectionQuickCreateDialog({ open, onOpenChange, initialName, 
       if (!res.success) {
         setError(res.message)
         setFieldErrors(res.errors ?? null)
+        applyApiErrors(form, res.errors)
         return
       }
       setForceReload(true)
@@ -83,6 +85,7 @@ export function TypeSectionQuickCreateDialog({ open, onOpenChange, initialName, 
     } catch (err: any) {
       setError(err?.response?.data?.message ?? err?.message ?? 'Error al crear.')
       setFieldErrors(err?.response?.data?.errors ?? null)
+      applyApiErrors(form, err?.response?.data?.errors)
     } finally {
       setIsSubmitting(false)
     }

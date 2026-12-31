@@ -51,6 +51,17 @@ export const typedocsColumns: ColumnDef<TypeDoc>[] = [
   },
 
   {
+    accessorKey: 'sunatCode',
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Código SUNAT" />,
+    cell: ({ row }) => (
+      <span className="text-sm tabular-nums">{row.original.sunatCode ?? '—'}</span>
+    ),
+    enableSorting: true,
+    enableHiding: true,
+    meta: { className: 'w-[130px]', label: 'Código SUNAT' },
+  },
+
+  {
     accessorKey: 'status',
     header: ({ column }) => <DataTableColumnHeader column={column} title="Estado" />,
     cell: ({ row }) => {

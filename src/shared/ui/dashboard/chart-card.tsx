@@ -71,9 +71,9 @@ export function ChartCard({
     ) : null
 
   return (
-    <Card className={cn('min-w-0 gap-4 py-4', className)}>
+    <Card className={cn('min-w-0 gap-3 py-4', className)}>
       <CardHeader>
-        <CardTitle className='text-base'>{title}</CardTitle>
+        <CardTitle className='text-sm'>{title}</CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
         {headerAction && <CardAction>{headerAction}</CardAction>}
       </CardHeader>
@@ -83,12 +83,12 @@ export function ChartCard({
           <ChartCardSkeleton />
         ) : isError ? (
           <ChartCardMessage
-            icon={<AlertCircle className='text-destructive h-8 w-8' />}
+            icon={<AlertCircle className='text-destructive size-6' />}
             text={errorMessage ?? 'No se pudo cargar la información.'}
             action={onRetry && <IconButton label='Reintentar' icon={<RefreshCw />} onClick={onRetry} />}
           />
         ) : isEmpty ? (
-          <ChartCardMessage icon={<ChartColumn className='text-muted-foreground/60 h-8 w-8' />} text={emptyMessage} />
+          <ChartCardMessage icon={<ChartColumn className='text-muted-foreground/60 size-6' />} text={emptyMessage} />
         ) : (
           children
         )}
@@ -127,9 +127,9 @@ const HEIGHT_CLASSES: Record<number, string> = {
 
 function ChartCardMessage({ icon, text, action }: { icon: ReactNode; text: string; action?: ReactNode }) {
   return (
-    <div className='flex min-h-[140px] flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-4 py-6 text-center'>
+    <div className='flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-4 text-center'>
       {icon}
-      <p className='text-muted-foreground max-w-xs text-sm'>{text}</p>
+      <p className='text-muted-foreground max-w-sm text-[13px]'>{text}</p>
       {action}
     </div>
   )

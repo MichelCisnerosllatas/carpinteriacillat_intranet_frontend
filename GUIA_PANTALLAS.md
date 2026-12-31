@@ -115,8 +115,8 @@ export default function ProductsPage() {
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Productos</h2>
-            <p className="text-muted-foreground">Gestión de productos</p>
+            <h2 className="text-lg font-semibold tracking-tight">Productos</h2>
+            <p className="text-[13px] text-muted-foreground">Gestión de productos</p>
           </div>
           <ProductsPrimaryButtons />                          {/* botón "Nuevo producto" */}
         </div>
@@ -699,10 +699,10 @@ Todo en `-columns.tsx`. Ejemplos: [roles-columns.tsx](src/features/roles/ui/list
   header: 'Precio',                   // título: texto o función que devuelve JSX
   cell: ({ row }) => row.original.price,
   enableSorting: true,                // se puede ordenar
-  enableHiding: true,                 // aparece en el menú "Columnas"
+  enableHiding: true,                 // aparece en el menú "Col"
   meta: {
     className: 'w-[120px]',           // clases para <th> y <td>
-    label: 'Precio',                  // nombre en el menú "Columnas"
+    label: 'Precio',                  // nombre en el menú "Col"
   },
 }
 ```
@@ -1013,8 +1013,7 @@ const handleDateFromChange = (value: string) => {
   void load({ date_from: value, page: 1 }).finally(() => setIsUserFetching(false))
 }
 
-<Input type="date" value={dateFrom} disabled={isFetching}
-       onChange={(e) => handleDateFromChange(e.target.value)} className="h-8 w-full sm:w-[145px]" />
+// Los dos campos de fecha ya vienen en <DataTableFilterPanel /> (ver "Panel Filtros")
 ```
 
 #### Varios filtros a la vez
@@ -1073,12 +1072,45 @@ const hasActiveFilters = search !== '' || state !== 'all' || dateFrom !== ''
 ```tsx
 <div className="flex items-end justify-between gap-2">
   <div className="flex flex-1 flex-wrap items-end gap-2">
-    {/* Buscar */} {/* Estado */} {/* Fechas */}
+    {/* Buscar */} {/* Estado */}
+    <DataTableFilterPanel … />               {/* botón "Filtros": fechas y filtros secundarios */}
     <DataTableFilterActions … />
   </div>
-  <DataTableViewOptions table={table} />     {/* botón "Columnas", a la derecha */}
+  <DataTableViewOptions table={table} />     {/* botón "Col", a la derecha */}
 </div>
+
+<DataTableFilterChips chips={filterChips} disabled={isFetching} />   {/* filtros del panel puestos */}
 ```
+
+#### Panel "Filtros" (fechas y filtros secundarios)
+
+**Regla:** a la vista solo van Buscar, Estado y, como mucho, un filtro más de uso diario. Las fechas
+y el resto van en el panel. Ejemplos: [roles-table.tsx](src/features/roles/ui/list/roles-table.tsx)
+(solo fechas) · [sales-table.tsx](src/features/sales/ui/list/sales-table.tsx) (varios filtros).
+
+```tsx
+// Quita las dos fechas con una sola petición
+const handleDatesClear = () => { setDateFrom(''); setDateTo(''); applyFilters({ dateFrom: '', dateTo: '' }) }
+
+// Una etiqueta por cada filtro del panel que esté puesto
+const filterChips: FilterChip[] = [
+  ...(role !== 'all'
+    ? [{ label: 'Rol', value: roleLabel, onRemove: () => handleRoleChange('all') }]
+    : []),
+  ...getDateChips(dateFrom, dateTo, handleDatesClear),
+]
+
+<DataTableFilterPanel
+  activeCount={filterChips.length}
+  dateFrom={dateFrom} dateTo={dateTo}
+  onDateFromChange={handleDateFromChange} onDateToChange={handleDateToChange}
+  disabled={isFetching}
+>
+  {/* Opcional: otros filtros, con `w-full` en su trigger */}
+</DataTableFilterPanel>
+```
+
+Los filtros del panel también van en `resetFilters` y en `hasActiveFilters`.
 
 ### 3.7 Paginación
 
@@ -1145,7 +1177,9 @@ vienen de la API, pide todos: `load({ per_page: 100 })`.
 |---|---|---|---|
 | `DataTablePagination` | [pagination.tsx](src/shared/ui/data-table/pagination.tsx) | Filas por página, "Pag X de Y", botones de página | `table`, `summary?`, `className?` |
 | `DataTableFilterActions` | [filter-actions.tsx](src/shared/ui/data-table/filter-actions.tsx) | Iconos Limpiar y Refrescar | `onClear`, `onRefresh`, `hasActiveFilters`, `isFetching?` |
-| `DataTableViewOptions` | [view-options.tsx](src/shared/ui/data-table/view-options.tsx) | Botón "Columnas" para ocultar/mostrar (solo pantallas grandes) | `table` |
+| `DataTableFilterPanel` | [filter-panel.tsx](src/shared/ui/data-table/filter-panel.tsx) | Botón "Filtros": panel con las fechas y los filtros secundarios | `activeCount`, `dateFrom`, `dateTo`, `onDateFromChange`, `onDateToChange`, `disabled?`, `children?` |
+| `DataTableFilterChips` | [filter-chips.tsx](src/shared/ui/data-table/filter-chips.tsx) | Etiquetas de los filtros del panel que están puestos | `chips`, `disabled?` |
+| `DataTableViewOptions` | [view-options.tsx](src/shared/ui/data-table/view-options.tsx) | Botón "Col" para ocultar/mostrar columnas (solo pantallas grandes) | `table` |
 | `DataTableColumnHeader` | [column-header.tsx](src/shared/ui/data-table/column-header.tsx) | Título con menú Asc/Desc/Ocultar | `column`, `title` |
 | `DataTableBulkActions` | [bulk-actions.tsx](src/shared/ui/data-table/bulk-actions.tsx) | Barra flotante al marcar filas | ver 3.9 |
 | `TableLoadingBar` | [table-loading-bar.tsx](src/shared/ui/data-table/table-loading-bar.tsx) | Barrita animada mientras se piden datos | `active` |
@@ -1360,7 +1394,7 @@ export const PRODUCT_FORM_DEFAULTS: ProductFormValues = {
 )} />
 ```
 
-Ejemplo real: [role-form.tsx:167](src/features/roles/ui/form/role-form.tsx#L167).
+Ejemplo real: [role-form.tsx:165](src/features/roles/ui/form/role-form.tsx#L165).
 
 #### Input numérico
 
@@ -1393,7 +1427,7 @@ También existe [number-input.tsx](src/shared/ui/number-input.tsx).
 )} />
 ```
 
-Ejemplo real: [role-form.tsx:211](src/features/roles/ui/form/role-form.tsx#L211). También existe
+Ejemplo real: [role-form.tsx:209](src/features/roles/ui/form/role-form.tsx#L209). También existe
 [auto-textarea.tsx](src/shared/ui/auto-textarea.tsx), que crece sola.
 
 #### Select con opciones fijas
@@ -1404,7 +1438,7 @@ Ejemplo real: [role-form.tsx:211](src/features/roles/ui/form/role-form.tsx#L211)
     <FormLabel>Estado</FormLabel>
     <Select value={String(field.value)} onValueChange={(v) => field.onChange(Number(v))}>
       <FormControl>
-        <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
+        <SelectTrigger className="w-full"><SelectValue placeholder="Seleccione" /></SelectTrigger>
       </FormControl>
       <SelectContent>
         {ENTITY_STATES.map((s) => (
@@ -1443,14 +1477,14 @@ Si la lista es larga o necesita buscador, usa un **modal con tabla** (sección 7
 
 ```tsx
 <FormField control={form.control} name="product_is_featured" render={({ field }) => (
-  <FormItem className="flex items-center justify-between rounded-lg border p-3">
+  <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
     <FormLabel>Destacado</FormLabel>
     <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl>
   </FormItem>
 )} />
 ```
 
-Ejemplo real: [company-contact-form.tsx:173](src/features/company/contacts/ui/form/company-contact-form.tsx#L173).
+Ejemplo real: [company-contact-form.tsx:171](src/features/company/contacts/ui/form/company-contact-form.tsx#L171).
 Para "Mostrado/Oculto" del sitio web hay uno listo:
 [visibility-toggle.tsx](src/shared/ui/visibility-toggle.tsx).
 
@@ -1500,12 +1534,12 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { Loader2 } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { FormSkeleton } from '@/shared/ui/form-skeleton'
+import { AlertError } from '@/widgets/alerts_components'
 import { ErrorState } from '@/widgets/error/error-state'
 import { applyApiErrors } from '@/shared/lib/api-errors'
 import { toastSuccess } from '@/shared/lib/toast'
@@ -1517,7 +1551,7 @@ import { productFormSchema, PRODUCT_FORM_DEFAULTS, type ProductFormValues } from
 export function ProductForm({ mode, id }: { mode: 'create' | 'edit'; id?: string }) {
   const router = useRouter()
   const isEdit = mode === 'edit'
-  const { isSubmitting, create, update, reset } = useProductFormStore()
+  const { isSubmitting, error, create, update, reset } = useProductFormStore()
 
   const [isLoading, setIsLoading] = useState(isEdit)       // solo carga al editar
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -1573,9 +1607,9 @@ export function ProductForm({ mode, id }: { mode: 'create' | 'edit'; id?: string
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
-        <Card>
-          <CardContent className="grid grid-cols-1 gap-4 pt-6 md:grid-cols-2">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex max-w-2xl flex-col gap-4">
+        <Card className="gap-4 py-4">
+          <CardContent className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
             <FormField control={form.control} name="product_name" render={({ field }) => (
               <FormItem>
                 <FormLabel>Nombre <span className="text-destructive">*</span></FormLabel>
@@ -1587,13 +1621,13 @@ export function ProductForm({ mode, id }: { mode: 'create' | 'edit'; id?: string
           </CardContent>
         </Card>
 
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={() => router.push('/products')}>Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting && <Loader2 className="mr-2 size-4 animate-spin" />}
-            {isEdit ? 'Guardar cambios' : 'Crear producto'}
-          </Button>
-        </div>
+        {/* Cancelar / Guardar, fijos abajo */}
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => router.push('/products')}
+          alert={error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} />}
+        />
       </form>
     </Form>
   )
@@ -1608,11 +1642,26 @@ export function ProductForm({ mode, id }: { mode: 'create' | 'edit'; id?: string
 | Rellenar al editar | `getById` + `form.reset({...})` |
 | Esqueleto mientras carga | `<FormSkeleton cards={n} />` ([form-skeleton.tsx](src/shared/ui/form-skeleton.tsx)) |
 | Validar | Lo hace `form.handleSubmit` con Zod antes de llamar `onSubmit` |
-| Errores del backend (422) | `applyApiErrors(form, fieldErrors)` ([api-errors.ts](src/shared/lib/api-errors.ts)) |
+| Errores del backend (422) | `applyApiErrors(form, useProductFormStore.getState().fieldErrors)` ([api-errors.ts](src/shared/lib/api-errors.ts)). **No** uses el `fieldErrors` que sacas del hook: dentro de `onSubmit` todavía tiene los errores del intento anterior |
 | Si el nombre del backend no coincide con el del form | `applyApiErrors(form, errors, { id_typedoc: 'id_tipodoc' })` |
 | Volver atrás | `router.push('/products')`, o `goBackOrFallback(router, '/products')` de [navigation-history.ts](src/shared/lib/navigation-history.ts) |
 | Leer valores en vivo (mostrar/ocultar campos) | `const values = form.watch()` |
-| Confirmar antes de guardar | `swalConfirm` (sección 8). Ejemplo: [role-form.tsx:92](src/features/roles/ui/form/role-form.tsx#L92) |
+| Confirmar antes de guardar | `swalConfirm` (sección 8). Ejemplo: [role-form.tsx:90](src/features/roles/ui/form/role-form.tsx#L90) |
+
+**Estilo (igual en todos los formularios):**
+
+| Qué | Cómo |
+|---|---|
+| Ancho de un formulario simple | `max-w-2xl` en el `<form>` |
+| Tarjeta | `<Card className="gap-4 py-4">`, **sin** `pt-6` en `CardContent` (duplica el espacio de arriba) |
+| Título de sección | `<CardTitle className="text-sm">` |
+| Campos cortos (nombre, estado, orden) | De a dos: `grid grid-cols-1 items-start gap-4 sm:grid-cols-2` |
+| Campos largos (descripción, URL) | `<FormItem className="sm:col-span-2">` |
+| Select | `<SelectTrigger className="w-full">` |
+| Switch | Recuadro `flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5` |
+| Botones | `<FormActions>` ([form-actions.tsx](src/shared/ui/form-actions.tsx)): "Crear" o "Guardar cambios". Va al final del `<form>` |
+| Usuario sin permiso de guardar | `canSubmit={false}` en `FormActions` |
+| Otra acción (ej: subir) | `submitLabel` y `submittingLabel`, o `<FormActionsBar>` ([form-actions-bar.tsx](src/shared/ui/form-actions-bar.tsx)) con tus propios botones |
 
 > **Evitar:** [role-form.tsx](src/features/roles/ui/form/role-form.tsx) toma los datos de la lista
 > que ya está en memoria en vez de pedirlos a la API. Si recargas en "Editar", el formulario queda
@@ -1750,7 +1799,7 @@ export function ProductDetail({ id }: { id: string }) {
       <Card>
         <CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-center">
           <div className="flex flex-1 flex-col gap-1">
-            <h3 className="text-xl font-semibold">{item.product_name}</h3>
+            <h3 className="text-lg font-semibold">{item.product_name}</h3>
             <Badge variant="outline" className={state.badge}>{state.label}</Badge>
           </div>
           <Button variant="outline" size="sm" onClick={() => router.push(`/products/edit/${item.id_product}`)}>
@@ -2133,7 +2182,7 @@ if (!ok) return
 await update(…)
 ```
 
-Ejemplo real: [role-form.tsx:92](src/features/roles/ui/form/role-form.tsx#L92).
+Ejemplo real: [role-form.tsx:90](src/features/roles/ui/form/role-form.tsx#L90).
 
 #### `swalConfirmAction` — pregunta + ejecuta dentro del modal ([swal.ts:239](src/shared/lib/swal.ts#L239))
 

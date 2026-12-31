@@ -5,12 +5,10 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Loader2 } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Card, CardContent } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { VisibilityToggle } from '@/shared/ui/visibility-toggle'
 import { swalConfirm, swalSuccess } from '@/shared/lib/swal'
@@ -145,17 +143,17 @@ export function SectionButtonForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
       await swalSuccess(isEdit ? 'Actualizado' : 'Creado', values.sectionbutton_label)
       goBackOrFallback(router, '/section-buttons')
     } else {
-      applyApiErrors(form, fieldErrors)
+      applyApiErrors(form, useSectionButtonFormStore.getState().fieldErrors)
     }
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4 max-w-lg">
-        <Card>
-          <CardContent className="pt-6 flex flex-col gap-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4 max-w-2xl">
+        <Card className="gap-4 py-4">
+          <CardContent className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
             <FormField control={form.control} name="id_section" render={({ field }) => (
-              <FormItem>
+              <FormItem className="sm:col-span-2">
                 <FormLabel>Sección <span className="text-destructive">*</span></FormLabel>
                 <FormControl>
                   <SectionSelect
@@ -203,7 +201,7 @@ export function SectionButtonForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
               <FormItem>
                 <FormLabel>Variante</FormLabel>
                 <Select value={field.value || SECTION_BUTTON_VARIANT_DEFAULT} onValueChange={field.onChange}>
-                  <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                  <FormControl><SelectTrigger className="w-full"><SelectValue /></SelectTrigger></FormControl>
                   <SelectContent>
                     {SECTION_BUTTON_VARIANTS.map((v) => (
                       <SelectItem key={v.value} value={v.value}>{v.label}</SelectItem>
@@ -217,8 +215,8 @@ export function SectionButtonForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
 
             {/* Vista previa en vivo — combina etiqueta/ícono/variante tal como quedarían en el
                 sitio, para no tener que adivinar el resultado ni publicar para verlo. */}
-            <div className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Vista previa</span>
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <span className="text-[13px] font-medium">Vista previa</span>
               <div className="flex items-center rounded-lg border bg-muted/40 p-4">
                 <span
                   className={cn(
@@ -235,8 +233,8 @@ export function SectionButtonForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
             </div>
 
             <FormField control={form.control} name="sectionbutton_state" render={({ field }) => (
-              <FormItem className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                <FormLabel className="font-normal">Mostrar en el sitio web</FormLabel>
+              <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 sm:col-span-2">
+                <FormLabel>Mostrar en el sitio web</FormLabel>
                 <FormControl>
                   <VisibilityToggle checked={field.value === 1} onCheckedChange={(v) => field.onChange(v ? 1 : 0)} />
                 </FormControl>
@@ -246,16 +244,12 @@ export function SectionButtonForm({ mode, id }: { mode: 'create' | 'edit'; id?: 
           </CardContent>
         </Card>
 
-        <Separator />
-        {error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => goBackOrFallback(router, '/section-buttons')} disabled={isSubmitting}>Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-28">
-            {isSubmitting
-              ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{isEdit ? 'Guardando...' : 'Creando...'}</>
-              : isEdit ? 'Guardar' : 'Crear'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => goBackOrFallback(router, '/section-buttons')}
+          alert={error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
     </Form>
   )

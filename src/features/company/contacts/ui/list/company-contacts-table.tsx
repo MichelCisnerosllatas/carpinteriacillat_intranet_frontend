@@ -19,6 +19,7 @@ import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { CONTACT_TYPE_OPTIONS } from '../../data/data'
 import { useCompanyContactListStore } from '../../stores/useCompanyContactListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useCompanyContactDeleteStore } from '../../stores/useCompanyContactDeleteStore'
 import { useCan } from '@/features/auth/hooks/usePermission'
 import { companyContactsColumns } from './company-contacts-columns'
@@ -57,7 +58,7 @@ export function CompanyContactsTable() {
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useCompanyContactListStore) }, [])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
   // disparar la petición y encender la barra, para no parpadear en cada tecla.

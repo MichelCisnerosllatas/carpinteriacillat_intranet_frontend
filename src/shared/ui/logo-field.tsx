@@ -5,6 +5,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import { Building2, Camera, X } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 import { buildImageUrl } from '@/shared/lib/images'
+import { toastError } from '@/shared/lib/toast'
 import type { LogoFieldHandle } from '@/shared/lib/logo-field.types'
 
 interface LogoFieldProps {
@@ -26,6 +27,10 @@ interface LogoFieldProps {
    * simula ese tope en la vista previa. Sin esto, el tope es el ancho del recuadro.
    */
   previewMaxWidth?: number
+  /** Tipos de archivo que se pueden elegir. Por defecto, cualquier imagen. */
+  accept?: string
+  /** Revisa el archivo elegido. Si devuelve un texto, se muestra como error y no se usa. */
+  validateFile?: (file: File) => string | null
   /** Avisa al elegir una imagen (el archivo, aún sin subir) o al quitarla (`null`). */
   onLogoChange?: (file: File | null) => void
 }
@@ -42,7 +47,7 @@ const DEFAULT_HEIGHT = 96
  * criterio que `PersonPhotoPicker` (formulario de Usuarios).
  */
 export const LogoField = forwardRef<LogoFieldHandle, LogoFieldProps>(
-  function LogoField({ value, disabled, alt = 'Logo', previewHeight, previewWidth, previewObjectFit = 'contain', previewMaxWidth, onLogoChange }, ref) {
+  function LogoField({ value, disabled, alt = 'Logo', previewHeight, previewWidth, previewObjectFit = 'contain', previewMaxWidth, accept = 'image/*', validateFile, onLogoChange }, ref) {
     const [file, setFile] = useState<File | null>(null)
     const [removed, setRemoved] = useState(false)
     const [previewUrl, setPreviewUrl] = useState<string | null>(value ? buildImageUrl(value) : null)
@@ -55,11 +60,22 @@ export const LogoField = forwardRef<LogoFieldHandle, LogoFieldProps>(
     useImperativeHandle(ref, () => ({
       getPendingFile: () => file,
       wasRemoved: () => removed,
+      clearPending: () => {
+        setFile(null)
+        setRemoved(false)
+      },
     }))
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const selected = e.target.files?.[0]
       if (!selected) return
+
+      const error = validateFile?.(selected)
+      if (error) {
+        toastError('No se puede usar ese archivo', error)
+        e.target.value = ''
+        return
+      }
 
       setFile(selected)
       setRemoved(false)
@@ -140,7 +156,7 @@ export const LogoField = forwardRef<LogoFieldHandle, LogoFieldProps>(
         <input
           ref={inputRef}
           type="file"
-          accept="image/*"
+          accept={accept}
           className="hidden"
           onChange={handleFileChange}
           disabled={disabled}

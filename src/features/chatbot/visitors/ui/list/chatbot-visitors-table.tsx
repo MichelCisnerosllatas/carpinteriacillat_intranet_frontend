@@ -16,6 +16,7 @@ import { toastSuccess } from '@/shared/lib/toast'
 import { ErrorState } from '@/widgets/error/error-state'
 import { CircleProgressIndicatorPage } from '@/widgets/CircleProgressIndicatorPage'
 import { useChatbotVisitorListStore } from '../../stores/useChatbotVisitorListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useChatbotVisitorDeleteStore } from '../../stores/useChatbotVisitorDeleteStore'
 import { chatbotVisitorsColumns } from './chatbot-visitors-columns'
 import { useCan } from '@/features/auth/hooks/usePermission'
@@ -34,7 +35,7 @@ export function ChatbotVisitorsTable() {
     pageSize: filters.per_page ?? 20,
   }), [filters.page, filters.per_page])
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useChatbotVisitorListStore) }, [])
 
   useEffect(() => {
     if (appliedSearch.current === search) return

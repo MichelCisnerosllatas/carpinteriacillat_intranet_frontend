@@ -60,7 +60,7 @@ export function Header({ className, fixed = true, title, children, ...props }: H
           <SidebarTrigger variant="outline" className="max-md:scale-125" />
           <Separator orientation="vertical" className="h-6" />
         </div>
-        {title && <h1 className="text-base font-semibold">{title}</h1>}
+        {title && <h1 className="text-sm font-semibold">{title}</h1>}
         {children}
 
         {/* ── Right: only notifications + avatar ─────── */}

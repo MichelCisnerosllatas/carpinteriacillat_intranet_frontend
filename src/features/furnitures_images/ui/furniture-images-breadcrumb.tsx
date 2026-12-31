@@ -17,7 +17,7 @@ export function FurnitureImagesBreadcrumb({
       {showHeader && (
         <div className="flex items-center gap-2">
           <Images className="size-5 text-muted-foreground" />
-          <h2 className="text-2xl font-bold tracking-tight">Imágenes de Muebles</h2>
+          <h2 className="text-lg font-semibold tracking-tight">Imágenes de Muebles</h2>
         </div>
       )}
       <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">

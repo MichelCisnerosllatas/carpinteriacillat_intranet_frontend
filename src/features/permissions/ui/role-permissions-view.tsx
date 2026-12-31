@@ -207,7 +207,7 @@ export function RolePermissionsView({ roleId }: { roleId: number }) {
       {/* Título */}
       <div className="flex items-center gap-3">
         <BackButton fallbackHref="/roles" label="Volver a roles" />
-        <h2 className="text-xl font-semibold tracking-tight">
+        <h2 className="text-base font-semibold tracking-tight">
           Permisos de <span className="text-primary capitalize">«{rolePermissions.roleName}»</span>
         </h2>
       </div>
@@ -239,7 +239,7 @@ export function RolePermissionsView({ roleId }: { roleId: number }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar módulo..."
-            className="h-9 pl-8"
+            className="h-8 pl-8"
           />
         </div>
 

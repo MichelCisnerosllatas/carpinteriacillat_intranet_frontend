@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { CheckCircle2, Download, Loader2, Repeat, Trash2, XCircle, X } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Separator } from '@/shared/ui/separator'
@@ -31,6 +32,8 @@ interface DataTableBulkActionsProps {
    * no alcanza (ver `ProformasTable`). Si viene vacío no se muestra el botón. */
   statusActions?: DataTableBulkStatusAction[]
   onChangeStatus?: (value: string) => Promise<void> | void
+  /** Botones propios de una pantalla (ej. anular boletas en SUNAT). */
+  children?: ReactNode
 }
 
 export function DataTableBulkActions({
@@ -44,6 +47,7 @@ export function DataTableBulkActions({
   className,
   statusActions,
   onChangeStatus,
+  children,
 }: DataTableBulkActionsProps) {
   if (selectedCount === 0) return null
 
@@ -116,6 +120,8 @@ export function DataTableBulkActions({
           <Separator orientation="vertical" className="h-5 shrink-0 bg-background/20" />
         </>
       )}
+
+      {children}
 
       {onActivate && (
         <Tooltip>

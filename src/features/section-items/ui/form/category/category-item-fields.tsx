@@ -86,9 +86,9 @@ export function CategoryItemFields({ form, sectionField, isEdit, idSection, idSe
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {/* ── Datos de la tarjeta ── */}
-      <Card>
+      <Card className="gap-4 py-4">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base"><LayoutGrid className="size-4" />Tarjeta del carrusel</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-sm"><LayoutGrid className="size-4" />Tarjeta del carrusel</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {/* Tipo fijo: siempre "category", no se puede cambiar */}
@@ -137,12 +137,12 @@ export function CategoryItemFields({ form, sectionField, isEdit, idSection, idSe
       </Card>
 
       {/* ── Estado ── */}
-      <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Activity className="size-4" />Estado</CardTitle></CardHeader>
+      <Card className="gap-4 py-4">
+        <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><Activity className="size-4" />Estado</CardTitle></CardHeader>
         <CardContent className="flex flex-col gap-2">
           <FormField control={form.control} name="sectionitem_state" render={({ field }) => (
-            <FormItem className="flex items-center justify-between gap-3 rounded-lg border p-3">
-              <FormLabel className="font-normal">Mostrar en el sitio web</FormLabel>
+            <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
+              <FormLabel>Mostrar en el sitio web</FormLabel>
               <FormControl>
                 <VisibilityToggle checked={field.value === 1} onCheckedChange={(v) => field.onChange(v ? 1 : 0)} />
               </FormControl>

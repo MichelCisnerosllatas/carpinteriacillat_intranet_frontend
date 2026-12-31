@@ -20,8 +20,8 @@ import { Input } from '@/shared/ui/input'
 import { NumberInput } from '@/shared/ui/number-input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { VisibilityToggle } from '@/shared/ui/visibility-toggle'
 import { FormSkeleton } from '@/shared/ui/form-skeleton'
@@ -411,7 +411,7 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <div className={FLUID_GRID}>
           {/* ── a) Datos del trabajo ── */}
-          <Card>
+          <Card className="gap-4 py-4">
             <CardContent className="flex flex-col gap-4">
               <FormGroupTitle icon={ClipboardList} title="Datos del trabajo" description="Lo que se muestra en la Galería de la web." />
 
@@ -529,7 +529,7 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
               </div>
 
               <FormField control={form.control} name="webwork_state" render={({ field }) => (
-                <FormItem className="flex items-center justify-between gap-3 rounded-md border p-3">
+                <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
                   <div className="flex flex-col gap-0.5">
                     <FormLabel>Visible en la web</FormLabel>
                     <FormDescription>Oculto = se guarda pero no aparece en el sitio.</FormDescription>
@@ -544,7 +544,7 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
 
           <div className="flex flex-col gap-4">
             {/* ── b) Mueble relacionado ── */}
-            <Card>
+            <Card className="gap-4 py-4">
               <CardContent className="flex flex-col gap-4">
                 <FormGroupTitle icon={Sofa} title="Mueble relacionado (opcional)" description="Si el trabajo corresponde a un mueble del catálogo. Al elegirlo se completan los campos vacíos." />
                 <FormField control={form.control} name="id_furniture" render={({ field }) => (
@@ -568,7 +568,7 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
         </div>
 
         {/* ── c) Fotos (la primera visible es la portada) ── */}
-        <Card>
+        <Card className="gap-4 py-4">
           <CardContent className="flex flex-col gap-4">
             <FormGroupTitle icon={Images} title="Fotos" description="Se muestran en el detalle del trabajo, en este orden. La primera foto visible es la portada." />
             <WebWorkPhotosField photos={photos} onAddClick={() => setShowAddPhotos(true)} disabled={isSubmitting} />
@@ -577,7 +577,7 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
 
         {/* ── d) Pares Antes / Después (solo restauración) ── */}
         {isRestoration && (
-          <Card>
+          <Card className="gap-4 py-4">
             <CardContent className="flex flex-col gap-4">
               <FormGroupTitle icon={SplitSquareHorizontal} title="Pares Antes / Después" description="Cada par necesita una foto «Antes» y una «Después». Se muestran en el comparador «Restauración» y en el detalle." />
               <WebWorkPairsField pairs={pairs} disabled={isSubmitting} />
@@ -586,21 +586,19 @@ export function WebWorkForm({ mode, id, initialFurnitureId, initialTypeKey }: We
         )}
 
         {/* ── e) Videos ── */}
-        <Card>
+        <Card className="gap-4 py-4">
           <CardContent className="flex flex-col gap-4">
             <FormGroupTitle icon={Clapperboard} title="Videos" description="Se muestran en el detalle del trabajo, en este orden. Los videos quedan guardados en el banco de videos." />
             <WebWorkVideosField videos={videos} onAddClick={() => setShowAddVideos(true)} disabled={isSubmitting} />
           </CardContent>
         </Card>
 
-        <Separator />
-        {error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => goBackOrFallback(router, '/web-works')} disabled={isSubmitting}>Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-28">
-            {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{isEdit ? 'Guardando...' : 'Creando...'}</> : isEdit ? 'Guardar' : 'Crear'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => goBackOrFallback(router, '/web-works')}
+          alert={error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
 
       {/* Fuera del <form>: el submit del modal no debe disparar el del trabajo. */}

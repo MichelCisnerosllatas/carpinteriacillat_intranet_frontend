@@ -21,7 +21,8 @@ export type SaleFormDataDto = {
   document_types: SaleFormDataDocumentTypeDto[]
   /** auto_send = al emitir, la venta se envía sola a SUNAT (configuración + permiso del usuario). */
   billing?: { auto_send: boolean }
-  igv: { enabled: boolean; rate: number | string }
+  /** exempt_code = cómo se declara una venta sin IGV: '20' exonerada, '30' inafecta. */
+  igv: { enabled: boolean; rate: number | string; exempt_code?: string }
   currencies: SaleFormDataOptionDto[]
   payment_methods: SaleFormDataOptionDto[]
 }

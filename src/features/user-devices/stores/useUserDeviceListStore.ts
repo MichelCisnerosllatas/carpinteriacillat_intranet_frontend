@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
 import { userDevicesService } from '../services/user-devices.service'
 import type { UserDeviceListRequestDto } from '../model/userdeviceget.dto'
 import type { LinksPaginationType } from '@/shared/type/linksPagination.type'
@@ -227,3 +228,6 @@ export const useUserDeviceListStore = create<State & Action>((set, get) => ({
       currentDevice: null,
     }),
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useUserDeviceListStore)

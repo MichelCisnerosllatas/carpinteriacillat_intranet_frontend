@@ -44,7 +44,7 @@ export function FolderDeleteDialog({ open, folder, onClose, onDeleted }: FolderD
       onDeleted(folder.path, folder.parent_path)
       onClose()
     } else {
-      toastError('Error', error ?? 'No se pudo eliminar la carpeta.')
+      toastError('Error', useStorageFolderActionStore.getState().error ?? 'No se pudo eliminar la carpeta.')
     }
   }
 

@@ -1,4 +1,3 @@
-export { useSalePaymentListStore } from './stores/useSalePaymentListStore'
 export { useSalePaymentFormStore } from './stores/useSalePaymentFormStore'
 export { useSalePaymentDeleteStore } from './stores/useSalePaymentDeleteStore'
 export { salePaymentsService } from './services/sale-payments.service'

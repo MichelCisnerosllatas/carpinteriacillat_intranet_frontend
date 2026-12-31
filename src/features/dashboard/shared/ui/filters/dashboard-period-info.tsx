@@ -11,13 +11,13 @@ type Props = {
   comparison?: DashboardComparisonDto
 }
 
-// Línea con el rango aplicado y la FECHA DE CORTE visible (spec §3: "filtros visibles y fecha
+// Datos de la línea de contexto (los ordena DashboardPageFrame): el rango aplicado y la FECHA DE CORTE visible (spec §3: "filtros visibles y fecha
 // de corte explícita"), más la comparación y el alcance de sucursales si corresponde.
 export function DashboardPeriodInfo({ period, comparison }: Props) {
   if (!period) return null
 
   return (
-    <div className='text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-xs'>
+    <>
       <span className='flex items-center gap-1.5'>
         <CalendarClock className='h-3.5 w-3.5' />
         <span>
@@ -40,6 +40,6 @@ export function DashboardPeriodInfo({ period, comparison }: Props) {
         period.branch_names && <span>Sucursales: {period.branch_names}</span>
       )}
       {period.scope_note && <span>{period.scope_note}</span>}
-    </div>
+    </>
   )
 }

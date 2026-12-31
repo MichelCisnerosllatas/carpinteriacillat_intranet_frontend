@@ -18,6 +18,7 @@ import { VISIBILITY_STATES } from '@/shared/config/entity-states'
 import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { useSectionItemDetailListStore } from '../../stores/useSectionItemDetailListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useSectionItemDetailDeleteStore } from '../../stores/useSectionItemDetailDeleteStore'
 import { sectionItemDetailsColumns, sectionItemDetailsScopedColumns } from './section-item-details-columns'
 import { ErrorState } from '@/widgets/error/error-state'
@@ -63,7 +64,7 @@ export function SectionItemDetailsTable({ idSectionItem }: { idSectionItem?: num
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load({ id_section_item: idSectionItem }) }, [idSectionItem])
+  useEffect(() => { void loadOnEnter(useSectionItemDetailListStore, { id_section_item: idSectionItem }) }, [idSectionItem])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
   // disparar la petición y encender la barra, para no parpadear en cada tecla.

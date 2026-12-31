@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
 import { proformaTemplatesService } from '../services/proforma-templates.service'
 import { getStateOption } from '@/shared/config/entity-states'
 import { useProformaTypeSelectStore } from '@/features/proformas/types'
@@ -216,3 +217,6 @@ export const useProformaTemplateListStore = create<State & Action>((set, get) =>
       filters: defaultFilters,
     }),
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useProformaTemplateListStore)

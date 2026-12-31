@@ -15,7 +15,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import {
   Bot,
   Eye,
-  Loader2,
   Mic,
   MonitorSmartphone,
   Palette,
@@ -24,14 +23,13 @@ import {
   Timer,
   UserRoundCheck,
 } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { NumberInput } from '@/shared/ui/number-input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { VisibilityToggle } from '@/shared/ui/visibility-toggle'
 import { IconPicker } from '@/shared/ui/icon-picker/icon-picker'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
@@ -144,15 +142,15 @@ export function ChatbotSettingsForm() {
               {/* ── Visibilidad y posición ── */}
               <TabsContent value="visibility" className="flex flex-col gap-4 pt-4">
                 <fieldset disabled={!canEdit} className="contents">
-                <Card>
-                  <CardHeader><CardTitle className="text-base">Chatbot en el sitio web</CardTitle></CardHeader>
+                <Card className="gap-4 py-4">
+                  <CardHeader><CardTitle className="text-sm">Chatbot en el sitio web</CardTitle></CardHeader>
                   <CardContent className="flex flex-col gap-3">
                     <FormField control={form.control} name="chatbot_state" render={({ field }) => (
-                      <FormItem className="flex items-center justify-between gap-3 rounded-lg border border-dashed p-3">
+                      <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
                         <div className="flex items-start gap-2.5">
                           <Bot className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                           <div>
-                            <FormLabel className="font-normal">Mostrar chatbot en el sitio web</FormLabel>
+                            <FormLabel>Mostrar chatbot en el sitio web</FormLabel>
                             <p className="text-xs text-muted-foreground">Apagarlo lo oculta en TODAS las páginas, sin borrar conversaciones ni opciones.</p>
                           </div>
                         </div>
@@ -168,8 +166,8 @@ export function ChatbotSettingsForm() {
                   </CardContent>
                 </Card>
 
-                <Card>
-                  <CardHeader><CardTitle className="text-base">Posición del botón flotante</CardTitle></CardHeader>
+                <Card className="gap-4 py-4">
+                  <CardHeader><CardTitle className="text-sm">Posición del botón flotante</CardTitle></CardHeader>
                   <CardContent className="flex flex-col gap-4">
                     <FormField control={form.control} name="position" render={({ field }) => (
                       <FormItem>
@@ -190,7 +188,7 @@ export function ChatbotSettingsForm() {
                             </button>
                           ))}
                         </div>
-                        <FormDescription className="text-xs">
+                        <FormDescription>
                           Si cae en la misma esquina que el botón de WhatsApp, la web los apila (chat arriba, WhatsApp abajo) usando esta separación.
                         </FormDescription>
                         <FormMessage />
@@ -222,8 +220,8 @@ export function ChatbotSettingsForm() {
               {/* ── Apariencia ── */}
               <TabsContent value="appearance" className="flex flex-col gap-4 pt-4">
                 <fieldset disabled={!canEdit} className="contents">
-                <Card>
-                  <CardHeader><CardTitle className="text-base">Colores e ícono</CardTitle></CardHeader>
+                <Card className="gap-4 py-4">
+                  <CardHeader><CardTitle className="text-sm">Colores e ícono</CardTitle></CardHeader>
                   <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <FormField control={form.control} name="primary_color" render={({ field }) => (
                       <FormItem>
@@ -240,7 +238,7 @@ export function ChatbotSettingsForm() {
                             <Input value={field.value} onChange={field.onChange} maxLength={7} className="font-mono" />
                           </FormControl>
                         </div>
-                        <FormDescription className="text-xs">Botón flotante, header del chat y burbujas del cliente.</FormDescription>
+                        <FormDescription>Botón flotante, header del chat y burbujas del cliente.</FormDescription>
                         <FormMessage />
                       </FormItem>
                     )} />
@@ -250,7 +248,7 @@ export function ChatbotSettingsForm() {
                         <FormControl>
                           <IconPicker value={field.value} onValueChange={(v) => field.onChange(v ?? '')} />
                         </FormControl>
-                        <FormDescription className="text-xs">Se ve en el círculo flotante que abre el chat.</FormDescription>
+                        <FormDescription>Se ve en el círculo flotante que abre el chat.</FormDescription>
                         <FormMessage />
                       </FormItem>
                     )} />
@@ -265,7 +263,7 @@ export function ChatbotSettingsForm() {
                             ))}
                           </SelectContent>
                         </Select>
-                        <FormDescription className="text-xs">
+                        <FormDescription>
                           Llama la atención del visitante. Se detiene al pasar el mouse y mientras el chat está abierto. Mírala en la vista previa del sitio.
                         </FormDescription>
                         <FormMessage />
@@ -273,8 +271,8 @@ export function ChatbotSettingsForm() {
                     )} />
                   </CardContent>
                 </Card>
-                <Card>
-                  <CardHeader><CardTitle className="text-base">Header del chat</CardTitle></CardHeader>
+                <Card className="gap-4 py-4">
+                  <CardHeader><CardTitle className="text-sm">Header del chat</CardTitle></CardHeader>
                   <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <TextField control={form.control} name="header_title" label="Título" maxLength={80} placeholder="Asistente virtual" />
                     <TextField control={form.control} name="header_subtitle" label="Subtítulo (opcional)" maxLength={120} placeholder="Te respondemos al instante" />
@@ -286,8 +284,8 @@ export function ChatbotSettingsForm() {
               {/* ── Comportamiento ── */}
               <TabsContent value="behavior" className="flex flex-col gap-4 pt-4">
                 <fieldset disabled={!canEdit} className="contents">
-                <Card>
-                  <CardHeader><CardTitle className="text-base">Textos del chat</CardTitle></CardHeader>
+                <Card className="gap-4 py-4">
+                  <CardHeader><CardTitle className="text-sm">Textos del chat</CardTitle></CardHeader>
                   <CardContent className="flex flex-col gap-4">
                     <FormField control={form.control} name="welcome_message" render={({ field }) => (
                       <FormItem>
@@ -295,7 +293,7 @@ export function ChatbotSettingsForm() {
                         <FormControl>
                           <Textarea rows={3} maxLength={500} value={field.value} onChange={field.onChange} />
                         </FormControl>
-                        <FormDescription className="text-xs">Aparece en la pantalla inicial y como primer mensaje de cada conversación.</FormDescription>
+                        <FormDescription>Aparece en la pantalla inicial y como primer mensaje de cada conversación.</FormDescription>
                         <FormMessage />
                       </FormItem>
                     )} />
@@ -303,8 +301,8 @@ export function ChatbotSettingsForm() {
                   </CardContent>
                 </Card>
 
-                <Card>
-                  <CardHeader><CardTitle className="text-base">Comportamiento</CardTitle></CardHeader>
+                <Card className="gap-4 py-4">
+                  <CardHeader><CardTitle className="text-sm">Comportamiento</CardTitle></CardHeader>
                   <CardContent className="flex flex-col gap-3">
                     <SwitchRow
                       control={form.control} name="allow_voice" icon={Mic}
@@ -345,9 +343,9 @@ export function ChatbotSettingsForm() {
             </Tabs>
           </div>
 
-          <Card className="h-fit xl:col-span-4">
+          <Card className="gap-4 py-4 h-fit xl:col-span-4">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base"><MonitorSmartphone className="size-4" />Así se vería</CardTitle>
+              <CardTitle className="flex items-center gap-2 text-sm"><MonitorSmartphone className="size-4" />Así se vería</CardTitle>
             </CardHeader>
             <CardContent>
               <ChatbotMiniPreview values={values} />
@@ -358,15 +356,11 @@ export function ChatbotSettingsForm() {
           </Card>
         </div>
 
-        <Separator />
-        {error && <AlertError title="Error al actualizar" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        {canEdit && (
-          <div className="flex items-center justify-end gap-3 pb-6">
-            <Button type="submit" disabled={isSubmitting} className="min-w-28">
-              {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Guardando...</> : 'Guardar'}
-            </Button>
-          </div>
-        )}
+        <FormActions
+          isSubmitting={isSubmitting}
+          canSubmit={canEdit}
+          alert={error && <AlertError title="Error al actualizar" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
     </Form>
   )

@@ -5,16 +5,15 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Loader2, LayoutGrid, FileText, MapPin, Activity, MessageCircle } from 'lucide-react'
+import { LayoutGrid, FileText, MapPin, Activity, MessageCircle } from 'lucide-react'
 import { FormSkeleton } from '@/shared/ui/form-skeleton'
 import { Alert, AlertTitle, AlertDescription } from '@/shared/ui/alert'
-import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { NumberInput } from '@/shared/ui/number-input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { VisibilityToggle } from '@/shared/ui/visibility-toggle'
 import { swalConfirm, swalSuccess } from '@/shared/lib/swal'
@@ -284,7 +283,7 @@ export function SectionItemForm({ mode, id }: { mode: 'create' | 'edit'; id?: st
       await swalSuccess(isEdit ? 'Actualizado' : 'Creado', label)
       goBackOrFallback(router, '/section-items')
     } else {
-      applyApiErrors(form, fieldErrors)
+      applyApiErrors(form, useSectionItemFormStore.getState().fieldErrors)
     }
   }
 
@@ -352,8 +351,8 @@ export function SectionItemForm({ mode, id }: { mode: 'create' | 'edit'; id?: st
             )}
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <Card>
-                <CardHeader><CardTitle className="flex items-center gap-2 text-base"><LayoutGrid className="size-4" />Datos generales</CardTitle></CardHeader>
+              <Card className="gap-4 py-4">
+                <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><LayoutGrid className="size-4" />Datos generales</CardTitle></CardHeader>
                 <CardContent className="flex flex-col gap-4">
                   {sectionField}
 
@@ -380,7 +379,7 @@ export function SectionItemForm({ mode, id }: { mode: 'create' | 'edit'; id?: st
                       <FormItem>
                         <FormLabel>Tipo</FormLabel>
                         <Select key={`type-${field.value}`} value={field.value || NO_TYPE} onValueChange={field.onChange}>
-                          <FormControl><SelectTrigger><SelectValue placeholder="Elegir tipo" /></SelectTrigger></FormControl>
+                          <FormControl><SelectTrigger className="w-full"><SelectValue placeholder="Elegir tipo" /></SelectTrigger></FormControl>
                           <SelectContent>
                             {allowedTypes ? (
                               // Sección con varios tipos permitidos: solo esos
@@ -423,12 +422,12 @@ export function SectionItemForm({ mode, id }: { mode: 'create' | 'edit'; id?: st
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Activity className="size-4" />Estado</CardTitle></CardHeader>
+              <Card className="gap-4 py-4">
+                <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><Activity className="size-4" />Estado</CardTitle></CardHeader>
                 <CardContent className="flex flex-col gap-4">
                   <FormField control={form.control} name="sectionitem_state" render={({ field }) => (
-                    <FormItem className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                      <FormLabel className="font-normal">Mostrar en el sitio web</FormLabel>
+                    <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
+                      <FormLabel>Mostrar en el sitio web</FormLabel>
                       <FormControl>
                         <VisibilityToggle checked={field.value === 1} onCheckedChange={(v) => field.onChange(v ? 1 : 0)} />
                       </FormControl>
@@ -442,8 +441,8 @@ export function SectionItemForm({ mode, id }: { mode: 'create' | 'edit'; id?: st
               </Card>
             </div>
 
-            <Card>
-              <CardHeader><CardTitle className="flex items-center gap-2 text-base"><FileText className="size-4" />Contenido</CardTitle></CardHeader>
+            <Card className="gap-4 py-4">
+              <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><FileText className="size-4" />Contenido</CardTitle></CardHeader>
               <CardContent className="flex flex-col gap-4">
                 {(showField('title') || showField('subtitle')) && (
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -490,7 +489,7 @@ export function SectionItemForm({ mode, id }: { mode: 'create' | 'edit'; id?: st
                       )} />
                     )}
                     {(showField('value') || showField('suffix')) && (
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {showField('value') && (
                           <FormField control={form.control} name="sectionitem_value" render={({ field }) => (
                             <FormItem>
@@ -545,7 +544,7 @@ export function SectionItemForm({ mode, id }: { mode: 'create' | 'edit'; id?: st
                           <FormLabel>{sectionItemVariantLabel(watchedType)}</FormLabel>
                           {variantOptions ? (
                             <Select value={field.value || variantOptions[0]?.value} onValueChange={field.onChange}>
-                              <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                              <FormControl><SelectTrigger className="w-full"><SelectValue /></SelectTrigger></FormControl>
                               <SelectContent>
                                 {variantOptions.map((o) => (
                                   <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
@@ -615,8 +614,8 @@ export function SectionItemForm({ mode, id }: { mode: 'create' | 'edit'; id?: st
             </Card>
 
             {showLocation && (
-              <Card>
-                <CardHeader><CardTitle className="flex items-center gap-2 text-base"><MapPin className="size-4" />Ubicación</CardTitle></CardHeader>
+              <Card className="gap-4 py-4">
+                <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><MapPin className="size-4" />Ubicación</CardTitle></CardHeader>
                 <CardContent className="flex flex-col gap-4">
                   <div className="flex flex-col gap-1.5">
                     <LocationPicker
@@ -629,7 +628,7 @@ export function SectionItemForm({ mode, id }: { mode: 'create' | 'edit'; id?: st
                     />
                     <p className="text-xs text-muted-foreground">Hacé click en el mapa para ubicar el punto, o arrastrá el pin — los campos de abajo se actualizan solos. También podés escribirlos a mano.</p>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <FormField control={form.control} name="sectionitem_latitude" render={({ field }) => (
                       <FormItem>
                         <FormLabel>Latitud</FormLabel>
@@ -665,16 +664,12 @@ export function SectionItemForm({ mode, id }: { mode: 'create' | 'edit'; id?: st
           </>
         )}
 
-        <Separator />
-        {error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => goBackOrFallback(router, '/section-items')} disabled={isSubmitting}>Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-28">
-            {isSubmitting
-              ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{isEdit ? 'Guardando...' : 'Creando...'}</>
-              : isEdit ? 'Guardar' : 'Crear'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => goBackOrFallback(router, '/section-items')}
+          alert={error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
     </Form>
   )

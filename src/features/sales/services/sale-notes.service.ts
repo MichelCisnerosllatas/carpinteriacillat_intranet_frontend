@@ -5,8 +5,10 @@ import type {
   SaleNoteListResponseDto,
   SaleNotePostRequestDto,
   SaleNotePutRequestDto,
+  SaleNoteReasonsResponseDto,
   SaleNoteResponseDto,
 } from '../model/salenote.dto'
+import type { RecoverFilesResult, VoidPdfLinks } from '../model/sale-api-item.dto'
 import { SALE_NOTES_ENDPOINTS } from './sale-notes.endpoint'
 import { SUNAT_TIMEOUT } from './sales.service'
 
@@ -27,6 +29,13 @@ export const saleNotesService = {
 
   getById: async (id: number): Promise<SaleNoteResponseDto> => {
     const { data } = await apiClient.get<SaleNoteResponseDto>(SALE_NOTES_ENDPOINTS.v1.byId(id))
+    return data
+  },
+
+  getReasons: async (): Promise<SaleNoteReasonsResponseDto> => {
+    const { data } = await apiClient.get<SaleNoteReasonsResponseDto>(
+      SALE_NOTES_ENDPOINTS.v1.reasons
+    )
     return data
   },
 
@@ -85,6 +94,26 @@ export const saleNotesService = {
       SUNAT_TIMEOUT
     )
     return data
+  },
+
+  /** Volver a crear los archivos que se hayan borrado. No reenvía nada a SUNAT. */
+  recoverFiles: async (id: number): Promise<RecoverFilesResult> => {
+    const { data } = await apiClient.post<{ data: RecoverFilesResult }>(
+      SALE_NOTES_ENDPOINTS.v1.billingRecoverFiles(id),
+      {},
+      SUNAT_TIMEOUT
+    )
+    return data.data
+  },
+
+  /** Enlaces de los PDF con la marca "ANULADO". Si no existen, el backend los crea. */
+  getVoidPdf: async (id: number): Promise<VoidPdfLinks> => {
+    const { data } = await apiClient.post<{ data: VoidPdfLinks }>(
+      SALE_NOTES_ENDPOINTS.v1.billingVoidPdf(id),
+      {},
+      SUNAT_TIMEOUT
+    )
+    return data.data
   },
 
   /** Contenido de un documento (solo cuando todavía no tiene enlace directo). */

@@ -109,13 +109,12 @@ export function SalesRowActions({ row }: { row: Row<Sale> }) {
       cancelText: 'Cancelar',
       loading: { title: 'Actualizando estado...' },
       action: async ({ close, showError }) => {
-        const ok = await changeStatus(row.original.id, newStatus)
-        if (ok) {
+        const newBilling = await changeStatus(row.original.id, newStatus)
+        if (newBilling) {
           toastSuccess('Estado actualizado', `"${row.original.code}" ahora está ${opt.label.toLowerCase()}.`)
           close()
           // Con el envío automático, al emitir también se envió a SUNAT: se avisa el resultado.
-          const updated = useSaleListStore.getState().items.find((i) => i.id === sale.id)
-          if (newStatus === 'EMITIDA' && updated) notifyBillingResult(updated)
+          if (newStatus === 'EMITIDA') notifyBillingResult({ code: sale.code, billing: newBilling })
         } else {
           showError(useSaleDeleteStore.getState().error ?? 'No se pudo cambiar el estado.')
         }

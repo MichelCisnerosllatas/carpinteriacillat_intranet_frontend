@@ -5,7 +5,7 @@ import { TemplateTextsManager } from '@/features/proformas/template-texts'
 
 export function TextsTab({ templateId }: { templateId: number | null }) {
   return (
-    <Card>
+    <Card className="gap-4 py-4">
       <CardHeader>
         <CardTitle className="text-sm">Textos de la plantilla</CardTitle>
       </CardHeader>

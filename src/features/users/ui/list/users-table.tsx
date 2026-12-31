@@ -15,10 +15,13 @@ import { DataTableViewOptions } from '@/shared/ui/data-table/view-options'
 import { DataTableBulkActions } from '@/shared/ui/data-table/bulk-actions'
 import { TableLoadingBar } from '@/shared/ui/data-table/table-loading-bar'
 import { DataTableFilterActions } from '@/shared/ui/data-table/filter-actions'
+import { DataTableFilterChips, getDateChips, type FilterChip } from '@/shared/ui/data-table/filter-chips'
+import { DataTableFilterPanel } from '@/shared/ui/data-table/filter-panel'
 import { ENTITY_STATES } from '@/shared/config/entity-states'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { useUserListStore } from '@/features/users/stores/useUserListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useUserDeleteStore } from '../../stores/useUserDeleteStore'
 import { useCan } from '@/features/auth/hooks/usePermission'
 import { UsersError } from '../users-error'
@@ -65,7 +68,7 @@ export function UsersTable() {
   const appliedSearch = useRef(search)
 
   useEffect(() => {
-    void load()
+    void loadOnEnter(useUserListStore)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -113,6 +116,7 @@ export function UsersTable() {
   const handleRoleChange = (value: string) => { setRole(value); applyFilters({ role: value }) }
   const handleDateFromChange = (value: string) => { setDateFrom(value); applyFilters({ dateFrom: value }) }
   const handleDateToChange = (value: string) => { setDateTo(value); applyFilters({ dateTo: value }) }
+  const handleDatesClear = () => { setDateFrom(''); setDateTo(''); applyFilters({ dateFrom: '', dateTo: '' }) }
 
   const table = useReactTable({
     data: users,
@@ -166,6 +170,14 @@ export function UsersTable() {
   }
 
   const hasActiveFilters = search !== '' || state !== 'all' || role !== 'all' || dateFrom !== '' || dateTo !== ''
+
+  // Filtros del panel que están puestos (se muestran como etiquetas bajo la barra)
+  const filterChips: FilterChip[] = [
+    ...(role !== 'all'
+      ? [{ label: 'Rol', value: roleOptions.find((o) => o.value === role)?.label ?? role, onRemove: () => handleRoleChange('all') }]
+      : []),
+    ...getDateChips(dateFrom, dateTo, handleDatesClear),
+  ]
 
   const handleBulkActivate = async () => {
     setIsBulkLoading(true)
@@ -246,26 +258,27 @@ export function UsersTable() {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Rol</span>
-            <Select value={role} disabled={isFetching} onValueChange={handleRoleChange}>
-              <SelectTrigger className="h-8 w-full sm:w-[155px]"><SelectValue placeholder="Rol" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos los roles</SelectItem>
-                {roleOptions.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Fecha desde</span>
-            <Input type="date" value={dateFrom} disabled={isFetching} onChange={(e) => handleDateFromChange(e.target.value)} className="h-8 w-full sm:w-[145px]" />
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Fecha hasta</span>
-            <Input type="date" value={dateTo} disabled={isFetching} onChange={(e) => handleDateToChange(e.target.value)} className="h-8 w-full sm:w-[145px]" />
-          </div>
+          <DataTableFilterPanel
+            activeCount={filterChips.length}
+            dateFrom={dateFrom}
+            dateTo={dateTo}
+            onDateFromChange={handleDateFromChange}
+            onDateToChange={handleDateToChange}
+            disabled={isFetching}
+          >
+            <div className="flex flex-col gap-1">
+              <span className="text-xs text-muted-foreground">Rol</span>
+              <Select value={role} disabled={isFetching} onValueChange={handleRoleChange}>
+                <SelectTrigger className="h-8 w-full"><SelectValue placeholder="Rol" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos los roles</SelectItem>
+                  {roleOptions.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </DataTableFilterPanel>
           <div className="flex flex-col justify-end">
             <DataTableFilterActions
               onClear={resetFilters}
@@ -278,6 +291,8 @@ export function UsersTable() {
         <DataTableViewOptions table={table} />
       </div>
 
+      <DataTableFilterChips chips={filterChips} disabled={isFetching} />
+
       <div className="overflow-hidden rounded-md border">
         <Table>
           <TableHeader>
@@ -288,7 +303,7 @@ export function UsersTable() {
                     key={header.id}
                     colSpan={header.colSpan}
                     className={cn(
-                      'whitespace-nowrap bg-background group-hover/row:bg-muted',
+                      'whitespace-nowrap bg-muted',
                       (header.column.columnDef.meta as { className?: string })?.className
                     )}
                   >

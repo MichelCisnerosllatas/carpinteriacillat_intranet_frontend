@@ -18,6 +18,7 @@ import { ErrorState } from '@/widgets/error/error-state'
 import { CircleProgressIndicatorPage } from '@/widgets/CircleProgressIndicatorPage'
 import { chatbotOptionsService } from '@/features/chatbot/options'
 import { useChatbotConversationListStore } from '../../stores/useChatbotConversationListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useChatbotConversationStatusStore } from '../../stores/useChatbotConversationStatusStore'
 import { useChatbotConversationDeleteStore } from '../../stores/useChatbotConversationDeleteStore'
 import { CHATBOT_CONVERSATION_STATUSES, getChatbotConversationStatus } from '../../data/data'
@@ -43,7 +44,7 @@ export function ChatbotConversationsTable() {
     pageSize: filters.per_page ?? 20,
   }), [filters.page, filters.per_page])
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useChatbotConversationListStore) }, [])
 
   // Opciones para el filtro "Opción" (incluye inactivas: hay conversaciones viejas que las usaron).
   useEffect(() => {

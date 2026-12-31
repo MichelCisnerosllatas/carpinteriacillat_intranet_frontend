@@ -122,7 +122,7 @@ export function FurnitureDetail({ id }: { id: string }) {
       <div className="flex flex-col gap-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <h2 className="text-2xl font-bold leading-tight">{item.name}</h2>
+            <h2 className="text-lg font-semibold leading-tight">{item.name}</h2>
             <Badge variant="outline" className={cn('w-fit text-xs', stateOpt.badge)}>
               {stateOpt.label}
             </Badge>

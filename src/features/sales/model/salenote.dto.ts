@@ -1,6 +1,7 @@
 import type { LinksPaginationType } from '@/shared/type/linksPagination.type'
 import type { MetaPaginationType } from '@/shared/type/metaPagination.type'
-import type { NoteCode, NoteReason } from '../data/note'
+import type { NoteCode, NoteReason, ReasonKind } from '../data/note'
+import type { InstallmentDto } from '../lib/installments'
 import type { SaleBillingApiBlock, SaleJoinApiItem } from './sale-api-item.dto'
 
 export type SaleNoteApiItem = {
@@ -10,6 +11,8 @@ export type SaleNoteApiItem = {
   issue_date: string
   reason_code: string
   reason_description: string
+  reason_kind: ReasonKind
+  with_igv: boolean
   subtotal: string
   tax: string
   total: string
@@ -27,16 +30,23 @@ export type SaleNoteApiItem = {
     id: number
     sale_detail_id: number | null
     description: string
+    original_description: string | null
+    original_quantity: string | null
+    original_unit_price: string | null
+    original_total: string | null
     quantity: string
     unit_price: string
     subtotal: string
     tax: string
     total: string
   }[]
+  installments: InstallmentDto[]
 }
 
 export type SaleNoteListRequestDto = {
   document_code?: NoteCode
+  /** Estado en SUNAT, uno o varios (ver data/billing.ts). */
+  billing_status?: string[]
   sale_id?: number
   search?: string
   branch_ids?: number[]
@@ -60,14 +70,26 @@ export type SaleNoteResponseDto = {
   data: SaleNoteApiItem
 }
 
-/** Lo que necesita el formulario: la venta, los motivos de SUNAT y el máximo para crédito. */
+/** Motivos de SUNAT de cada tipo de nota. */
+export type SaleNoteReasonsResponseDto = {
+  success: boolean
+  message: string
+  data: Record<NoteCode, NoteReason[]>
+}
+
+export type NoteNumbers = Record<NoteCode, { series: string; next_correlative: number } | null>
+
+/** La venta elegida en el formulario y el máximo para notas de crédito. */
 export type SaleNoteFormDataResponseDto = {
   success: boolean
   message: string
   data: {
     sale: SaleJoinApiItem
-    reasons: Record<NoteCode, NoteReason[]>
     credit_available: number
+    /** true = SUNAT la recibió al crédito: admite el motivo 13. */
+    is_credit_sale: boolean
+    /** Serie y próximo número de cada tipo de nota. null = falta crear ese comprobante. */
+    next_numbers?: NoteNumbers
   }
 }
 
@@ -75,7 +97,11 @@ export type SaleNoteFormDataResponseDto = {
 export type SaleNotePutRequestDto = {
   reason_code: string
   reason_description?: string
-  details: {
+  /** Solo en débito por interés o penalidad: false = sin IGV. */
+  with_igv?: boolean
+  /** Solo con el motivo 13, que no lleva productos. */
+  installments?: InstallmentDto[]
+  details?: {
     sale_detail_id: number | null
     description: string
     quantity: number

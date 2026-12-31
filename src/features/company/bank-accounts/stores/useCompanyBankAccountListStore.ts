@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
 import { companyBankAccountsService } from '../services/company-bank-accounts.service'
 import { getStateOption } from '@/shared/config/entity-states'
 import type { CompanyBankAccountListRequestDto, CompanyBankAccountApiItem } from '../model/companybankaccountget.dto'
@@ -92,3 +93,6 @@ export const useCompanyBankAccountListStore = create<State & Action>((set, get) 
     message: null, items: [], links: null, meta: null, filters: defaultFilters,
   }),
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useCompanyBankAccountListStore)

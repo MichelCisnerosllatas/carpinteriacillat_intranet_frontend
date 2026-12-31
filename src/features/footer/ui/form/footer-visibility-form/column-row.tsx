@@ -20,11 +20,11 @@ export function ColumnRow({
 }) {
   return (
     <FormField control={control} name={name} render={({ field }) => (
-      <FormItem className="flex items-center justify-between gap-3 rounded-lg border p-3">
+      <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
         <div className="flex min-w-0 items-start gap-2.5">
           <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0">
-            <FormLabel className="font-normal">{label}</FormLabel>
+            <FormLabel>{label}</FormLabel>
             <p className="text-xs text-muted-foreground">{description}</p>
           </div>
         </div>

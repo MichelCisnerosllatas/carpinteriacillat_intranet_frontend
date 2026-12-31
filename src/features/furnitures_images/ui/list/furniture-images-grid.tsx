@@ -17,6 +17,7 @@ import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalConfirm, swalDeleteConfirm } from '@/shared/lib/swal'
 import { useCan } from '@/features/auth/hooks/usePermission'
 import { useFurnitureImageListStore } from '../../stores/useFurnitureImageListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useFurnitureImageFormStore } from '../../stores/useFurnitureImageFormStore'
 import type { FurnitureImage } from '../../data/schema'
 import { FurnitureImageCard } from './furniture-image-card'
@@ -44,7 +45,7 @@ export function FurnitureImagesGrid() {
   /** true solo mientras hay un fetch disparado por el usuario (filtro/búsqueda/paginación) — no en la carga automática al entrar al módulo. Controla la TableLoadingBar. */
   const [isUserFetching, setIsUserFetching] = useState(false)
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useFurnitureImageListStore) }, [])
 
   // Estado es una acción discreta (una selección), no texto que se esté escribiendo: se
   // dispara de inmediato, sin debounce.

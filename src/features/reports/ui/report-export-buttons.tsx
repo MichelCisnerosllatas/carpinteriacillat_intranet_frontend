@@ -42,6 +42,7 @@ export function ReportExportButtons({ disabled = false }: { disabled?: boolean }
   return (
     <>
       <IconButton
+        className='size-8'
         label='Exportar Excel'
         onClick={() => handleExport('xlsx')}
         disabled={isBusy}
@@ -54,6 +55,7 @@ export function ReportExportButtons({ disabled = false }: { disabled?: boolean }
         }
       />
       <IconButton
+        className='size-8'
         label='Exportar PDF'
         onClick={() => handleExport('pdf')}
         disabled={isBusy}

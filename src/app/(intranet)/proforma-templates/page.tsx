@@ -15,12 +15,12 @@ export default function ProformaTemplatesPage() {
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Plantillas de Proforma</h2>
-            <p className="text-muted-foreground">Diseños de PDF para proformas</p>
+            <h2 className="text-lg font-semibold tracking-tight">Plantillas de Proforma</h2>
+            <p className="text-[13px] text-muted-foreground">Diseños de PDF para proformas</p>
           </div>
           {/* Solo si tiene permiso de crear plantillas (ver ROLES_Y_PERMISOS.md) */}
           <Can permission="proforma_templates.create">
-            <Button asChild className="space-x-1">
+            <Button asChild>
               <Link href="/proforma-templates/create"><FileStack size={18} /><span>Nueva Plantilla</span></Link>
             </Button>
           </Can>

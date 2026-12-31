@@ -12,7 +12,7 @@ export function CompanyBankAccountsPrimaryButtons() {
 
   return (
     <div className="flex gap-2">
-      <Button asChild className="space-x-1">
+      <Button asChild>
         <Link href="/company-bank-accounts/create">
           <Landmark size={18} />
           <span>Nueva Cuenta Bancaria</span>

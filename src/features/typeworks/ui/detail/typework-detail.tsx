@@ -96,7 +96,7 @@ export function TypeWorkDetail({ id }: { id: string }) {
                 Tipo de trabajo
               </p>
 
-              <h2 className="mt-0.5 break-words text-xl font-semibold leading-tight tracking-tight">
+              <h2 className="mt-0.5 break-words text-lg font-semibold leading-tight tracking-tight">
                 {item.name}
               </h2>
             </div>

@@ -6,14 +6,13 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useRouter } from 'next/navigation'
-import { Loader2, Package } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
+import { Package } from 'lucide-react'
 import { Input } from '@/shared/ui/input'
 import { NumberInput } from '@/shared/ui/number-input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { swalConfirm, swalSuccess } from '@/shared/lib/swal'
 import { ENTITY_STATES } from '@/shared/config/entity-states'
@@ -104,18 +103,18 @@ export function ProductServiceForm({ mode, id }: { mode: 'create' | 'edit'; id?:
       await swalSuccess(isEdit ? 'Actualizado' : 'Creado', values.name)
       router.push('/products-services')
     } else {
-      applyApiErrors(form, fieldErrors)
+      applyApiErrors(form, useProductServiceFormStore.getState().fieldErrors)
     }
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4 max-w-lg">
-        <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Package className="size-4" />Información general</CardTitle></CardHeader>
-          <CardContent className="flex flex-col gap-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4 max-w-2xl">
+        <Card className="gap-4 py-4">
+          <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><Package className="size-4" />Información general</CardTitle></CardHeader>
+          <CardContent className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
             <FormField control={form.control} name="name" render={({ field }) => (
-              <FormItem>
+              <FormItem className="sm:col-span-2">
                 <FormLabel>Nombre <span className="text-destructive">*</span></FormLabel>
                 <FormControl><Input placeholder="Ej: Instalación a domicilio" maxLength={255} {...field} /></FormControl>
                 <FormMessage />
@@ -123,14 +122,14 @@ export function ProductServiceForm({ mode, id }: { mode: 'create' | 'edit'; id?:
             )} />
 
             <FormField control={form.control} name="description" render={({ field }) => (
-              <FormItem>
+              <FormItem className="sm:col-span-2">
                 <FormLabel>Descripción</FormLabel>
                 <FormControl><Textarea placeholder="Descripción opcional" className="resize-none" rows={3} {...field} /></FormControl>
                 <FormMessage />
               </FormItem>
             )} />
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-2">
               <FormField control={form.control} name="unit" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Unidad</FormLabel>
@@ -159,7 +158,7 @@ export function ProductServiceForm({ mode, id }: { mode: 'create' | 'edit'; id?:
               <FormItem>
                 <FormLabel>Tipo</FormLabel>
                 <Select value={field.value} onValueChange={(v) => field.onChange(v as 'product' | 'service')}>
-                  <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                  <FormControl><SelectTrigger className="w-full"><SelectValue /></SelectTrigger></FormControl>
                   <SelectContent>
                     {PRODUCT_SERVICE_TYPES.map((t) => (
                       <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
@@ -185,10 +184,10 @@ export function ProductServiceForm({ mode, id }: { mode: 'create' | 'edit'; id?:
             )} />
 
             <FormField control={form.control} name="status" render={({ field }) => (
-              <FormItem>
+              <FormItem className="sm:col-span-2">
                 <FormLabel>Estado</FormLabel>
                 <Select key={`state-${field.value}`} value={String(field.value)} onValueChange={(v) => field.onChange(Number(v))}>
-                  <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                  <FormControl><SelectTrigger className="w-full"><SelectValue /></SelectTrigger></FormControl>
                   <SelectContent>
                     {ENTITY_STATES.map((s) => (
                       <SelectItem key={s.value} value={String(s.value)}>{s.label}</SelectItem>
@@ -201,14 +200,12 @@ export function ProductServiceForm({ mode, id }: { mode: 'create' | 'edit'; id?:
           </CardContent>
         </Card>
 
-        <Separator />
-        {error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => router.push('/products-services')} disabled={isSubmitting}>Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-28">
-            {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{isEdit ? 'Guardando...' : 'Creando...'}</> : isEdit ? 'Guardar' : 'Crear'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => router.push('/products-services')}
+          alert={error && <AlertError title={isEdit ? 'Error al actualizar' : 'Error al crear'} message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
     </Form>
   )

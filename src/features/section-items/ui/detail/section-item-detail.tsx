@@ -102,7 +102,7 @@ export function SectionItemDetail({ id }: { id: string }) {
             </div>
             <div className="flex flex-col gap-2">
               <div>
-                <h2 className="text-xl font-bold leading-tight sm:text-2xl">{item.title || item.label || `Item #${item.id}`}</h2>
+                <h2 className="text-lg font-semibold leading-tight">{item.title || item.label || `Item #${item.id}`}</h2>
                 {item.subtitle && <p className="text-sm text-muted-foreground">{item.subtitle}</p>}
               </div>
               <div className="flex flex-wrap items-center gap-2">

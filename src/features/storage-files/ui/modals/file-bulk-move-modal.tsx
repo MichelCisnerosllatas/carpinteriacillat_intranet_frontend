@@ -6,6 +6,7 @@ import { Button } from '@/shared/ui/button'
 import { Label } from '@/shared/ui/label'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/shared/ui/dialog'
 import { FolderPicker } from '@/shared/ui/folder-picker'
+import { BILLING_SECTION, SERVER_FOLDERS_API } from '@/features/storage-folders/lib/server-storage'
 import { toastSuccess, toastError } from '@/shared/lib/toast'
 import { useStorageFileActionStore } from '../../stores/useStorageFileActionStore'
 import { useStorageFileListStore } from '../../stores/useStorageFileListStore'
@@ -68,6 +69,8 @@ export function FileBulkMoveModal({ open, onClose, onDone, files: filesProp }: F
           <div className="flex flex-col gap-1.5">
             <Label className="text-xs">Carpeta destino</Label>
             <FolderPicker
+              apiPath={SERVER_FOLDERS_API}
+              hiddenPaths={[BILLING_SECTION]}
               value={destFolder || undefined}
               onChange={setDestFolder}
               onClear={() => setDestFolder('')}

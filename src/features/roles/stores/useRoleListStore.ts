@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
 import { rolesService } from '@/features/roles/services/roles.service'
 import type { RoleListRequestDto } from '@/features/roles/model/roleget.dto'
 import type { LinksPaginationType } from '@/shared/type/linksPagination.type'
@@ -132,3 +133,6 @@ export const useRoleListStore = create<State & Action>((set, get) => ({
       filters: defaultFilters,
     }),
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useRoleListStore)

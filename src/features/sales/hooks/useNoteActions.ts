@@ -20,6 +20,7 @@ export function useNoteActions(note: SaleNote, onDone: () => void) {
       void: async (reason) =>
         mapNoteFromApi((await saleNotesService.voidBilling(note.id, reason)).data),
       check: async () => mapNoteFromApi((await saleNotesService.checkBilling(note.id)).data),
+      recoverFiles: () => saleNotesService.recoverFiles(note.id),
     },
     onDone,
   })

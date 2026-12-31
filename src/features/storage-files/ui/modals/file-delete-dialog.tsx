@@ -28,7 +28,7 @@ export function FileDeleteDialog({ open, file, onClose, onDeleted }: FileDeleteD
       onDeleted()
       onClose()
     } else {
-      toastError('Error', error ?? 'No se pudo eliminar.')
+      toastError('Error', useStorageFileActionStore.getState().error ?? 'No se pudo eliminar.')
     }
   }
 

@@ -1,5 +1,6 @@
 //src/features/auth/stores/auth.store.ts;
 import { create } from 'zustand';
+import { markDataChanged } from '@/shared/lib/list-refresh/data-changes'
 import { authService } from '../services/auth.service';
 import { TokenStorage } from '../storage/token.storage';
 import { AuthStorage } from '@/features/auth/storage/auth.storage'
@@ -118,6 +119,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
       const branches = get().session?.user.branches ?? []
       if (!branches.some((b) => b.id === id)) return
       ActiveBranchStorage.set(id)
+      markDataChanged() // los listados se vuelven a pedir con la sucursal nueva
       set({ activeBranchId: id })
     },
 

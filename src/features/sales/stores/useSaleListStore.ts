@@ -1,4 +1,8 @@
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
+import { UNBILLED_STATUSES } from '../data/billing'
+import { installmentsFromDto } from '../lib/installments'
+import { getAffectation } from '../lib/sale-pos/tax-operations'
 import { salesService } from '../services/sales.service'
 import type { SaleListRequestDto, SaleJoinApiItem } from '../model/saleget.dto'
 import type { LinksPaginationType } from '@/shared/type/linksPagination.type'
@@ -17,6 +21,9 @@ type State = {
   meta: MetaPaginationType | null
   filters: SaleListRequestDto
   currentItem: Sale | null
+  /** Carga de UNA venta (loadOne). Va aparte de la lista para que no se mezclen. */
+  isFetchingOne: boolean
+  oneError: string | null
   /** false = load() reutiliza los datos ya cargados (hasLoaded) en vez de pedirlos de nuevo. Por defecto true: la pantalla vuelve a pedir la lista cada vez que se entra a la ruta. */
   forceReload: boolean
 }
@@ -29,13 +36,16 @@ type Action = {
   reset: () => void
 }
 
+// Número de la última petición de loadOne: una respuesta atrasada no pisa a la venta que está abierta.
+let lastLoadOne = 0
+
 const defaultFilters: SaleListRequestDto = {
   page: 1,
   per_page: 10,
   search: '',
   status: undefined,
   payment_status: undefined,
-  billing_status: undefined,
+  billing_status: UNBILLED_STATUSES, // las aceptadas y anuladas están en Facturación
   client_id: undefined,
   user_id: undefined,
   date_from: '',
@@ -58,11 +68,30 @@ export const mapBillingFromApi = (billing?: SaleBillingApiBlock): SaleBilling =>
         cdr: billing.files.cdr_xml ?? null,
       }
     : null,
+  void: billing?.void
+    ? {
+        isAccepted: billing.void.accepted,
+        reason: billing.void.reason,
+        requestedAt: billing.void.requested_at,
+        ticket: billing.void.ticket,
+        files: {
+          pdfA4: billing.void.files.pdf_a4 ?? null,
+          pdfTicket: billing.void.files.pdf_ticket_80 ?? null,
+          xml: billing.void.files.xml ?? null,
+          cdr: billing.void.files.cdr_xml ?? null,
+        },
+      }
+    : null,
   canSend: billing?.can_send ?? false,
   canCorrect: billing?.can_correct ?? false,
   canVoid: billing?.can_void ?? false,
+  voidDaysLeft: billing?.void_days_left ?? null,
+  voidExpired: billing?.void_expired ?? false,
+  cancelledByNote: billing?.cancelled_by_note ?? null,
   canCheck: billing?.can_check ?? false,
   canCreateNote: billing?.can_create_note ?? false,
+  canRecover: billing?.can_recover ?? false,
+  autoCheck: billing?.auto_check ?? false,
 })
 
 export const mapSaleFromApi = (item: SaleJoinApiItem): Sale => ({
@@ -85,6 +114,7 @@ export const mapSaleFromApi = (item: SaleJoinApiItem): Sale => ({
   dueDate: item.due_date,
   dueDateFormatted: item.due_date_formatted,
   isTaxed: item.is_taxed,
+  igvAffectation: getAffectation(item.igv_affectation, item.is_taxed),
   igvRateApplied: item.igv_rate_applied !== null ? Number(item.igv_rate_applied) : null,
   paymentMethod: item.payment_method,
   subtotal: Number(item.subtotal),
@@ -104,6 +134,7 @@ export const mapSaleFromApi = (item: SaleJoinApiItem): Sale => ({
   status: item.status,
   billing: mapBillingFromApi(item.billing),
   observation: item.observation,
+  showObservation: item.show_observation ?? false,
   details: (item.details ?? []).map((d) => ({
     id: d.id,
     productServiceId: d.product_service_id,
@@ -123,7 +154,10 @@ export const mapSaleFromApi = (item: SaleJoinApiItem): Sale => ({
     paymentDate: p.payment_date,
     paymentMethod: p.payment_method,
     observation: p.observation,
+    createdAt: p.salepayment_created_at ?? p.created_at,
   })),
+  installments: installmentsFromDto(item.installments),
+  currentInstallments: installmentsFromDto(item.current_installments),
   createdAt: item.sale_created_at ?? item.created_at,
   updatedAt: item.sale_updated_at ?? item.updated_at ?? '',
 })
@@ -139,6 +173,8 @@ export const useSaleListStore = create<State & Action>((set, get) => ({
   meta: null,
   filters: defaultFilters,
   currentItem: null,
+  isFetchingOne: false,
+  oneError: null,
   forceReload: true,
 
   setForceReload: (value) => set({ forceReload: value }),
@@ -181,17 +217,25 @@ export const useSaleListStore = create<State & Action>((set, get) => ({
   },
 
   loadOne: async (id) => {
-    set({ isFetching: true })
+    const request = ++lastLoadOne
+    set({ isFetchingOne: true, oneError: null })
     try {
       const response = await salesService.getById(id)
       if (!response.success) throw new Error(response.message)
-      set({ isFetching: false, currentItem: mapSaleFromApi(response.data) })
+      if (request !== lastLoadOne) return true
+      const sale = mapSaleFromApi(response.data)
+      set((state) => ({
+        isFetchingOne: false,
+        currentItem: sale,
+        // También en la lista: si se vuelve a abrir, ya sale con el saldo nuevo.
+        items: state.items.map((item) => (item.id === id ? sale : item)),
+      }))
       return true
     } catch (error: any) {
+      if (request !== lastLoadOne) return false
       set({
-        isFetching: false,
-        isError: true,
-        message: error?.response?.data?.message ?? error?.message ?? 'Error al cargar.',
+        isFetchingOne: false,
+        oneError: error?.response?.data?.message ?? error?.message ?? 'Error al cargar.',
       })
       return false
     }
@@ -210,3 +254,6 @@ export const useSaleListStore = create<State & Action>((set, get) => ({
       filters: defaultFilters,
     }),
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useSaleListStore)

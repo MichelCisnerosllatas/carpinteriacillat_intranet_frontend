@@ -40,7 +40,7 @@ export function SaleGoalsView() {
         <div className="flex flex-col gap-1.5">
           <Label>Año</Label>
           <Select value={String(year)} onValueChange={(v) => void load(Number(v), currency)} disabled={isLoading}>
-            <SelectTrigger className="w-28">
+            <SelectTrigger size="sm" className="w-28">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -55,7 +55,7 @@ export function SaleGoalsView() {
         <div className="flex flex-col gap-1.5">
           <Label>Moneda</Label>
           <Select value={currency} onValueChange={(v) => void load(year, v)} disabled={isLoading}>
-            <SelectTrigger className="w-40">
+            <SelectTrigger size="sm" className="w-40">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

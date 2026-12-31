@@ -73,7 +73,7 @@ export function CompanyBranchSwitcher() {
               <CompanyLogo url={company?.logo_url} className="size-8" />
               <span className="grid min-w-0 flex-1 text-start leading-tight">
                 <span className="truncate font-semibold">{companyName}</span>
-                <span className="flex items-center gap-1 truncate text-xs text-muted-foreground">
+                <span className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
                   <MapPin className="size-3 shrink-0" />
                   <span className="truncate">{branchLabel}</span>
                 </span>

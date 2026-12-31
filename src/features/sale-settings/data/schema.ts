@@ -11,6 +11,8 @@ export const saleSettingSchema = z.object({
   igvExemptType: z.enum(['exonerado', 'inafecto']),
   /** Permitir enviar a SUNAT ventas con saldo pendiente. */
   billingAllowPendingBalance: z.boolean(),
+  /** Preguntar solo a SUNAT el resultado de las anulaciones. */
+  billingAutoCheckVoid: z.boolean(),
   status: z.number(),
   statusLabel: z.string(),
   statusValue: z.number(),

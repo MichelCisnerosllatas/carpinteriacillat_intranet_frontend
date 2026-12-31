@@ -18,7 +18,10 @@ import { DataTablePagination } from '@/shared/ui/data-table/pagination'
 import { DataTableViewOptions } from '@/shared/ui/data-table/view-options'
 import { TableLoadingBar } from '@/shared/ui/data-table/table-loading-bar'
 import { DataTableFilterActions } from '@/shared/ui/data-table/filter-actions'
+import { DataTableFilterChips, getDateChips, type FilterChip } from '@/shared/ui/data-table/filter-chips'
+import { DataTableFilterPanel } from '@/shared/ui/data-table/filter-panel'
 import { useUserDeviceListStore } from '../../stores/useUserDeviceListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { userDevicesColumns } from './user-devices-columns'
 import { UserDevicesError } from '../user-devices-error'
 import { CircleProgressIndicatorPage } from '@/widgets/CircleProgressIndicatorPage'
@@ -71,7 +74,7 @@ export function UserDevicesTable() {
 
   const appliedSearch = useRef(search)
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useUserDeviceListStore) }, [])
 
   // "Buscar" es texto libre: se espera a que el usuario deje de escribir (debounce) antes de
   // disparar la petición y encender la barra, para no parpadear en cada tecla.
@@ -125,6 +128,7 @@ export function UserDevicesTable() {
   const handleDeviceTypeChange = (value: string) => { setDeviceType(value); applyFilters({ deviceType: value }) }
   const handleDateFromChange = (value: string) => { setDateFrom(value); applyFilters({ dateFrom: value }) }
   const handleDateToChange = (value: string) => { setDateTo(value); applyFilters({ dateTo: value }) }
+  const handleDatesClear = () => { setDateFrom(''); setDateTo(''); applyFilters({ dateFrom: '', dateTo: '' }) }
 
   const table = useReactTable({
     data: devices,
@@ -163,6 +167,17 @@ export function UserDevicesTable() {
   }
 
   const hasActiveFilters = search !== '' || status !== 'all' || platform !== 'all' || deviceType !== 'all' || dateFrom !== '' || dateTo !== ''
+
+  // Filtros del panel que están puestos (se muestran como etiquetas bajo la barra)
+  const filterChips: FilterChip[] = [
+    ...(platform !== 'all'
+      ? [{ label: 'Plataforma', value: PLATFORM_OPTIONS.find((o) => o.value === platform)?.label ?? platform, onRemove: () => handlePlatformChange('all') }]
+      : []),
+    ...(deviceType !== 'all'
+      ? [{ label: 'Tipo', value: DEVICE_TYPE_OPTIONS.find((o) => o.value === deviceType)?.label ?? deviceType, onRemove: () => handleDeviceTypeChange('all') }]
+      : []),
+    ...getDateChips(dateFrom, dateTo, handleDatesClear),
+  ]
 
   if (!hasLoaded && !isInitialLoading) {
     return (
@@ -211,47 +226,36 @@ export function UserDevicesTable() {
             </Select>
           </div>
 
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Plataforma</span>
-            <Select value={platform} disabled={isFetching} onValueChange={handlePlatformChange}>
-              <SelectTrigger className="h-8 w-full sm:w-[175px]"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {PLATFORM_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
 
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Tipo</span>
-            <Select value={deviceType} disabled={isFetching} onValueChange={handleDeviceTypeChange}>
-              <SelectTrigger className="h-8 w-full sm:w-[175px]"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {DEVICE_TYPE_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
 
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Fecha desde</span>
-            <Input
-              type="date"
-              value={dateFrom}
-              disabled={isFetching}
-              onChange={(e) => handleDateFromChange(e.target.value)}
-              className="h-8 w-full sm:w-[145px]"
-            />
-          </div>
 
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Fecha hasta</span>
-            <Input
-              type="date"
-              value={dateTo}
-              disabled={isFetching}
-              onChange={(e) => handleDateToChange(e.target.value)}
-              className="h-8 w-full sm:w-[145px]"
-            />
-          </div>
+          <DataTableFilterPanel
+            activeCount={filterChips.length}
+            dateFrom={dateFrom}
+            dateTo={dateTo}
+            onDateFromChange={handleDateFromChange}
+            onDateToChange={handleDateToChange}
+            disabled={isFetching}
+          >
+            <div className="flex flex-col gap-1">
+              <span className="text-xs text-muted-foreground">Plataforma</span>
+              <Select value={platform} disabled={isFetching} onValueChange={handlePlatformChange}>
+                <SelectTrigger className="h-8 w-full"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {PLATFORM_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="text-xs text-muted-foreground">Tipo</span>
+              <Select value={deviceType} disabled={isFetching} onValueChange={handleDeviceTypeChange}>
+                <SelectTrigger className="h-8 w-full"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {DEVICE_TYPE_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+          </DataTableFilterPanel>
 
           <div className="flex flex-col justify-end">
             <DataTableFilterActions
@@ -268,6 +272,8 @@ export function UserDevicesTable() {
         </div>
       </div>
 
+      <DataTableFilterChips chips={filterChips} disabled={isFetching} />
+
       {/* Tabla */}
       <div className="overflow-hidden rounded-md border">
         <Table>
@@ -279,7 +285,7 @@ export function UserDevicesTable() {
                     key={h.id}
                     colSpan={h.colSpan}
                     className={cn(
-                      'whitespace-nowrap bg-background group-hover/row:bg-muted',
+                      'whitespace-nowrap bg-muted',
                       (h.column.columnDef.meta as { className?: string })?.className
                     )}
                   >

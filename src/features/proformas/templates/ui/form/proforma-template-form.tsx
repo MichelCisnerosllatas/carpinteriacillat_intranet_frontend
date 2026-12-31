@@ -4,10 +4,9 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { Eye, FileText, Loader2, Palette, Type } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
-import { Separator } from '@/shared/ui/separator'
+import { Eye, FileText, Palette, Type } from 'lucide-react'
 import { Form } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { swalConfirmAction, swalSuccess } from '@/shared/lib/swal'
@@ -244,7 +243,7 @@ export function ProformaTemplateForm({ mode, id }: { mode: 'create' | 'edit'; id
 
     if (!confirmed) {
       if (savedId == null) {
-        applyApiErrors(form, fieldErrors)
+        applyApiErrors(form, useProformaTemplateFormStore.getState().fieldErrors)
       } else if (!isEdit) {
         // La plantilla ya quedó creada aunque los textos fallaran — se deja seguir editando ahí
         // en vez de perder el registro y obligar a crear todo de nuevo.
@@ -346,36 +345,18 @@ export function ProformaTemplateForm({ mode, id }: { mode: 'create' | 'edit'; id
           </div>
         </div>
 
-        <Separator />
-        {error && (
-          <AlertError
-            title={isEdit ? 'Error al actualizar' : 'Error al crear'}
-            message={error}
-            apiError={fieldErrors ? { errors: fieldErrors } : undefined}
-          />
-        )}
-        <div className="flex items-center justify-end gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.push('/proforma-templates')}
-            disabled={isSubmitting}
-          >
-            Cancelar
-          </Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-36">
-            {isSubmitting ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {isEdit ? 'Guardando...' : 'Creando...'}
-              </>
-            ) : isEdit ? (
-              'Guardar estilos'
-            ) : (
-              'Crear plantilla'
-            )}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => router.push('/proforma-templates')}
+          alert={error && (
+            <AlertError
+              title={isEdit ? 'Error al actualizar' : 'Error al crear'}
+              message={error}
+              apiError={fieldErrors ? { errors: fieldErrors } : undefined}
+            />
+          )}
+        />
       </form>
     </Form>
   )

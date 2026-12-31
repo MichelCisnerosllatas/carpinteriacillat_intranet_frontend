@@ -39,7 +39,7 @@ export function SalesBreadcrumb({ currentPage, showHeader = true }: SalesBreadcr
       {showHeader && (
         <div className="flex items-center gap-3">
           <BackButton fallbackHref="/sales" label="Volver a ventas" />
-          <h2 className="text-xl font-semibold tracking-tight">{currentPage}</h2>
+          <h2 className="text-base font-semibold tracking-tight">{currentPage}</h2>
         </div>
       )}
     </div>

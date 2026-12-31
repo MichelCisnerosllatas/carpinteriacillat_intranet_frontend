@@ -69,7 +69,7 @@ export function TypeWorkSelect({
           role="combobox"
           aria-expanded={open}
           disabled={disabled || isLoading}
-          className="w-full justify-between font-normal"
+          className="h-9 w-full justify-between text-sm font-normal"
         >
           {isLoading ? (
             <span className="flex items-center gap-2 text-muted-foreground">

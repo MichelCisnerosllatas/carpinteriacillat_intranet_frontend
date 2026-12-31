@@ -1,4 +1,5 @@
 // src/features/sales/model/salefull.dto.ts
+import type { InstallmentDto } from '../lib/installments'
 import type { SaleJoinApiItem, SaleStatusApi } from './sale-api-item.dto'
 
 // Venta completa en UNA sola petición (contrato §4): cabecera + líneas + pagos en una transacción.
@@ -29,7 +30,10 @@ export type SaleFullPostRequestDto = {
   sale_document_type_id: number
   issue_date: string
   currency: string
-  observation?: string
+  /** null = borrar la que tenía. */
+  observation?: string | null
+  /** true = la observación sale en el PDF del cliente. */
+  show_observation?: boolean
   proforma_id?: number
   /** Vendedor (contrato §11.1). Solo se respeta con `sales.view_all`; si no, el backend usa
    * al usuario autenticado. */
@@ -39,6 +43,8 @@ export type SaleFullPostRequestDto = {
   sale_created_at?: string
   details: SaleFullDetailDto[]
   payments?: SaleFullPaymentDto[]
+  /** Cuotas de una factura al crédito: suman el saldo. [] = al contado. */
+  installments: InstallmentDto[]
 }
 
 // PUT /sales/{id}/full: mismo body SIN proforma_id ni payments (los pagos de una venta existente

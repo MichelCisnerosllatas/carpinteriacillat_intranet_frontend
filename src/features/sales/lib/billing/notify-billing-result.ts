@@ -5,7 +5,7 @@ import type { Sale } from '../../data/schema'
  * Avisa qué respondió SUNAT después de emitir. Si la venta no se intentó enviar (envío automático
  * apagado o usuario sin permiso de facturar) no muestra nada.
  */
-export function notifyBillingResult(sale: Sale): void {
+export function notifyBillingResult(sale: Pick<Sale, 'code' | 'billing'>): void {
   const { status, tone, label, message } = sale.billing
   if (status === 'no_enviado' && !message) return
 

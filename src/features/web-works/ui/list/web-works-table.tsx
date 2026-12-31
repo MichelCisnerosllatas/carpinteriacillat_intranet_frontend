@@ -21,6 +21,7 @@ import { ErrorState } from '@/widgets/error/error-state'
 import { CircleProgressIndicatorPage } from '@/widgets/CircleProgressIndicatorPage'
 import { useTypeWorkSelectStore } from '@/features/typeworks'
 import { useWebWorkListStore } from '../../stores/useWebWorkListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useWebWorkDeleteStore } from '../../stores/useWebWorkDeleteStore'
 import { WEB_WORK_STATES } from '../../data/data'
 import { webWorksColumns } from './web-works-columns'
@@ -68,7 +69,7 @@ export function WebWorksTable({ initialTypeKey }: { initialTypeKey?: string }) {
 
   useEffect(() => {
     void loadTypes()
-    void load({ typework_key: typeKey === ALL_TAB ? undefined : typeKey, page: initialTypeKey ? 1 : filters.page })
+    void loadOnEnter(useWebWorkListStore, { typework_key: typeKey === ALL_TAB ? undefined : typeKey, page: initialTypeKey ? 1 : filters.page })
   }, [])
 
   const buildParams = (overrides: { state?: string; typeKey?: string } = {}) => {

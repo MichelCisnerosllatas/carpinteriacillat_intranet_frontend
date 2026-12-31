@@ -67,7 +67,7 @@ export function VideoMetaFields({ disabled, nameOptional, onPosterPreviewChange 
       )} />
 
       <FormField control={form.control} name="video_state" render={({ field }) => (
-        <FormItem className="flex items-center justify-between gap-3 rounded-md border p-3">
+        <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
           <div className="flex flex-col gap-0.5">
             <FormLabel>Activo</FormLabel>
             <FormDescription>Inactivo = queda en el banco pero no se muestra en la web.</FormDescription>

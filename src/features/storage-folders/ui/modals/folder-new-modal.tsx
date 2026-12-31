@@ -35,7 +35,7 @@ export function FolderNewModal({ open, parentPath, onClose, onCreated }: FolderN
       onCreated()
       onClose()
     } else {
-      toastError('Error', error ?? 'No se pudo crear la carpeta.')
+      toastError('Error', useStorageFolderActionStore.getState().error ?? 'No se pudo crear la carpeta.')
     }
   }
 

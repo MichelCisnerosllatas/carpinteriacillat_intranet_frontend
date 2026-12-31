@@ -5,13 +5,11 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useRouter } from 'next/navigation'
-import { Loader2 } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { NumberInput } from '@/shared/ui/number-input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { swalConfirm, swalSuccess } from '@/shared/lib/swal'
 import { applyApiErrors } from '@/shared/lib/api-errors'
@@ -97,7 +95,7 @@ export function CompanyBankAccountForm({ mode, id }: { mode: 'create' | 'edit'; 
       await swalSuccess(isEdit ? 'Actualizada' : 'Creada', values.bank)
       router.push('/company-bank-accounts')
     } else {
-      applyApiErrors(form, fieldErrors)
+      applyApiErrors(form, useCompanyBankAccountFormStore.getState().fieldErrors)
     }
   }
 
@@ -106,8 +104,8 @@ export function CompanyBankAccountForm({ mode, id }: { mode: 'create' | 'edit'; 
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex max-w-2xl flex-col gap-4">
 
         {/* ── Información de la cuenta ── */}
-        <Card>
-          <CardHeader className="pb-3">
+        <Card className="gap-4 py-4">
+          <CardHeader>
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Información de la cuenta
             </CardTitle>
@@ -196,7 +194,7 @@ export function CompanyBankAccountForm({ mode, id }: { mode: 'create' | 'edit'; 
                     disabled={isSubmitting}
                     onValueChange={(v) => field.onChange(Number(v))}
                   >
-                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                    <FormControl><SelectTrigger className="w-full"><SelectValue /></SelectTrigger></FormControl>
                     <SelectContent>
                       {ENTITY_STATES.map((s) => (
                         <SelectItem key={s.value} value={String(s.value)}>{s.label}</SelectItem>
@@ -211,8 +209,8 @@ export function CompanyBankAccountForm({ mode, id }: { mode: 'create' | 'edit'; 
         </Card>
 
         {/* ── Logo ── */}
-        <Card>
-          <CardHeader className="pb-3">
+        <Card className="gap-4 py-4">
+          <CardHeader>
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Logo del banco
             </CardTitle>
@@ -231,30 +229,18 @@ export function CompanyBankAccountForm({ mode, id }: { mode: 'create' | 'edit'; 
           </CardContent>
         </Card>
 
-        <Separator />
-        {error && (
-          <AlertError
-            title={isEdit ? 'Error al actualizar' : 'Error al crear'}
-            message={error}
-            apiError={fieldErrors ? { errors: fieldErrors } : undefined}
-          />
-        )}
-
-        <div className="flex items-center justify-end gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.push('/company-bank-accounts')}
-            disabled={isSubmitting}
-          >
-            Cancelar
-          </Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-28">
-            {isSubmitting
-              ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{isEdit ? 'Guardando...' : 'Creando...'}</>
-              : isEdit ? 'Guardar cambios' : 'Crear cuenta'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          isEdit={isEdit}
+          onCancel={() => router.push('/company-bank-accounts')}
+          alert={error && (
+            <AlertError
+              title={isEdit ? 'Error al actualizar' : 'Error al crear'}
+              message={error}
+              apiError={fieldErrors ? { errors: fieldErrors } : undefined}
+            />
+          )}
+        />
       </form>
     </Form>
   )

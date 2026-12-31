@@ -13,8 +13,8 @@ export default function StaffAccessPage() {
       <main className='flex min-w-0 flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6'>
         <div className='flex flex-col gap-2'>
           <DashboardBreadcrumb section='Administración' currentPage='Accesos del personal' />
-          <h2 className='text-2xl font-bold tracking-tight'>Accesos del personal</h2>
-          <p className='text-muted-foreground'>
+          <h2 className='text-lg font-semibold tracking-tight'>Accesos del personal</h2>
+          <p className='text-muted-foreground text-[13px]'>
             Inicios de sesión del periodo, dispositivos activos y solicitudes de acceso con Google
           </p>
         </div>

@@ -1,22 +1,31 @@
 // src/features/company/settings/ui/form/company-setting-actions.tsx
+import type { ReactNode } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
+import { FormActionsBar } from '@/shared/ui/form-actions-bar'
 
 interface CompanySettingActionsProps {
   isSubmitting: boolean
+  /** Qué se está haciendo mientras se guarda. */
+  savingStep: string | null
+  /** Error al guardar (`<AlertError />`). */
+  alert?: ReactNode
 }
 
-export function CompanySettingActions({isSubmitting}: CompanySettingActionsProps) {
+/** Barra fija de abajo: avance y botón Guardar. */
+
+export function CompanySettingActions({ isSubmitting, savingStep, alert }: CompanySettingActionsProps) {
   return (
-    <div
-      className="
-        sticky bottom-4 z-20
-        flex items-center justify-end
-        rounded-xl border bg-background/90 p-3
-        shadow-lg shadow-black/5
-        backdrop-blur-md
-      "
-    >
+    <FormActionsBar alert={alert} className="flex-col items-stretch sm:flex-row sm:items-center">
+      {savingStep && (
+        <p role="status" className="flex items-center gap-2 text-[13px] sm:mr-auto">
+          <Loader2 className="text-primary size-4 shrink-0 animate-spin" />
+          <span>
+            {savingStep} <span className="text-muted-foreground">Puede tardar unos segundos.</span>
+          </span>
+        </p>
+      )}
+
       <Button
         type="submit"
         disabled={isSubmitting}
@@ -36,6 +45,6 @@ export function CompanySettingActions({isSubmitting}: CompanySettingActionsProps
           'Guardar cambios'
         )}
       </Button>
-    </div>
+    </FormActionsBar>
   )
 }

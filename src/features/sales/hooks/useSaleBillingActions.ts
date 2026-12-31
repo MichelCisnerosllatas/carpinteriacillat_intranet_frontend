@@ -30,6 +30,7 @@ export function useSaleBillingActions(sale: Sale, onDone: () => void) {
       void: async (reason) =>
         mapSaleFromApi((await salesService.voidBilling(sale.id, reason)).data),
       check: async () => mapSaleFromApi((await salesService.checkBilling(sale.id)).data),
+      recoverFiles: () => salesService.recoverFiles(sale.id),
     },
     onDone,
   })

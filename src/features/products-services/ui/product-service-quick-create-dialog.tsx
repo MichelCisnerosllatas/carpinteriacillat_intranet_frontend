@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from '@/shared/ui/dialog'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { applyApiErrors } from '@/shared/lib/api-errors'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { AlertError } from '@/widgets/alerts_components'
 import { PRODUCT_SERVICE_TYPES } from '../data/data'
@@ -83,6 +84,8 @@ export function ProductServiceQuickCreateDialog({
     if (created) {
       onOpenChange(false)
       onCreated(created)
+    } else {
+      applyApiErrors(form, useProductServiceFormStore.getState().fieldErrors)
     }
   }
 
@@ -122,7 +125,7 @@ export function ProductServiceQuickCreateDialog({
               )}
             />
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="type"
@@ -134,7 +137,7 @@ export function ProductServiceQuickCreateDialog({
                       onValueChange={(v) => field.onChange(v as 'product' | 'service')}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full">
                           <SelectValue />
                         </SelectTrigger>
                       </FormControl>

@@ -64,6 +64,7 @@ export function ReportSpecificFilter({ report, filter, canFilterSeller }: Props)
             value={filters.clientId}
             onValueChange={(v) => setFilter('clientId', v)}
             showAll
+            className="h-8"
           />
         </ReportFilterField>
       )
@@ -76,6 +77,7 @@ export function ReportSpecificFilter({ report, filter, canFilterSeller }: Props)
             value={filters.sellerId}
             onValueChange={(v) => setFilter('sellerId', v)}
             showAll
+            className="h-8"
           />
         </ReportFilterField>
       )
@@ -87,7 +89,6 @@ export function ReportSpecificFilter({ report, filter, canFilterSeller }: Props)
           <BranchMultiSelect
             value={filters.branchIds}
             onValueChange={(v) => setFilter('branchIds', v)}
-            className="h-9"
           />
         </ReportFilterField>
       )
@@ -112,6 +113,7 @@ export function ReportSpecificFilter({ report, filter, canFilterSeller }: Props)
             onValueChange={(v) => setFilter('productServiceId', v)}
             placeholder="Todos"
             showAll
+            className="h-8"
           />
         </ReportFilterField>
       )
@@ -125,6 +127,7 @@ export function ReportSpecificFilter({ report, filter, canFilterSeller }: Props)
             onValueChange={(v) => setFilter('categoryId', v)}
             placeholder="Todas las categorías"
             showAll
+            className="h-8"
           />
         </ReportFilterField>
       )

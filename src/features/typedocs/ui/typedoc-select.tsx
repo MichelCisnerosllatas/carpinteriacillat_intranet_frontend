@@ -25,6 +25,8 @@ interface TypeDocSelectProps {
   placeholder?: string
   disabled?: boolean
   showAll?: boolean
+  /** Clases del botón (ej. `h-8` en una barra de filtros). */
+  className?: string
 }
 
 export function TypeDocSelect({
@@ -33,6 +35,7 @@ export function TypeDocSelect({
   placeholder = 'Seleccionar documento...',
   disabled,
   showAll = false,
+  className,
 }: TypeDocSelectProps) {
   const [open, setOpen] = useState(false)
   const { options, isLoading, isError, load, setForceReload } = useTypeDocSelectStore()
@@ -43,7 +46,7 @@ export function TypeDocSelect({
   const label    = selected ? selected.typedoc_name : value === null && showAll ? 'Todos' : placeholder
 
   if (isError) return (
-    <div className="grid grid-cols-2 h-9 w-full items-center rounded-md border border-destructive/40 bg-background px-3 text-sm">
+    <div className={cn('grid grid-cols-2 h-9 w-full items-center rounded-md border border-destructive/40 bg-background px-3 text-sm', className)}>
       <span className="flex items-center gap-1.5 text-destructive text-xs">
         <AlertCircle className="h-3.5 w-3.5 shrink-0" />
         Error al cargar
@@ -69,7 +72,7 @@ export function TypeDocSelect({
           role="combobox"
           aria-expanded={open}
           disabled={disabled || isLoading}
-          className="w-full justify-between font-normal"
+          className={cn('h-9 w-full justify-between text-sm font-normal', className)}
         >
           {isLoading ? (
             <span className="flex items-center gap-2 text-muted-foreground">

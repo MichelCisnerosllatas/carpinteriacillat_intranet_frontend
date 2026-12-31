@@ -25,7 +25,7 @@ export function KpiBlockFallback<B>({ view, count, title, onRetry }: Props<B>) {
         {Array.from({ length: count }, (_, index) => (
           <Card key={index} className='gap-3 p-4'>
             <Skeleton className='h-4 w-28' />
-            <Skeleton className='h-7 w-36' />
+            <Skeleton className='h-6 w-36' />
             <Skeleton className='h-3 w-24' />
           </Card>
         ))}

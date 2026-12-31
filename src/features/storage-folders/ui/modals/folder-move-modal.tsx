@@ -1,20 +1,22 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AlertTriangle, Loader2, MoveRight } from 'lucide-react'
+import { Loader2, MoveRight } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Label } from '@/shared/ui/label'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/shared/ui/dialog'
 import { FolderPicker } from '@/shared/ui/folder-picker'
+import { BILLING_SECTION, SERVER_FOLDERS_API, isSameOrInside } from '@/features/storage-folders/lib/server-storage'
 import { toastSuccess, toastError } from '@/shared/lib/toast'
 import { useStorageFolderActionStore } from '../../stores/useStorageFolderActionStore'
+import { FolderPathsWarning } from './folder-paths-warning'
 import type { StorageFolder } from '../../data/schema'
 
 interface FolderMoveModalProps {
   open:    boolean
   folder:  StorageFolder | null
   onClose: () => void
-  onMoved: () => void
+  onMoved: (oldPath: string, newPath: string) => void
 }
 
 // Antes, mover una carpeta solo era posible arrastrándola con el mouse — inalcanzable
@@ -35,19 +37,20 @@ export function FolderMoveModal({ open, folder, onClose, onMoved }: FolderMoveMo
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!folder || !destFolder.trim()) return
-    if (destFolder.trim() === folder.path || destFolder.trim().startsWith(folder.path + '/')) return
+    if (isSameOrInside(destFolder.trim(), folder.path)) {
+      toastError('Movimiento no permitido', 'No puedes mover una carpeta dentro de sí misma.')
+      return
+    }
 
-    const ok = await moveFolder({ path_encoded: folder.path_encoded, new_folder: destFolder.trim() })
-    if (ok) {
+    const moved = await moveFolder({ path_encoded: folder.path_encoded, new_folder: destFolder.trim() })
+    if (moved) {
       toastSuccess('Carpeta movida', `"${folder.name}" fue movida a "${destFolder}".`)
-      onMoved()
+      onMoved(folder.path, moved.path)
       onClose()
     } else {
-      toastError('Error', error ?? 'No se pudo mover la carpeta.')
+      toastError('Error', useStorageFolderActionStore.getState().error ?? 'No se pudo mover la carpeta.')
     }
   }
-
-  const hasFiles = (folder?.files_count ?? 0) > 0
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && !isSubmitting && onClose()}>
@@ -60,20 +63,14 @@ export function FolderMoveModal({ open, folder, onClose, onMoved }: FolderMoveMo
           <DialogDescription className="truncate text-xs">{folder?.path}</DialogDescription>
         </DialogHeader>
 
-        {hasFiles && (
-          <div className="flex items-start gap-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 px-3 py-2.5 text-xs text-amber-700 dark:text-amber-400">
-            <AlertTriangle className="size-3.5 shrink-0 mt-0.5" />
-            <span>
-              Esta carpeta tiene {folder!.files_count} archivo{folder!.files_count !== 1 ? 's' : ''}.
-              Se moverán junto con ella.
-            </span>
-          </div>
-        )}
+        <FolderPathsWarning />
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <Label className="text-xs">Carpeta destino</Label>
             <FolderPicker
+              apiPath={SERVER_FOLDERS_API}
+              hiddenPaths={[BILLING_SECTION]}
               value={destFolder || undefined}
               onChange={setDestFolder}
               onClear={() => setDestFolder('')}

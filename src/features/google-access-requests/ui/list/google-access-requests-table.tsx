@@ -15,6 +15,7 @@ import { TableLoadingBar } from '@/shared/ui/data-table/table-loading-bar'
 import { DataTableFilterActions } from '@/shared/ui/data-table/filter-actions'
 import { GOOGLE_ACCESS_REQUEST_STATUSES } from '../../data/data'
 import { useGoogleAccessRequestListStore } from '../../stores/useGoogleAccessRequestListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { googleAccessRequestsColumns } from './google-access-requests-columns'
 import { ErrorState } from '@/widgets/error/error-state'
 import { CircleProgressIndicatorPage } from '@/widgets/CircleProgressIndicatorPage'
@@ -39,7 +40,7 @@ export function GoogleAccessRequestsTable() {
 
   // Por defecto solo se ven las pendientes — es lo que de verdad necesita revisión; aprobadas y
   // rechazadas quedan disponibles vía el filtro, no ocultas del todo.
-  useEffect(() => { void load({ status: 'pending' }) }, [])
+  useEffect(() => { void loadOnEnter(useGoogleAccessRequestListStore, { status: 'pending' }) }, [])
 
   useEffect(() => {
     if (appliedSearch.current === search) return

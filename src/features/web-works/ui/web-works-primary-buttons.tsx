@@ -9,13 +9,13 @@ export function WebWorksPrimaryButtons() {
     <div className="flex flex-wrap gap-2">
       {/* Solo si tiene permiso de reordenar (ver ROLES_Y_PERMISOS.md) */}
       <Can permission="web_works.reorder">
-        <Button asChild variant="outline" className="space-x-1">
+        <Button asChild variant="outline">
           <Link href="/web-works/reorder"><ArrowUpDown size={18} /><span>Ordenar</span></Link>
         </Button>
       </Can>
       {/* Solo si tiene permiso de crear (ver ROLES_Y_PERMISOS.md) */}
       <Can permission="web_works.create">
-        <Button asChild className="space-x-1">
+        <Button asChild>
           <Link href="/web-works/create"><Hammer size={18} /><span>Nuevo trabajo</span></Link>
         </Button>
       </Can>

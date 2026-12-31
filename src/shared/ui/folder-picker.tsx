@@ -31,12 +31,17 @@ interface FolderPickerProps {
   disabled?:    boolean
   className?:   string
   rootPath?:    string
+  /** API de carpetas. Por defecto, el disco de medios. */
+  apiPath?:     string
+  /** Carpetas que no se pueden elegir (ej. las de solo lectura). */
+  hiddenPaths?: string[]
 }
 
 type BreadcrumbEntry = { name: string; path: string | null }
 
 export function FolderPicker({
   value, onChange, onClear, placeholder = 'Seleccionar carpeta...', disabled, className, rootPath,
+  apiPath = '/v1/intranet/storage/folders', hiddenPaths,
 }: FolderPickerProps) {
   const isMobile = useIsMobile()
 
@@ -57,10 +62,10 @@ export function FolderPicker({
       const params: Record<string, string> = {}
       if (path) params.path = path
       const { data } = await apiClient.get<StorageFolderListResponseDto>(
-        '/v1/intranet/storage/folders',
+        apiPath,
         { params }
       )
-      setFolders(data.data ?? [])
+      setFolders((data.data ?? []).filter((f) => !hiddenPaths?.includes(f.path)))
       setParentPath(data.meta?.parent_path ?? null)
 
       // Build breadcrumb from response meta
@@ -117,7 +122,7 @@ export function FolderPicker({
     setCreateError(null)
     try {
       const { data } = await apiClient.post<StorageFolderPostResponse>(
-        '/v1/intranet/storage/folders',
+        apiPath,
         { name: trimmed, parent_path: currentPath ?? undefined },
       )
       if (data.success) {

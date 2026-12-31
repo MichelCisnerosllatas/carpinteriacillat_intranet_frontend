@@ -32,7 +32,7 @@ export function NavigationSelect({
 
   if (isLoading) {
     return (
-      <Button variant="outline" disabled className="w-full justify-start font-normal">
+      <Button variant="outline" disabled className="h-9 w-full justify-start text-sm font-normal">
         <Loader2 className="mr-2 size-4 animate-spin" />
         Cargando navegaciones...
       </Button>
@@ -68,7 +68,7 @@ export function NavigationSelect({
           role="combobox"
           aria-expanded={open}
           disabled={disabled}
-          className="w-full justify-between font-normal"
+          className="h-9 w-full justify-between text-sm font-normal"
         >
           <span className="truncate">
             {selected ? selected.navigation_name : <span className="text-muted-foreground">{placeholder}</span>}

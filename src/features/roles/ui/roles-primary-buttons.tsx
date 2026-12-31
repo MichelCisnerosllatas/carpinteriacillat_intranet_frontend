@@ -13,7 +13,7 @@ export function RolesPrimaryButtons() {
 
   return (
     <div className="flex gap-2">
-      <Button asChild className="space-x-1">
+      <Button asChild>
         <Link href="/roles/create">
           <ShieldPlus size={18} />
           <span>Nuevo Rol</span>

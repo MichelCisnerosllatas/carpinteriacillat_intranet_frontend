@@ -24,6 +24,7 @@ export { StaffAccessDashboard } from './staff-access/staff-access-dashboard'
 // ── Navegación y utilidades ──
 export { DashboardGroupRedirect } from './shared/ui/layout/dashboard-group-redirect'
 export { DashboardPageHeader } from './shared/ui/layout/dashboard-page-header'
+export { DashboardHeaderBreadcrumb } from './shared/ui/layout/dashboard-header-breadcrumb'
 export { DashboardBreadcrumb } from './shared/ui/layout/dashboard-breadcrumb'
 export { pickDashboardUrlFilters } from './shared/lib/dashboard-url-filters'
 export { resetDashboardState } from './shared/stores/dashboard-reset-registry'

@@ -1,4 +1,5 @@
 // src/features/sales/lib/sale-tabs/types.ts
+import type { Installment } from '../installments'
 import type { CartLine, PaymentMode, PosClient } from '../sale-pos/types'
 
 /**
@@ -14,11 +15,15 @@ export type SaleDraft = {
   issueDate: string
   currency: string
   observation: string
+  /** Mostrar la observación en el comprobante. Opcional: las pestañas guardadas antes no lo tienen. */
+  showObservation?: boolean
   proforma: { id: number; code: string } | null
   lines: CartLine[]
   paymentMode: PaymentMode
   paymentAmount: number
   paymentMethod: string | null
+  /** Cuotas (factura al crédito). Opcional: las pestañas guardadas antes no las tienen. */
+  installments?: Installment[]
   sellerId: number | null
 }
 

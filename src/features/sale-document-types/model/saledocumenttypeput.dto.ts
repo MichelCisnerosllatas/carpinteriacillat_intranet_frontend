@@ -3,7 +3,6 @@ import type { SaleDocumentTypeApiItem } from './saledocumenttypeget.dto'
 export type SaleDocumentTypePutRequestDto = {
   name: string
   code?: string
-  series: string
   description?: string | null
   status: number
   /** Hora local del navegador ("Y-m-d H:i:s") — columna propia, ver FECHAS.md. */

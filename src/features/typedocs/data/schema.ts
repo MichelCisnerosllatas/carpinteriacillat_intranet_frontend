@@ -5,6 +5,8 @@ export type TypeDocStatus = z.infer<typeof typeDocStatusSchema>
 
 export const typeDocSchema = z.object({
   id: z.number(),
+  /** Código de SUNAT (6 = RUC, 1 = DNI...) o null. No es el id. */
+  sunatCode: z.string().nullable(),
   name: z.string(),
   description: z.string().nullable(),
   status: typeDocStatusSchema,

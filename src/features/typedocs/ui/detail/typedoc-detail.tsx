@@ -44,6 +44,7 @@ export function TypeDocDetail({ id }: { id: string }) {
             <div className="flex flex-1 flex-col gap-1">
               <h3 className="text-lg font-semibold">{item.name}</h3>
               {item.description && <p className="text-sm text-muted-foreground">{item.description}</p>}
+              <p className="text-sm">Código SUNAT: <span className="font-medium">{item.sunatCode ?? 'Sin código'}</span></p>
               <Badge variant="outline" className={cn('mt-1 w-fit text-xs', stateOpt.badge)}>{stateOpt.label}</Badge>
             </div>
             {canEdit && (

@@ -15,12 +15,12 @@ export default function ProformasPage() {
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Proformas</h2>
-            <p className="text-muted-foreground">Cotizaciones emitidas a clientes</p>
+            <h2 className="text-lg font-semibold tracking-tight">Proformas</h2>
+            <p className="text-[13px] text-muted-foreground">Cotizaciones emitidas a clientes</p>
           </div>
           {/* Solo si tiene permiso de crear proformas (ver ROLES_Y_PERMISOS.md) */}
           <Can permission="proformas.create">
-            <Button asChild className="space-x-1">
+            <Button asChild>
               <Link href="/proformas/create"><FileText size={18} /><span>Nueva Proforma</span></Link>
             </Button>
           </Can>

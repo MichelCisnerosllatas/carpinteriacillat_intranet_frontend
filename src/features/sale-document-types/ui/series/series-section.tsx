@@ -1,101 +1,94 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Pencil, Plus } from 'lucide-react'
+import { Building2, MapPin } from 'lucide-react'
 import { useCan } from '@/features/auth/hooks/usePermission'
-import { Badge } from '@/shared/ui/badge'
-import { Button } from '@/shared/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
-import { IconButton } from '@/shared/ui/icon-button'
-import { InfoTooltip } from '@/shared/ui/info-tooltip'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
-import { AlertError } from '@/widgets/alerts_components'
-import type { SaleDocumentSeriesDto } from '../../model/saledocumentseries.dto'
+import { useVisibleBranches } from '@/features/company/branches'
+import { CircleProgressIndicatorPage } from '@/widgets/CircleProgressIndicatorPage'
+import { ErrorState } from '@/widgets/error/error-state'
+import { getBranchRows, getGeneralRows, type SeriesRow } from '../../lib/series-groups'
 import { useSaleDocumentSeriesStore } from '../../stores/useSaleDocumentSeriesStore'
-import { SeriesFormDialog } from './series-form-dialog'
+import { SeriesFormDialog, type SeriesFormTarget } from './series-form-dialog'
+import { SeriesGroup } from './series-group'
 
-/** Series y numeración, debajo de la lista de Tipos de Comprobante. */
+/** Pestaña "Series y numeración": una sección por sucursal y, al final, las series generales. */
 export function SeriesSection() {
-  const { items, isLoading, loadError, load } = useSaleDocumentSeriesStore()
-  const canCreate = useCan('sale_document_types.create')
-  const canUpdate = useCan('sale_document_types.update')
-  // undefined = cerrado, null = crear, una serie = editarla.
-  const [editing, setEditing] = useState<SaleDocumentSeriesDto | null | undefined>(undefined)
+  const { hasLoaded, items, isLoading, loadError, load } = useSaleDocumentSeriesStore()
+  const branches = useVisibleBranches().filter((branch) => branch.status === 1)
+  const canManage = useCan('sale_document_types.series')
+  // Serie que se está creando o editando. null = diálogo cerrado.
+  const [target, setTarget] = useState<SeriesFormTarget | null>(null)
 
   useEffect(() => {
     void load()
   }, [load])
 
-  return (
-    <Card className="gap-4">
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <CardTitle className="text-base">Series y numeración</CardTitle>
-          <InfoTooltip text="Cada venta usa la serie de su sucursal. Si la sucursal no tiene una propia, usa la general del tipo de comprobante." />
-        </div>
-        {canCreate && (
-          <Button size="sm" variant="outline" onClick={() => setEditing(null)}>
-            <Plus className="size-4" />
-            Serie de sucursal
-          </Button>
-        )}
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        {loadError && <AlertError title="No se pudieron cargar las series" message={loadError} />}
-        <div className="overflow-hidden rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/50">
-                <TableHead className="text-xs">Serie</TableHead>
-                <TableHead className="text-xs">Comprobante</TableHead>
-                <TableHead className="text-xs">Se usa en</TableHead>
-                <TableHead className="text-xs">Último número anterior</TableHead>
-                <TableHead className="text-xs">Estado</TableHead>
-                <TableHead className="w-12" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="font-mono text-sm font-medium">{item.series}</TableCell>
-                  <TableCell className="text-sm">{item.sale_document_type_name ?? '—'}</TableCell>
-                  <TableCell className="text-sm">
-                    {item.is_general ? 'Toda la empresa' : (item.branch_name ?? 'Ya no se usa')}
-                  </TableCell>
-                  <TableCell className="text-sm tabular-nums">{item.last_correlative}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className="text-xs">
-                      {item.status === 1 ? 'Activa' : 'Inactiva'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    {canUpdate && (
-                      <IconButton
-                        label={`Editar serie ${item.series}`}
-                        icon={<Pencil />}
-                        variant="ghost"
-                        className="size-8"
-                        onClick={() => setEditing(item)}
-                      />
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-              {items.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-muted-foreground h-16 text-center text-sm">
-                    {isLoading ? 'Cargando...' : 'No hay series para mostrar.'}
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </CardContent>
+  if (!hasLoaded) return <CircleProgressIndicatorPage />
 
-      {editing !== undefined && (
-        <SeriesFormDialog item={editing} onClose={() => setEditing(undefined)} />
-      )}
-    </Card>
+  if (loadError) {
+    return (
+      <ErrorState
+        title="No se pudieron cargar las series"
+        message={loadError}
+        isPrimaryLoading={isLoading}
+        onPrimaryAction={() => void load()}
+      />
+    )
+  }
+
+  const generalRows = getGeneralRows(items)
+
+  if (generalRows.length === 0) {
+    return (
+      <p className="text-muted-foreground rounded-lg border py-10 text-center text-sm">
+        No hay tipos de comprobante activos.
+      </p>
+    )
+  }
+
+  return (
+    <>
+      <p className="text-muted-foreground text-sm">
+        Cada venta usa la serie de su sucursal. Si no tiene una propia, usa la general.
+      </p>
+
+      {branches.map((branch, index) => {
+        const rows = getBranchRows(items, branch.id)
+        return (
+          <SeriesGroup
+            key={branch.id}
+            title={branch.name}
+            summary={getBranchSummary(rows)}
+            icon={<MapPin />}
+            rows={rows}
+            isBranch
+            canManage={canManage}
+            defaultOpen={index === 0}
+            onEdit={({ item, general }) => setTarget({ item, general, branch })}
+            onCreate={({ general }) => setTarget({ item: null, general, branch })}
+          />
+        )
+      })}
+
+      <SeriesGroup
+        title="Series generales"
+        summary="Las usan las sucursales sin serie propia"
+        icon={<Building2 />}
+        rows={generalRows}
+        isBranch={false}
+        canManage={canManage}
+        defaultOpen
+        onEdit={({ item, general }) => setTarget({ item, general, branch: null })}
+      />
+
+      {target && <SeriesFormDialog target={target} onClose={() => setTarget(null)} />}
+    </>
   )
+}
+
+/** Ej: "2 series propias" o "Usa las generales". */
+function getBranchSummary(rows: SeriesRow[]): string {
+  const own = rows.filter(({ item }) => !item.is_general && item.status === 1).length
+  if (own === 0) return 'Usa las series generales'
+  return own === 1 ? '1 serie propia' : `${own} series propias`
 }

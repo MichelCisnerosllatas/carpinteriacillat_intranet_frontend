@@ -12,8 +12,8 @@ export default function ChatbotSettingsPage() {
       <Header fixed title="Configuración del ChatBot" />
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Configuración del ChatBot</h2>
-          <p className="text-muted-foreground">Diseño, comportamiento, visibilidad y posición del asistente del sitio web</p>
+          <h2 className="text-lg font-semibold tracking-tight">Configuración del ChatBot</h2>
+          <p className="text-[13px] text-muted-foreground">Diseño, comportamiento, visibilidad y posición del asistente del sitio web</p>
         </div>
         <ChatbotSettingsForm />
       </main>

@@ -7,6 +7,7 @@ import { SessionExpired } from '@/shared/api/sessionExpired'
 import { getAppPlatform, getAppVersion, getClientType } from '@/shared/device/appInfo'
 import { toastError } from '@/shared/lib/toast'
 import { notifyLandingPreviewIfSiteChanged } from '@/shared/api/landing-preview-sync'
+import { markDataChangedIfWrite } from '@/shared/lib/list-refresh/data-changes'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api';
 
@@ -140,10 +141,13 @@ apiClient.interceptors.response.use(
   (response) => {
     // Escritura exitosa en un módulo de Sitio Web → el panel de vista previa recarga sus datos.
     notifyLandingPreviewIfSiteChanged(response.config);
+    // Se guardó algo → los listados ya cargados se vuelven a pedir al entrar.
+    markDataChangedIfWrite(response.config.method);
     return response;
   },
   async (error: AxiosError) => {
     const originalRequest: any = error.config;
+    markDataChangedIfWrite(originalRequest?.method);
 
     // 403 → el usuario no tiene permiso: se avisa con un toast y el error sigue su camino
     // normal (cada store decide qué más hacer con él).

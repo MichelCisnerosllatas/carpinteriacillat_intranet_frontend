@@ -1,20 +1,21 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AlertTriangle, Loader2, Pencil } from 'lucide-react'
+import { Loader2, Pencil } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/shared/ui/dialog'
 import { toastSuccess, toastError } from '@/shared/lib/toast'
 import { useStorageFolderActionStore } from '../../stores/useStorageFolderActionStore'
+import { FolderPathsWarning } from './folder-paths-warning'
 import type { StorageFolder } from '../../data/schema'
 
 interface FolderRenameModalProps {
   open:      boolean
   folder:    StorageFolder | null
   onClose:   () => void
-  onRenamed: () => void
+  onRenamed: (oldPath: string, newPath: string) => void
 }
 
 export function FolderRenameModal({ open, folder, onClose, onRenamed }: FolderRenameModalProps) {
@@ -31,17 +32,15 @@ export function FolderRenameModal({ open, folder, onClose, onRenamed }: FolderRe
     const trimmed = name.trim()
     if (!trimmed || trimmed === folder.name) return
 
-    const ok = await rename({ path_encoded: folder.path_encoded, new_name: trimmed })
-    if (ok) {
-      toastSuccess('Carpeta renombrada', `"${folder.name}" → "${trimmed}".`)
-      onRenamed()
+    const renamed = await rename({ path_encoded: folder.path_encoded, new_name: trimmed })
+    if (renamed) {
+      toastSuccess('Carpeta renombrada', `"${folder.name}" → "${renamed.name}".`)
+      onRenamed(folder.path, renamed.path)
       onClose()
     } else {
-      toastError('Error', error ?? 'No se pudo renombrar la carpeta.')
+      toastError('Error', useStorageFolderActionStore.getState().error ?? 'No se pudo renombrar la carpeta.')
     }
   }
-
-  const hasFiles = (folder?.files_count ?? 0) > 0
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && !isSubmitting && onClose()}>
@@ -54,15 +53,7 @@ export function FolderRenameModal({ open, folder, onClose, onRenamed }: FolderRe
           <DialogDescription className="truncate text-xs">{folder?.path}</DialogDescription>
         </DialogHeader>
 
-        {hasFiles && (
-          <div className="flex items-start gap-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 px-3 py-2.5 text-xs text-amber-700 dark:text-amber-400">
-            <AlertTriangle className="size-3.5 shrink-0 mt-0.5" />
-            <span>
-              Esta carpeta tiene {folder!.files_count} archivo{folder!.files_count !== 1 ? 's' : ''}.
-              Las rutas registradas en base de datos pueden quedar desactualizadas.
-            </span>
-          </div>
-        )}
+        <FolderPathsWarning />
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">

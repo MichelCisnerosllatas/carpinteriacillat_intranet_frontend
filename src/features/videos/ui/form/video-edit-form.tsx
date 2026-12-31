@@ -7,13 +7,12 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { Clapperboard, FileText, Info, Loader2 } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
+import { Clapperboard, FileText, Info } from 'lucide-react'
 import { Input } from '@/shared/ui/input'
 import { Card, CardContent } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
 import { FormSkeleton } from '@/shared/ui/form-skeleton'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { swalConfirm } from '@/shared/lib/swal'
 import { toastSuccess } from '@/shared/lib/toast'
 import { applyApiErrors } from '@/shared/lib/api-errors'
@@ -114,8 +113,8 @@ export function VideoEditForm({ id }: { id: string }) {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <div className="grid items-start gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))]">
-          <Card>
-            <CardContent className="flex flex-col gap-4 pt-6">
+          <Card className="gap-4 py-4">
+            <CardContent className="flex flex-col gap-4">
               <FormSectionTitle icon={Clapperboard} title="Video" />
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <VideoSourceBadge source={video.video_source} />
@@ -147,22 +146,19 @@ export function VideoEditForm({ id }: { id: string }) {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardContent className="flex flex-col gap-4 pt-6">
+          <Card className="gap-4 py-4">
+            <CardContent className="flex flex-col gap-4">
               <FormSectionTitle icon={FileText} title="Datos del video" />
               <VideoMetaFields disabled={isSubmitting} onPosterPreviewChange={setPosterPreview} />
             </CardContent>
           </Card>
         </div>
 
-        <Separator />
-        {error && <AlertError title="Error al actualizar" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => goBackOrFallback(router, '/videos')} disabled={isSubmitting}>Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-28">
-            {isSubmitting ? <><Loader2 className="mr-2 size-4 animate-spin" />Guardando...</> : 'Guardar'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isSubmitting}
+          onCancel={() => goBackOrFallback(router, '/videos')}
+          alert={error && <AlertError title="Error al actualizar" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        />
       </form>
     </Form>
   )

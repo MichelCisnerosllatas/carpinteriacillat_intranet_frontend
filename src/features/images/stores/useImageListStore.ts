@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { trackListLoads } from '@/shared/lib/list-refresh/list-freshness'
 import { imagesService } from '../services/images.service'
 import { getImageUrl } from '../lib/image-url'
 import type { ImageListRequestDto, ImageApiItem } from '../model/imageget.dto'
@@ -103,3 +104,6 @@ export const useImageListStore = create<State & Action>((set, get) => ({
     filters: defaultFilters,
   }),
 }))
+
+// Para no pedir la lista dos veces seguidas (ver loadOnEnter).
+trackListLoads(useImageListStore)

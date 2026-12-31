@@ -55,7 +55,7 @@ export function SectionButtonDetail({ id }: { id: string }) {
             <MousePointerClick className="size-5 text-muted-foreground" />
           </div>
           <div className="flex flex-col gap-1.5">
-            <h2 className="text-2xl font-bold leading-tight">{item.label}</h2>
+            <h2 className="text-lg font-semibold leading-tight">{item.label}</h2>
             {/* No hay endpoint `_join` para este recurso, así que no hay nombre de sección
                 disponible — se muestra el id tal cual. */}
             <span className="flex items-center gap-1.5 text-sm text-muted-foreground">

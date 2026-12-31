@@ -9,6 +9,7 @@ import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Checkbox } from '@/shared/ui/checkbox'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActionsBar } from '@/shared/ui/form-actions-bar'
 import { NumberInput } from '@/shared/ui/number-input'
 import { DateTimeDetail } from '@/shared/ui/date-time-detail'
 import { swalConfirm } from '@/shared/lib/swal'
@@ -76,9 +77,9 @@ export function MediaSettingsForm({ setting }: { setting: MediaSetting }) {
           </Alert>
         )}
 
-        <Card>
+        <Card className="gap-4 py-4">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base"><Clapperboard className="size-4" />Videos</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-sm"><Clapperboard className="size-4" />Videos</CardTitle>
             <CardDescription>Se aplica al botón «Subir desde mi equipo». Los links (YouTube, Vimeo, Drive) no ocupan espacio en el servidor.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
@@ -124,9 +125,9 @@ export function MediaSettingsForm({ setting }: { setting: MediaSetting }) {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="gap-4 py-4">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base"><ImageIcon className="size-4" />Imágenes</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-sm"><ImageIcon className="size-4" />Imágenes</CardTitle>
             <CardDescription>Se aplica al subir imágenes al banco de imágenes.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -144,9 +145,10 @@ export function MediaSettingsForm({ setting }: { setting: MediaSetting }) {
           </CardContent>
         </Card>
 
-        {error && <AlertError title="Error al guardar" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <FormActionsBar
+          className="flex-wrap justify-between"
+          alert={error && <AlertError title="Error al guardar" message={error} apiError={fieldErrors ? { errors: fieldErrors } : undefined} />}
+        >
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span>Última actualización:</span>
             <DateTimeDetail value={setting.updatedAt} align="start" />
@@ -155,11 +157,11 @@ export function MediaSettingsForm({ setting }: { setting: MediaSetting }) {
             <div className="flex gap-2">
               <Button type="button" variant="outline" onClick={() => form.reset(toFormValues(setting))} disabled={isSubmitting}>Descartar</Button>
               <Button type="submit" disabled={isSubmitting} className="min-w-28">
-                {isSubmitting ? <><Loader2 className="mr-2 size-4 animate-spin" />Guardando...</> : 'Guardar'}
+                {isSubmitting ? <><Loader2 className="mr-2 size-4 animate-spin" />Guardando...</> : 'Guardar cambios'}
               </Button>
             </div>
           )}
-        </div>
+        </FormActionsBar>
       </form>
     </Form>
   )

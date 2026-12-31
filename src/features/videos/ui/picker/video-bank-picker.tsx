@@ -35,7 +35,7 @@ export function VideoBankPicker({ onPick, excludeIds = [] }: VideoBankPickerProp
     <div className="flex flex-col gap-3">
       <div className="relative">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input value={search} onChange={(e) => handleSearch(e.target.value)} placeholder="Buscar en el banco de videos..." className="pl-8" />
+        <Input value={search} onChange={(e) => handleSearch(e.target.value)} placeholder="Buscar en el banco de videos..." className="h-8 pl-8" />
       </div>
 
       {isError ? (

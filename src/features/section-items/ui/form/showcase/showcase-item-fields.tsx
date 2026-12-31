@@ -52,9 +52,9 @@ export function ShowcaseItemFields({ form, sectionField, isEdit, idSection, idSe
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       {/* ── Datos del servicio (en md ocupa 2 filas: a su derecha van Botón y Estado) ── */}
-      <Card className="md:row-span-2 lg:row-span-1">
+      <Card className="gap-4 py-4 md:row-span-2 lg:row-span-1">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base"><LayoutGrid className="size-4" />Datos del servicio</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-sm"><LayoutGrid className="size-4" />Datos del servicio</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {/* Tipo fijo: siempre "showcase", no se puede cambiar */}
@@ -85,8 +85,8 @@ export function ShowcaseItemFields({ form, sectionField, isEdit, idSection, idSe
       </Card>
 
       {/* ── Botón ── */}
-      <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2 text-base"><MousePointerClick className="size-4" />Botón</CardTitle></CardHeader>
+      <Card className="gap-4 py-4">
+        <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><MousePointerClick className="size-4" />Botón</CardTitle></CardHeader>
         <CardContent className="flex flex-col gap-4">
           {/* Enlace guiado: el picker solo escribe el valor de sectionitem_link */}
           <FormField control={form.control} name="sectionitem_link" render={({ field }) => (
@@ -110,16 +110,16 @@ export function ShowcaseItemFields({ form, sectionField, isEdit, idSection, idSe
       </Card>
 
       {/* ── Estado (en md queda debajo de Botón) ── */}
-      <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Activity className="size-4" />Estado</CardTitle></CardHeader>
+      <Card className="gap-4 py-4">
+        <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><Activity className="size-4" />Estado</CardTitle></CardHeader>
         <CardContent className="flex flex-col gap-2">
           <FormField control={form.control} name="sectionitem_state" render={({ field }) => {
             const isOn = field.value === 1
             // Crear: nace oculto (no se puede encender). Editar: solo se enciende si tiene fotos visibles.
             const isLocked = !isOn && (!isEdit || noVisiblePhotos || isCheckingPhotos)
             return (
-              <FormItem className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                <FormLabel className="font-normal">Mostrar en el sitio web</FormLabel>
+              <FormItem className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
+                <FormLabel>Mostrar en el sitio web</FormLabel>
                 <div className="flex items-center gap-2">
                   {isCheckingPhotos && <Loader2 className="size-3.5 animate-spin text-muted-foreground" />}
                   <FormControl>

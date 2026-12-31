@@ -15,8 +15,8 @@ export default function ImagesPage() {
       <main className="flex flex-1 flex-col gap-4 p-4 pt-0 sm:gap-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Banco de imágenes</h2>
-            <p className="text-muted-foreground">Gestiona las imágenes registradas en el sistema</p>
+            <h2 className="text-lg font-semibold tracking-tight">Banco de imágenes</h2>
+            <p className="text-[13px] text-muted-foreground">Gestiona las imágenes registradas en el sistema</p>
           </div>
           <ImagesHeaderActions />
         </div>

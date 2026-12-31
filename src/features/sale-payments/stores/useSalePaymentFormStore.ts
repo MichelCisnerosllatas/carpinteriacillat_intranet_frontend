@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import { salePaymentsService } from '../services/sale-payments.service'
-import { useSalePaymentListStore } from './useSalePaymentListStore'
 import { useSaleListStore } from '@/features/sales'
 import type { SalePaymentPostRequestDto } from '../model/salepaymentpost.dto'
 import type { SalePaymentPutRequestDto } from '../model/salepaymentput.dto'
@@ -19,11 +18,8 @@ type Action = {
 }
 
 /**
- * `amount_paid`/`balance`/`payment_status` de la venta padre se recalculan en el servidor con
- * cada alta/edición de un pago (ver sale-payments.md) — por eso, además de refrescar la lista de
- * pagos (`useSalePaymentListStore`), también se refresca la venta en `useSaleListStore` (vía
- * `loadOne`) para que `sale-detail.tsx` muestre esos totales actualizados sin recargar la
- * página.
+ * Registrar y editar pagos. El backend recalcula lo pagado y el saldo; después se recarga la venta,
+ * que ya trae sus pagos y sus montos nuevos.
  */
 export const useSalePaymentFormStore = create<State & Action>((set) => ({
   isSubmitting: false, error: null, fieldErrors: null,
@@ -33,10 +29,7 @@ export const useSalePaymentFormStore = create<State & Action>((set) => ({
     try {
       const res = await salePaymentsService.post({ ...params, salepayment_created_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
-      await Promise.all([
-        useSalePaymentListStore.getState().loadBySale(params.sale_id),
-        useSaleListStore.getState().loadOne(params.sale_id),
-      ])
+      await useSaleListStore.getState().loadOne(params.sale_id)
       set({ isSubmitting: false })
       return true
     } catch (error: any) {
@@ -50,10 +43,7 @@ export const useSalePaymentFormStore = create<State & Action>((set) => ({
     try {
       const res = await salePaymentsService.patch(id, { ...data, salepayment_updated_at: formatDatetime() })
       if (!res.success) { set({ isSubmitting: false, error: res.message, fieldErrors: res.errors ?? null }); return false }
-      await Promise.all([
-        useSalePaymentListStore.getState().loadBySale(saleId),
-        useSaleListStore.getState().loadOne(saleId),
-      ])
+      await useSaleListStore.getState().loadOne(saleId)
       set({ isSubmitting: false })
       return true
     } catch (error: any) {

@@ -5,6 +5,7 @@ export type SaleSettingApiItem = {
   billing_auto_send: number
   igv_exempt_type: 'exonerado' | 'inafecto'
   billing_allow_pending_balance: number
+  billing_auto_check_void: number
   status: number
   created_at: string | null
   updated_at: string | null

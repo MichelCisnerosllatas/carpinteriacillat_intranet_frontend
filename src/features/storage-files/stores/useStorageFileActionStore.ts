@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { storageFilesService } from '../services/storage-files.service'
+import { serverFilesService } from '../services/storage-files.service'
 import type { StorageFilePatchRequestDto } from '../model/storagefile.patch.dto'
 
 type UploadEntry = { id: string; file: File; status: 'pending' | 'uploading' | 'done' | 'error'; error?: string }
@@ -26,12 +26,25 @@ type Action = {
 
   rename:       (payload: StorageFilePatchRequestDto) => Promise<boolean>
   move:         (payload: StorageFilePatchRequestDto) => Promise<boolean>
-  moveBulk:     (items: { pathEncoded: string; newFolder: string }[]) => Promise<{ done: number; errors: number }>
+  moveBulk:     (items: { pathEncoded: string; newFolder: string }[]) => Promise<{ done: number; errors: number; lastError: string | null }>
   deleteFile:   (pathEncoded: string) => Promise<boolean>
-  deleteBulk:   (pathEncodeds: string[]) => Promise<{ done: number; errors: number }>
+  deleteBulk:   (pathEncodeds: string[]) => Promise<{ done: number; errors: number; lastError: string | null }>
   download:     (pathEncoded: string, fileName: string) => Promise<void>
-  openPreview:  (pathEncoded: string, mimeType: string) => Promise<void>
+  /** Devuelve null si se abrió, o el motivo por el que no se pudo. */
+  openPreview:  (pathEncoded: string, mimeType: string) => Promise<string | null>
   clearError:   () => void
+}
+
+/** Al pedir un blob, el JSON del error también llega como blob: hay que leerlo aparte. */
+async function blobErrorMessage(error: any): Promise<string> {
+  const data = error?.response?.data
+  if (data instanceof Blob) {
+    try {
+      const message = JSON.parse(await data.text())?.message
+      if (message) return message
+    } catch { /* la respuesta no era JSON */ }
+  }
+  return error?.message ?? 'Error al abrir el archivo.'
 }
 
 let entryCounter = 0
@@ -61,7 +74,7 @@ export const useStorageFileActionStore = create<State & Action>((set, get) => ({
         const fd = new FormData()
         fd.append('file', entry.file)
         if (folder?.trim()) fd.append('folder', folder.trim())
-        const res = await storageFilesService.upload(fd, signal)
+        const res = await serverFilesService.upload(fd, signal)
         if (res.success) { done++; onProgress(entry.id, 'done') }
         else { errors++; onProgress(entry.id, 'error', res.message) }
       } catch (err: any) {
@@ -78,7 +91,7 @@ export const useStorageFileActionStore = create<State & Action>((set, get) => ({
   rename: async (payload) => {
     set({ isSubmitting: true, error: null })
     try {
-      const res = await storageFilesService.rename(payload)
+      const res = await serverFilesService.rename(payload)
       set({ isSubmitting: false })
       return res.success
     } catch (error: any) {
@@ -90,7 +103,7 @@ export const useStorageFileActionStore = create<State & Action>((set, get) => ({
   move: async (payload) => {
     set({ isSubmitting: true, error: null })
     try {
-      const res = await storageFilesService.rename(payload)
+      const res = await serverFilesService.rename(payload)
       set({ isSubmitting: false })
       return res.success
     } catch (error: any) {
@@ -100,20 +113,23 @@ export const useStorageFileActionStore = create<State & Action>((set, get) => ({
   },
 
   moveBulk: async (items) => {
-    let done = 0; let errors = 0
+    let done = 0; let errors = 0; let lastError: string | null = null
     for (const item of items) {
       try {
-        const res = await storageFilesService.rename({ path_encoded: item.pathEncoded, new_folder: item.newFolder })
+        const res = await serverFilesService.rename({ path_encoded: item.pathEncoded, new_folder: item.newFolder })
         if (res.success) done++; else errors++
-      } catch { errors++ }
+      } catch (error: any) {
+        errors++
+        lastError = error?.response?.data?.message ?? error?.message ?? null
+      }
     }
-    return { done, errors }
+    return { done, errors, lastError }
   },
 
   deleteFile: async (pathEncoded) => {
     set({ isSubmitting: true, error: null })
     try {
-      const res = await storageFilesService.deleteFile({ path_encoded: pathEncoded })
+      const res = await serverFilesService.deleteFile({ path_encoded: pathEncoded })
       set({ isSubmitting: false })
       return res.success
     } catch (error: any) {
@@ -123,20 +139,23 @@ export const useStorageFileActionStore = create<State & Action>((set, get) => ({
   },
 
   deleteBulk: async (pathEncodeds) => {
-    let done = 0; let errors = 0
+    let done = 0; let errors = 0; let lastError: string | null = null
     for (const pe of pathEncodeds) {
       try {
-        const res = await storageFilesService.deleteFile({ path_encoded: pe })
+        const res = await serverFilesService.deleteFile({ path_encoded: pe })
         if (res.success) done++; else errors++
-      } catch { errors++ }
+      } catch (error: any) {
+        errors++
+        lastError = error?.response?.data?.message ?? error?.message ?? null
+      }
     }
-    return { done, errors }
+    return { done, errors, lastError }
   },
 
   download: async (pathEncoded, fileName) => {
     set({ isDownloading: true })
     try {
-      const blob = await storageFilesService.downloadBlob(pathEncoded, false)
+      const blob = await serverFilesService.downloadBlob(pathEncoded, false)
       const url  = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
@@ -152,13 +171,15 @@ export const useStorageFileActionStore = create<State & Action>((set, get) => ({
     let win: Window | null = null
     try {
       win = window.open('', '_blank')
-      if (!win) return
-      const blob    = await storageFilesService.downloadBlob(pathEncoded, true)
+      if (!win) return 'El navegador bloqueó la pestaña. Permite las ventanas emergentes para este sitio.'
+      const blob    = await serverFilesService.downloadBlob(pathEncoded, true)
       const blobUrl = URL.createObjectURL(new Blob([blob], { type: mimeType }))
       win.location.href = blobUrl
       setTimeout(() => URL.revokeObjectURL(blobUrl), 30000)
-    } catch {
+      return null
+    } catch (error) {
       win?.close()
+      return blobErrorMessage(error)
     }
   },
 

@@ -1,6 +1,8 @@
 // Valores que el backend acepta en los filtros de opción fija (contrato Reportes V3 §3).
 // Enviar otro valor de `status` responde 422, por eso las listas son por reporte.
 
+import { SALE_PAYMENT_METHODS } from '@/features/sale-payments/data/data'
+
 export type ReportOption = { value: string; label: string }
 
 export const SALE_STATUS_OPTIONS: ReportOption[] = [
@@ -27,15 +29,10 @@ export const CONTACT_STATUS_OPTIONS: ReportOption[] = [
   { value: 'descartado', label: 'Descartado' },
 ]
 
-// "Otro" incluye los pagos registrados sin método.
-export const PAYMENT_METHOD_OPTIONS: ReportOption[] = [
-  { value: 'EFECTIVO', label: 'Efectivo' },
-  { value: 'YAPE', label: 'Yape' },
-  { value: 'PLIN', label: 'Plin' },
-  { value: 'TRANSFERENCIA', label: 'Transferencia' },
-  { value: 'TARJETA', label: 'Tarjeta' },
-  { value: 'OTRO', label: 'Otro / sin método' },
-]
+// Los mismos métodos de los cobros. En los reportes "Otro" incluye los pagos registrados sin método.
+export const PAYMENT_METHOD_OPTIONS: ReportOption[] = SALE_PAYMENT_METHODS.map((method) =>
+  method.value === 'OTRO' ? { ...method, label: 'Otro / sin método' } : method
+)
 
 // Estado de pago ACTUAL de la venta (filtro V4 del registro de ventas, = dona del dashboard).
 export const PAYMENT_STATUS_OPTIONS: ReportOption[] = [

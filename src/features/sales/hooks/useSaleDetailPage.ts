@@ -15,7 +15,8 @@ import { useSaleListStore } from '../stores/useSaleListStore'
  * usa para pintar algo de inmediato mientras llega la respuesta fresca.
  */
 export function useSaleDetailPage(id: string) {
-  const { currentItem, items, setCurrentItem, loadOne, isFetching } = useSaleListStore()
+  const { currentItem, items, setCurrentItem, loadOne, isFetchingOne, oneError } =
+    useSaleListStore()
 
   useEffect(() => {
     const cached = items.find((i) => String(i.id) === id)
@@ -26,9 +27,8 @@ export function useSaleDetailPage(id: string) {
   const item = currentItem && String(currentItem.id) === id ? currentItem : null
 
   const handleRefresh = () => {
-    if (!item) return Promise.resolve()
-    return loadOne(item.id).then(() => undefined)
+    return loadOne(Number(id)).then(() => undefined)
   }
 
-  return { item, isFetching, handleRefresh }
+  return { item, isFetching: isFetchingOne, error: oneError, handleRefresh }
 }

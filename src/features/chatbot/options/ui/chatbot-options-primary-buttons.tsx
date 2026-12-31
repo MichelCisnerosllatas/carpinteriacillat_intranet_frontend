@@ -8,13 +8,13 @@ export function ChatbotOptionsPrimaryButtons() {
     <div className="flex flex-wrap gap-2">
       {/* Solo si tiene permiso de reordenar (ver ROLES_Y_PERMISOS.md) */}
       <Can permission="chatbot_options.reorder">
-        <Button asChild variant="outline" className="space-x-1">
+        <Button asChild variant="outline">
           <Link href="/chatbot/options/reorder"><ArrowUpDown size={18} /><span>Ordenar</span></Link>
         </Button>
       </Can>
       {/* Solo si tiene permiso de crear (ver ROLES_Y_PERMISOS.md) */}
       <Can permission="chatbot_options.create">
-        <Button asChild className="space-x-1">
+        <Button asChild>
           <Link href="/chatbot/options/create"><Plus size={18} /><span>Nueva opción</span></Link>
         </Button>
       </Can>

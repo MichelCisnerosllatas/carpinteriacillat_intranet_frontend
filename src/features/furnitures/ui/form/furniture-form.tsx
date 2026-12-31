@@ -4,14 +4,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { Images, Loader2, Sofa } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
+import { Images, Sofa } from 'lucide-react'
 import { Input } from '@/shared/ui/input'
 import { NumberInput } from '@/shared/ui/number-input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
-import { Separator } from '@/shared/ui/separator'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
+import { FormActions } from '@/shared/ui/form-actions'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { swalConfirm, swalSuccess } from '@/shared/lib/swal'
 import { toastError } from '@/shared/lib/toast'
@@ -171,7 +170,7 @@ export function FurnitureForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
         await swalSuccess('Actualizado', values.furniture_name)
         router.push('/furnitures')
       } else {
-        applyApiErrors(form, fieldErrors)
+        applyApiErrors(form, useFurnitureFormStore.getState().fieldErrors)
       }
     } else {
       const createdId = await create({
@@ -197,7 +196,7 @@ export function FurnitureForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
         await swalSuccess('Creado', values.furniture_name)
         router.push('/furnitures')
       } else {
-        applyApiErrors(form, fieldErrors)
+        applyApiErrors(form, useFurnitureFormStore.getState().fieldErrors)
       }
     }
   }
@@ -215,8 +214,8 @@ export function FurnitureForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
             cards van a todo el ancho, uno debajo del otro.
             `items-start`: cada columna mide solo lo que ocupa su contenido. */}
         <div className={cn('grid grid-cols-1 items-start gap-4', isEdit && resolved && 'lg:grid-cols-2')}>
-          <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Sofa className="size-4" />Información básica</CardTitle></CardHeader>
+          <Card className="gap-4 py-4">
+            <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><Sofa className="size-4" />Información básica</CardTitle></CardHeader>
             <CardContent className="@container flex flex-col gap-4">
               {/* A todo el ancho, Nombre y Título público van lado a lado */}
               <div className="grid grid-cols-1 items-start gap-4 @3xl:grid-cols-2">
@@ -243,7 +242,7 @@ export function FurnitureForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
               )} />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField control={form.control} name="furniture_largo" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Largo (cm)</FormLabel>
@@ -278,7 +277,7 @@ export function FurnitureForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
                 <FormItem>
                   <FormLabel>Estado</FormLabel>
                   <Select key={`state-${field.value}`} value={String(field.value)} onValueChange={(v) => field.onChange(Number(v))}>
-                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                    <FormControl><SelectTrigger className="w-full"><SelectValue /></SelectTrigger></FormControl>
                     <SelectContent>
                       {ENTITY_STATES.map((s) => (
                         <SelectItem key={s.value} value={String(s.value)}>{s.label}</SelectItem>
@@ -312,8 +311,8 @@ export function FurnitureForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
           </Card>
 
           <div className="flex flex-col gap-4">
-            <Card>
-              <CardHeader><CardTitle className="flex items-center gap-2 text-base">Especificaciones</CardTitle></CardHeader>
+            <Card className="gap-4 py-4">
+              <CardHeader><CardTitle className="flex items-center gap-2 text-sm">Especificaciones</CardTitle></CardHeader>
               {/* Las columnas dependen del ancho del card (container query), no de la ventana:
                   en desktop el card ocupa media pantalla y 3 selects no entran. */}
               <CardContent className="@container">
@@ -369,9 +368,9 @@ export function FurnitureForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
         </div>
 
         {/* ── Row 2: Galería de imágenes — la Foto 1 es la portada (ya no hay selector aparte) ── */}
-        <Card>
+        <Card className="gap-4 py-4">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
+            <CardTitle className="flex items-center gap-2 text-sm">
               <Images className="size-4" />
               Galería de imágenes <span className="text-destructive">*</span>
             </CardTitle>
@@ -392,36 +391,29 @@ export function FurnitureForm({ mode, id }: { mode: 'create' | 'edit'; id?: stri
           </CardContent>
         </Card>
 
-        <Separator />
-        {error && (
-          <AlertError
-            title={isEdit ? 'Error al actualizar' : 'Error al crear'}
-            message={error}
-            apiError={fieldErrors ? { errors: fieldErrors } : undefined}
-          />
-        )}
-        {galleryError && (
-          <AlertError
-            title="Error en galería de imágenes"
-            message={galleryError}
-            apiError={galleryFieldErrors ? { errors: galleryFieldErrors } : undefined}
-          />
-        )}
-        <div className="flex items-center justify-end gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.push('/furnitures')}
-            disabled={isBusy}
-          >
-            Cancelar
-          </Button>
-          <Button type="submit" disabled={isBusy} className="min-w-28">
-            {isBusy
-              ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{isEdit ? 'Guardando...' : 'Creando...'}</>
-              : isEdit ? 'Guardar cambios' : 'Crear mueble'}
-          </Button>
-        </div>
+        <FormActions
+          isSubmitting={isBusy}
+          isEdit={isEdit}
+          onCancel={() => router.push('/furnitures')}
+          alert={(error || galleryError) && (
+            <>
+              {error && (
+                <AlertError
+                  title={isEdit ? 'Error al actualizar' : 'Error al crear'}
+                  message={error}
+                  apiError={fieldErrors ? { errors: fieldErrors } : undefined}
+                />
+              )}
+              {galleryError && (
+                <AlertError
+                  title="Error en galería de imágenes"
+                  message={galleryError}
+                  apiError={galleryFieldErrors ? { errors: galleryFieldErrors } : undefined}
+                />
+              )}
+            </>
+          )}
+        />
       </form>
     </Form>
   )

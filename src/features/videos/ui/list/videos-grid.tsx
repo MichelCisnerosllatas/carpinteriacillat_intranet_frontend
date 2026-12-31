@@ -13,12 +13,15 @@ import { DataTablePagination } from '@/shared/ui/data-table/pagination'
 import { DataTableBulkActions } from '@/shared/ui/data-table/bulk-actions'
 import { TableLoadingBar } from '@/shared/ui/data-table/table-loading-bar'
 import { DataTableFilterActions } from '@/shared/ui/data-table/filter-actions'
+import { DataTableFilterChips, getDateChips, type FilterChip } from '@/shared/ui/data-table/filter-chips'
+import { DataTableFilterPanel } from '@/shared/ui/data-table/filter-panel'
 import { toastError, toastSuccess } from '@/shared/lib/toast'
 import { swalDeleteConfirm } from '@/shared/lib/swal'
 import { ErrorState } from '@/widgets/error/error-state'
 import { CircleProgressIndicatorPage } from '@/widgets/CircleProgressIndicatorPage'
 import { useCan } from '@/features/auth/hooks/usePermission'
 import { useVideoListStore } from '../../stores/useVideoListStore'
+import { loadOnEnter } from '@/shared/lib/list-refresh/list-freshness'
 import { useVideoDeleteStore } from '../../stores/useVideoDeleteStore'
 import { VIDEO_SOURCES, VIDEO_STATES } from '../../data/data'
 import type { Video } from '../../data/schema'
@@ -57,7 +60,7 @@ export function VideosGrid() {
     pageSize: filters.per_page ?? 12,
   }), [filters.page, filters.per_page])
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void loadOnEnter(useVideoListStore) }, [])
 
   const runLoad = (params: Parameters<typeof load>[0]) => {
     setIsUserFetching(true)
@@ -106,6 +109,19 @@ export function VideosGrid() {
   const selectedCount = selectedIds.length
 
   const hasActiveFilters = search !== '' || source !== ALL || state !== ALL || dateFrom !== '' || dateTo !== ''
+
+  const handleSourceChange = (value: string) => { setSource(value); runLoad(buildParams({ source: value })) }
+  const handleDateFromChange = (value: string) => { setDateFrom(value); runLoad(buildParams({ dateFrom: value })) }
+  const handleDateToChange = (value: string) => { setDateTo(value); runLoad(buildParams({ dateTo: value })) }
+  const handleDatesClear = () => { setDateFrom(''); setDateTo(''); runLoad(buildParams({ dateFrom: '', dateTo: '' })) }
+
+  // Filtros del panel que están puestos (se muestran como etiquetas bajo la barra)
+  const filterChips: FilterChip[] = [
+    ...(source !== ALL
+      ? [{ label: 'Origen', value: VIDEO_SOURCES.find((o) => o.value === source)?.label ?? source, onRemove: () => handleSourceChange(ALL) }]
+      : []),
+    ...getDateChips(dateFrom, dateTo, handleDatesClear),
+  ]
 
   const resetFilters = () => {
     appliedSearch.current = ''
@@ -170,16 +186,6 @@ export function VideosGrid() {
           <Input placeholder="Nombre, título..." value={search} disabled={isFetching} onChange={(e) => setSearch(e.target.value)} className="h-8 w-full sm:w-[220px]" />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Origen</span>
-          <Select value={source} disabled={isFetching} onValueChange={(v) => { setSource(v); runLoad(buildParams({ source: v })) }}>
-            <SelectTrigger className="h-8 w-full sm:w-[160px]"><SelectValue placeholder="Origen" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>Todos los orígenes</SelectItem>
-              {VIDEO_SOURCES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">Estado</span>
           <Select value={state} disabled={isFetching} onValueChange={(v) => { setState(v); runLoad(buildParams({ state: v })) }}>
             <SelectTrigger className="h-8 w-full sm:w-[145px]"><SelectValue placeholder="Estado" /></SelectTrigger>
@@ -189,16 +195,29 @@ export function VideosGrid() {
             </SelectContent>
           </Select>
         </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Desde</span>
-          <Input type="date" value={dateFrom} disabled={isFetching} onChange={(e) => { setDateFrom(e.target.value); runLoad(buildParams({ dateFrom: e.target.value })) }} className="h-8 w-full sm:w-[145px]" />
-        </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Hasta</span>
-          <Input type="date" value={dateTo} disabled={isFetching} onChange={(e) => { setDateTo(e.target.value); runLoad(buildParams({ dateTo: e.target.value })) }} className="h-8 w-full sm:w-[145px]" />
-        </div>
+        <DataTableFilterPanel
+          activeCount={filterChips.length}
+          dateFrom={dateFrom}
+          dateTo={dateTo}
+          onDateFromChange={handleDateFromChange}
+          onDateToChange={handleDateToChange}
+          disabled={isFetching}
+        >
+          <div className="flex flex-col gap-1">
+            <span className="text-xs text-muted-foreground">Origen</span>
+            <Select value={source} disabled={isFetching} onValueChange={handleSourceChange}>
+              <SelectTrigger className="h-8 w-full"><SelectValue placeholder="Origen" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>Todos los orígenes</SelectItem>
+                {VIDEO_SOURCES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        </DataTableFilterPanel>
         <DataTableFilterActions onClear={resetFilters} onRefresh={() => runLoad({})} hasActiveFilters={hasActiveFilters} isFetching={isFetching} />
       </div>
+
+      <DataTableFilterChips chips={filterChips} disabled={isFetching} />
 
       {rows.length === 0 ? (
         <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-center text-sm text-muted-foreground">
